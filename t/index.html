@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-title" content="숙제체크"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><meta name="sn-ver" content="2026-11-29a">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-11-29b">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
 (function(){ var V="2026-11-26e"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
@@ -135,6 +135,25 @@ body:has(#upq:not([hidden])){padding-bottom:90px}
 .tform .w2{grid-column:span 2}.tform .w4{grid-column:1/-1}
 .tform select{min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px;font:14px var(--f-body)}
 .wcause{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);margin-right:4px}
+.exchips{display:flex;flex-wrap:wrap;gap:6px}
+.exchips button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px var(--f-body);cursor:pointer}
+.exchips button small{margin-left:4px;color:var(--muted);font-weight:500}
+.exchips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.exchips button[aria-pressed="true"] small{color:inherit;opacity:.8}
+#v-exam select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:10px;font:15px var(--f-body);flex:1 1 160px;min-width:0}
+.excard{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.exhead{display:flex;flex-direction:column;gap:2px}.exhead small{color:var(--muted)}
+.xgrade{border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}
+.xgrade>select{flex:none!important}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.xgrid button{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 15px var(--f-body);cursor:pointer}
+.xgrid button[aria-pressed="true"]{background:#e5484d;border-color:#e5484d;color:#fff}
+.xgrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.xgrow small{color:var(--muted);flex:1 1 120px}.xgrow select{flex:0 1 140px!important;padding:7px!important;font-size:13px!important}
+.exov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:70;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:16px}
+.exov[hidden]{display:none}
+.exovin{background:var(--surface);color:var(--ink);border-radius:16px;padding:14px;width:min(760px,100%)}
+.exovh{display:flex;justify-content:space-between;align-items:center;font-size:17px}.exovh button{border:0;background:var(--sunk);border-radius:8px;width:36px;height:36px;font-size:16px;cursor:pointer;color:var(--ink)}
+.exans{border-top:1px solid var(--line);padding:8px 0}.exans img{max-width:100%;display:block;margin-top:4px;background:#fff;border-radius:6px}
 .wsum{font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;background:var(--sunk)}
 .titem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
 .titem small{color:var(--muted)}
@@ -255,12 +274,13 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 <div class="wrap locked">
   <header>
     <div class="brand"><h1>수학날개 <span>숙제체크</span></h1><div class="who-bar"><span id="whoName"></span><button id="logoutT" hidden>나가기</button><span class="sync" id="sync">불러오는 중…</span></div></div>
-    <div class="tabs" role="tablist" style="grid-template-columns:repeat(5,1fr)">
+    <div class="tabs" role="tablist" style="grid-template-columns:repeat(6,1fr)">
       <button role="tab" id="tab-day" aria-selected="true">오늘</button>
       <button role="tab" id="tab-week" aria-selected="false">주간</button>
       <button role="tab" id="tab-rank" aria-selected="false">숙제왕</button>
       <button role="tab" id="tab-notice" aria-selected="false">숙제 공지</button>
       <button role="tab" id="tab-students" aria-selected="false">반·학생</button>
+      <button role="tab" id="tab-exam" aria-selected="false">시험지</button>
     </div>
     <div class="scope" id="scope" aria-label="보는 범위"></div>
   </header>
@@ -369,6 +389,7 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
     </div>
   </section>
 
+  <section id="v-exam" hidden></section>
   <section id="v-students" hidden>
     <div style="display:flex;flex-direction:column;gap:12px">
       <form class="form" id="teacherForm" hidden>
@@ -1059,13 +1080,13 @@ function testPanel(s){
 
 /* ---------- render / tabs ---------- */
 let view="day";
-function render(){ renderFindbar(); if(view==="day"){ renderDay(); if(!(document.activeElement&&document.activeElement.closest("#cmForm"))) renderCM(); } else if(view==="week") renderWeek(); else if(view==="rank") renderRank(); else if(view==="notice") renderNotices(); else renderStudents(); }
+function render(){ renderFindbar(); if(view==="day"){ renderDay(); if(!(document.activeElement&&document.activeElement.closest("#cmForm"))) renderCM(); } else if(view==="week") renderWeek(); else if(view==="rank") renderRank(); else if(view==="notice") renderNotices(); else if(view==="exam") renderExam(); else renderStudents(); }
 function show(v){
-  view=v; ["day","week","rank","notice","students"].forEach(k=>{ $("v-"+k).hidden=k!==v; $("tab-"+k).setAttribute("aria-selected",k===v); });
+  view=v; ["day","week","rank","notice","students","exam"].forEach(k=>{ $("v-"+k).hidden=k!==v; $("tab-"+k).setAttribute("aria-selected",k===v); });
   try{ localStorage.setItem("hw-tab",v); }catch(e){}
   render();
 }
-$("tab-day").onclick=()=>show("day"); $("tab-week").onclick=()=>show("week"); $("tab-students").onclick=()=>show("students"); $("tab-rank").onclick=()=>show("rank"); $("tab-notice").onclick=()=>show("notice");
+$("tab-day").onclick=()=>show("day"); $("tab-week").onclick=()=>show("week"); $("tab-students").onclick=()=>show("students"); $("tab-rank").onclick=()=>show("rank"); $("tab-notice").onclick=()=>show("notice"); $("tab-exam").onclick=()=>show("exam");
 $("rankScope").addEventListener("click",e=>{ const b=e.target.closest("[data-rs]"); if(!b) return; rankScope=b.dataset.rs; renderRank(); });
 $("rankSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-rp]"); if(!b) return; rankPeriod=b.dataset.rp; renderRank(); });
 
@@ -1474,7 +1495,7 @@ async function doLogin(code,silent){
   try{ localStorage.setItem("hc-tcode",code); }catch(e){}
   SN.API.code=code; isOwner=r.role==="owner"; me=isOwner?"owner":r.id;
   $("whoName").textContent=isOwner?"원장님":((r.name||"")+" 선생님"); $("logoutT").hidden=false;
-  scope=isOwner?"all":me; lock(false);
+  scope=isOwner?"owner":me; lock(false);
   if(!db) await connect();
   return true;
 }
@@ -1493,8 +1514,10 @@ async function connect(){
   db.collection("s_fees").onSnapshot(snap=>{ fees=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="students"&&!(document.activeElement&&document.activeElement.closest(".tform,#feeClassForm"))) renderStudents(); });
   db.collection("materials").onSnapshot(snap=>{ materials=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="students"&&!(document.activeElement&&document.activeElement.closest(".tform"))) renderStudents(); });
   db.collection("tests").onSnapshot(snap=>{ tests=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="students"&&!(document.activeElement&&document.activeElement.closest(".tform"))) renderStudents(); });
+  db.collection("exams").onSnapshot(snap=>{ exams=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="exam"&&!(document.activeElement&&document.activeElement.closest("#v-exam")&&document.activeElement.matches("input,select"))) renderExam(); openExamFromUrl(); });
+  db.collection("exam_res").onSnapshot(snap=>{ examRes=snap.docs.map(d=>Object.assign({id:d.id},d.data())); });
   $("sync").textContent="불러오는 중…";
-  await db.refresh(); loaded=true; render(); renderCM(); UQ.resume();
+  await db.refresh(); loaded=true; render(); renderCM(); UQ.resume(); openExamFromUrl();
 }
 $("importFile").addEventListener("change",async e=>{
   const f=e.target.files[0]; if(!f||!isOwner) return;
@@ -1504,6 +1527,215 @@ $("importFile").addEventListener("change",async e=>{
   if(r.ok){ toast(r.count+"개 기록을 옮겼어요"); await db.refresh(); } else toast(r.message||"옮기지 못했어요");
   e.target.value="";
 });
+/* ---------- 시험지 (문제창고 · 무작위 시험지 · QR 정답 · 채점) ---------- */
+let exams=[], examRes=[], banks=null, bankBusy=false, exGrade=null, exMsg="";
+const EX_SECS=["핵심 쏙쏙","유형 콕콕","실력 팍팍","단원 평가"];
+const EX_CAUSES=["개념 부족","계산 실수","문제 잘못 읽음","조건 빠뜨림","풀이 정리 부족","풀이 생략","시간 부족"];
+const exForm={tag:"",units:{},secs:{"유형 콕콕":1,"실력 팍팍":1,"단원 평가":1},n:20,p0:"",p1:"",title:""};
+async function loadBanks(force){
+  if(bankBusy||(banks&&!force)) return; bankBusy=true;
+  const r=await SN.API.call({op:"bank_list"}); bankBusy=false;
+  if(r.ok) banks=r.banks.sort((a,b)=>(a.book<b.book?-1:a.book>b.book?1:a.unit-b.unit));
+  else { banks=[]; exMsg = r.error==="bad_op" ? "⚠️ 서버가 아직 예전 버전이에요. Apps Script에서 <b>배포 → 배포 관리 → ✏️ → 새 버전 → 배포</b>를 해 주세요." : esc(r.message||"문제창고를 불러오지 못했어요"); }
+  if(view==="exam") renderExam();
+}
+function bankBooks(){ const m={}; (banks||[]).forEach(b=>{ (m[b.tag]=m[b.tag]||{tag:b.tag,book:b.book,units:[]}).units.push(b); }); return Object.values(m); }
+function myExams(){ return exams.filter(x=>isOwner||x.by===me).sort((a,b)=>(a.date<b.date?1:a.date>b.date?-1:(b.updatedAt||0)-(a.updatedAt||0))); }
+function exPool(){
+  const bk=bankBooks().find(b=>b.tag===exForm.tag); if(!bk) return [];
+  const p0=Number(exForm.p0)||0, p1=Number(exForm.p1)||9999, out=[];
+  bk.units.forEach(u=>{ if(!exForm.units[u.unit]) return; (u.items||[]).forEach(it=>{ if(exForm.secs[it.s]&&it.p>=p0&&it.p<=p1) out.push({k:u.id,id:it.id,p:it.p,s:it.s,l:it.l,u:u.unit}); }); });
+  return out;
+}
+function renderExam(){
+  const el=$("v-exam"); if(!el) return;
+  if(!banks) loadBanks();
+  const books=bankBooks();
+  if(books.length&&!books.some(b=>b.tag===exForm.tag)){ exForm.tag=books[0].tag; exForm.units={}; books[0].units.forEach(u=>exForm.units[u.unit]=u.unit===books[0].units[0].unit?1:0); }
+  const bk=books.find(b=>b.tag===exForm.tag), pool=exPool();
+  const make = !banks ? `<p class="hint">문제창고 불러오는 중…</p>`
+    : !books.length ? `<p class="hint">${exMsg||"아직 문제창고가 없어요."} ${isOwner?"아래 <b>문제창고 올리기</b>에서 교재 파일을 올려 주세요.":"원장님이 문제창고를 올리면 쓸 수 있어요."}</p>`
+    : `<div class="frow"><select id="exBook" aria-label="교재">${books.map(b=>`<option value="${esc(b.tag)}" ${b.tag===exForm.tag?"selected":""}>${esc(b.book)}</option>`).join("")}</select></div>
+      <div class="exchips" id="exUnits" aria-label="단원">${bk.units.map(u=>`<button type="button" data-xu="${u.unit}" aria-pressed="${!!exForm.units[u.unit]}">${u.unit}단원 ${esc(u.uname)}<small>${u.n}</small></button>`).join("")}</div>
+      <div class="exchips" id="exSecs" aria-label="영역">${EX_SECS.map(s=>`<button type="button" data-xs="${esc(s)}" aria-pressed="${!!exForm.secs[s]}">${esc(s)}</button>`).join("")}</div>
+      <div class="frow"><input id="exP0" type="number" inputmode="numeric" placeholder="쪽 (처음)" value="${esc(exForm.p0)}" aria-label="처음 쪽"><input id="exP1" type="number" inputmode="numeric" placeholder="쪽 (끝)" value="${esc(exForm.p1)}" aria-label="끝 쪽"><input id="exN" type="number" inputmode="numeric" min="1" max="60" value="${exForm.n}" aria-label="문제 수"></div>
+      <div class="frow"><input id="exTitle" placeholder="시험지 제목 (비우면 자동)" value="${esc(exForm.title)}" aria-label="제목"></div>
+      <p class="hint">고른 범위의 문제 <b>${pool.length}개</b> 중에서 ${Math.min(pool.length,exForm.n)}문제를 무작위로 뽑아요. 쪽은 비워 두면 단원 전체예요.</p>
+      <button class="act" type="button" id="exMake" ${pool.length?"":"disabled"}>🎲 시험지 만들기</button>
+      <div id="exOut"></div>`;
+  const list=myExams().slice(0,40);
+  const lst = list.length ? list.map(x=>{ const done=examRes.filter(r=>r.exam===x.id); const open=exGrade&&exGrade.exam===x.id;
+      return `<div class="excard"><div class="exhead"><b>${esc(x.title||"시험지")}</b><small>${esc(x.date||"")} · <span class="code">${esc(x.code)}</span> · ${x.n||(x.items||[]).length}문제${done.length?` · 채점 ${done.length}명`:""}</small></div>
+        <div class="acts"><button class="act sec small" data-xpdf="${x.id}" data-k="q">📄 시험지 PDF</button><button class="act sec small" data-xpdf="${x.id}" data-k="a">✅ 정답지 PDF</button><button class="act sec small" data-xans="${x.id}">👀 정답 보기</button><button class="act small" data-xgr="${x.id}">✏️ 채점하기</button></div>
+        <div data-xout="${x.id}"></div>${open?gradePanel(x):""}</div>`; }).join("")
+    : `<p class="hint">아직 만든 시험지가 없어요.</p>`;
+  const up = isOwner ? `<div class="form"><h3>📚 문제창고 올리기 <small style="font-weight:400;color:var(--muted)">(원장님만)</small></h3>
+      <p class="hint">Claude가 만들어 준 <b>.snbank.json</b> 파일을 골라 주세요. 여러 개를 한꺼번에 골라도 돼요. 같은 단원을 다시 올리면 새 것으로 바뀌어요.</p>
+      <input type="file" id="exBankFile" accept=".json,application/json" multiple>
+      <div id="exBankMsg" class="hint"></div>
+      ${books.length?`<div class="hint">${books.map(b=>`<b>${esc(b.book)}</b>: ${b.units.map(u=>`${u.unit}단원(${u.n})`).join(", ")}`).join("<br>")}</div>`:""}</div>` : "";
+  el.innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">
+    <div class="form"><h3>🎲 교재 문제로 시험지 만들기</h3>${make}</div>
+    <div class="form"><h3>🗂 만든 시험지 · 채점</h3><p class="hint">시험지 첫 장의 <b>QR</b>을 찍으면 이 앱에서 정답이 열려요 (선생님 코드로 들어온 사람만).</p>${lst}</div>
+    ${up}</div>`;
+  hookExam();
+}
+function gradePanel(x){
+  const g=exGrade, st=scoped().concat(students.filter(s=>s.active!==false&&!scoped().includes(s)));
+  const sel=`<select id="xgSid" aria-label="학생"><option value="">학생 고르기</option>${scoped().map(s=>`<option value="${s.id}" ${g.sid===s.id?"selected":""}>${esc(s.name)}${s.classId?` · ${esc(className(s.classId))}`:""}</option>`).join("")}</select>`;
+  const prev=g.sid?examRes.find(r=>r.exam===x.id&&r.sid===g.sid):null;
+  const n=(x.items||[]).length;
+  const grid=Array.from({length:n},(_,i)=>i+1).map(k=>`<button type="button" data-xn="${k}" aria-pressed="${!!g.w[k]}">${k}</button>`).join("");
+  const rows=Object.keys(g.w).map(Number).sort((a,b)=>a-b).map(k=>{ const w=g.w[k], it=x.items[k-1]||{};
+    return `<div class="xgrow"><b>${k}번</b><small>${esc(it.p)}쪽 ${esc(it.s||"")} ${esc(it.l||"")}</small>
+      <select data-xgm="${k}" aria-label="${k}번 결과"><option value="x" ${w.mark!=="tri"?"selected":""}>× 틀림</option><option value="tri" ${w.mark==="tri"?"selected":""}>△ 고쳐서 맞힘</option></select>
+      <select data-xgc="${k}" aria-label="${k}번 원인"><option value="">원인?</option>${EX_CAUSES.map(c=>`<option ${w.cause===c?"selected":""}>${c}</option>`).join("")}</select></div>`; }).join("");
+  return `<div class="xgrade">${sel}
+    ${prev?`<p class="hint">이 학생은 ${esc(prev.date)}에 채점했어요 (틀린 번호: ${(prev.wrong||[]).join(", ")||"없음"}). 다시 저장하면 오답이 한 번 더 들어가요.</p>`:""}
+    <p class="hint">틀린 번호를 눌러 주세요. 다 맞았으면 바로 저장해요.</p>
+    <div class="xgrid">${grid}</div>${rows}
+    <div class="acts"><button class="act" type="button" id="xgSave" ${g.sid?"":"disabled"}>저장 · 오답 노트에 넣기</button><button class="act sec" type="button" id="xgClose">닫기</button></div>
+    <div id="xgMsg" class="hint"></div></div>`;
+}
+function hookExam(){
+  const on=(id,ev,f)=>{ const e=$(id); if(e) e.addEventListener(ev,f); };
+  on("exBook","change",e=>{ exForm.tag=e.target.value; exForm.units={}; const b=bankBooks().find(b=>b.tag===exForm.tag); if(b&&b.units[0]) exForm.units[b.units[0].unit]=1; renderExam(); });
+  on("exUnits","click",e=>{ const b=e.target.closest("[data-xu]"); if(!b) return; const u=b.dataset.xu; exForm.units[u]=exForm.units[u]?0:1; renderExam(); });
+  on("exSecs","click",e=>{ const b=e.target.closest("[data-xs]"); if(!b) return; const s=b.dataset.xs; exForm.secs[s]=exForm.secs[s]?0:1; renderExam(); });
+  ["exP0","exP1"].forEach(id=>on(id,"change",e=>{ exForm[id==="exP0"?"p0":"p1"]=e.target.value; setTimeout(renderExam,0); }));
+  on("exN","change",e=>{ exForm.n=Math.max(1,Math.min(60,Number(e.target.value)||20)); setTimeout(renderExam,0); });
+  on("exTitle","input",e=>{ exForm.title=e.target.value; });
+  on("exMake","click",makeExam);
+  on("exBankFile","change",uploadBanks);
+  on("xgSid","change",e=>{ exGrade.sid=e.target.value; exGrade.w={}; setTimeout(renderExam,0); });
+  on("xgClose","click",()=>{ exGrade=null; renderExam(); });
+  on("xgSave","click",saveGrade);
+  document.querySelectorAll("[data-xn]").forEach(b=>b.onclick=()=>{ const k=Number(b.dataset.xn); if(exGrade.w[k]) delete exGrade.w[k]; else exGrade.w[k]={mark:"x",cause:""}; renderExam(); });
+  document.querySelectorAll("[data-xgm]").forEach(s=>s.onchange=()=>{ exGrade.w[s.dataset.xgm].mark=s.value; });
+  document.querySelectorAll("[data-xgc]").forEach(s=>s.onchange=()=>{ exGrade.w[s.dataset.xgc].cause=s.value; });
+  document.querySelectorAll("[data-xgr]").forEach(b=>b.onclick=()=>{ exGrade = exGrade&&exGrade.exam===b.dataset.xgr ? null : {exam:b.dataset.xgr,sid:"",w:{}}; renderExam(); });
+  document.querySelectorAll("[data-xans]").forEach(b=>b.onclick=()=>{ const x=exams.find(e=>e.id===b.dataset.xans); if(x) openAnswers(x); });
+  document.querySelectorAll("[data-xpdf]").forEach(b=>b.onclick=async()=>{ const x=exams.find(e=>e.id===b.dataset.xpdf); if(!x) return;
+    const out=document.querySelector(`[data-xout="${x.id}"]`); await buildPdf(x,b.dataset.k,out); });
+}
+async function uploadBanks(e){
+  const files=[...e.target.files]; if(!files.length) return; const msg=$("exBankMsg"); let ok=0;
+  for(const [i,f] of files.entries()){
+    msg.textContent=`(${i+1}/${files.length}) ${f.name} 올리는 중… 창을 닫지 마세요`;
+    let d; try{ d=JSON.parse(await f.text()); }catch(err){ msg.textContent=`${f.name}: 문제창고 파일이 아니에요`; continue; }
+    if(!d||!d.tag||!d.unit||!Array.isArray(d.items)){ msg.textContent=`${f.name}: 문제창고 파일이 아니에요`; continue; }
+    const txt=JSON.stringify(d), b64=btoa(unescape(encodeURIComponent(txt)));
+    const r=await SN.API.call({op:"bank_put",tag:d.tag,book:d.book,unit:d.unit,uname:d.uname,items:d.items.map(x=>({id:x.id,p:x.p,s:x.s,l:x.l,at:x.at})),b64});
+    if(r.ok) ok++; else { msg.innerHTML=r.error==="bad_op"?"⚠️ 서버가 아직 예전 버전이에요. Apps Script에서 <b>배포 → 배포 관리 → ✏️ → 새 버전 → 배포</b>를 해 주세요.":`${esc(f.name)}: ${esc(r.message||"올리지 못했어요")}`; if(r.error==="bad_op") break; }
+  }
+  e.target.value=""; if(ok){ toast(`문제창고 ${ok}개를 올렸어요`); await loadBanks(true); const m=$("exBankMsg"); if(m) m.textContent=`✅ ${ok}개 올림`; }
+}
+function exCode(){ const md=TODAY.slice(5).replace("-",""), A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c;
+  do{ c="T"+md+"-"+Array.from({length:3},()=>A[Math.floor(Math.random()*A.length)]).join(""); }while(exams.some(x=>x.code===c)); return c; }
+async function makeExam(){
+  if(!db||!canWrite) return toast("보기 전용이에요");
+  const pool=exPool(); if(!pool.length) return;
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  const items=pool.slice(0,Math.min(exForm.n,pool.length)).map(({k,id,p,s,l})=>({k,id,p,s,l}));
+  const bk=bankBooks().find(b=>b.tag===exForm.tag), us=bk.units.filter(u=>exForm.units[u.unit]);
+  const title=exForm.title.trim()||`${bk.book} ${us.map(u=>u.unit).join("·")}단원 테스트`;
+  const ex={code:exCode(),title,tag:bk.tag,book:bk.book,units:us.map(u=>u.unit),n:items.length,items,date:TODAY,by:me};
+  const btn=$("exMake"); btn.disabled=true; btn.textContent="만드는 중…";
+  try{ const ref=await db.collection("exams").add(ex); ex.id=ref.id; exForm.title="";
+    const out=$("exOut"); if(out) out.innerHTML=`<p class="hint">✅ <b>${esc(ex.code)}</b> 시험지를 저장했어요. PDF를 만드는 중이에요…</p><div id="exOut2"></div>`;
+    await buildPdf(ex,"q",$("exOut2")); await buildPdf(ex,"a",$("exOut2"),true);
+  }catch(err){ handleWriteErr(err); }
+  finally{ const b=$("exMake"); if(b){ b.disabled=false; b.textContent="🎲 시험지 만들기"; } }
+}
+/* 그림 받아오기 (교재 단원별로 묶어서) */
+async function exImgs(x,kind){
+  const byK={}; x.items.forEach(it=>(byK[it.k]=byK[it.k]||[]).push(it.id)); const got={};
+  for(const k of Object.keys(byK)){ const r=await SN.API.call({op:"bank_imgs",key:k,ids:byK[k],noQ:kind==="a",noA:kind==="q"});
+    if(!r.ok) throw new Error(r.error==="bad_op"?"서버가 아직 예전 버전이에요 (배포 → 새 버전)":(r.message||"그림을 불러오지 못했어요")); Object.assign(got,r.imgs); }
+  const load=b64=>new Promise(ok=>{ if(!b64) return ok(null); const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>ok(null); im.src="data:image/jpeg;base64,"+b64; });
+  return Promise.all(x.items.map(async it=>{ const g=got[it.id]||{}; return {it,img:await load(kind==="a"?g.a:g.q)}; }));
+}
+let pdfLibP=null;
+function needPdfLib(){ if(window.PDFLib) return Promise.resolve(); if(!pdfLibP) pdfLibP=new Promise((ok,bad)=>{ const s=document.createElement("script"); s.src="lib/pdf-lib.min.js"; s.onload=ok; s.onerror=()=>{ pdfLibP=null; bad(new Error("PDF 도구를 불러오지 못했어요")); }; document.head.appendChild(s); }); return pdfLibP; }
+function examUrl(code){ return location.origin+location.pathname.replace(/[^/]*$/,"")+"?exam="+encodeURIComponent(code); }
+function drawQR(g,text,x,y,size){ const m=window.SNQR(text,"M"), n=m.length, b=2, s=size/(n+2*b);
+  g.fillStyle="#fff"; g.fillRect(x,y,size,size); g.fillStyle="#000";
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(m[r][c]) g.fillRect(Math.floor(x+(c+b)*s),Math.floor(y+(r+b)*s),Math.ceil(s),Math.ceil(s)); }
+const EX_W=1654, EX_H=2339, EX_M=110, EX_BLUE="#2457d6", EX_FONT='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+function exPage(x,first,kind,pn){
+  const c=document.createElement("canvas"); c.width=EX_W; c.height=EX_H; const g=c.getContext("2d");
+  g.fillStyle="#fff"; g.fillRect(0,0,EX_W,EX_H); g.fillStyle=EX_BLUE; g.fillRect(0,0,EX_W,18); g.textBaseline="alphabetic";
+  let y=90;
+  if(first){
+    const qr=kind==="q"; const R=EX_W-EX_M-(qr?200:0);
+    g.fillStyle="#141414"; g.font=`bold 46px ${EX_FONT}`; g.textAlign="left"; g.fillText(kind==="q"?"수학날개 단원 테스트":"정답지",EX_M,100);
+    g.fillStyle="#5a5a5a"; g.font=`28px ${EX_FONT}`; g.fillText((x.title||"")+` · ${x.items.length}문제`,EX_M,150);
+    g.textAlign="right"; g.fillStyle=EX_BLUE; g.font=`bold 28px ${EX_FONT}`; g.fillText("시험지 코드  "+x.code,R,100);
+    g.fillStyle="#3c3c3c"; g.font=`28px ${EX_FONT}`; g.fillText(kind==="q"?"이름 ______________    날짜 ____ / ____":x.date||"",R,150);
+    if(qr){ drawQR(g,examUrl(x.code),EX_W-EX_M-180,26,180); g.textAlign="center"; g.fillStyle="#6e6e6e"; g.font=`20px ${EX_FONT}`; g.fillText("정답 QR",EX_W-EX_M-90,228); }
+    y=qr?250:200; g.fillStyle="#c8c8c8"; g.fillRect(EX_M,y-10,EX_W-2*EX_M,3); y+=20;
+  } else { g.textAlign="right"; g.fillStyle="#969696"; g.font=`24px ${EX_FONT}`; g.fillText(x.code,EX_W-EX_M,60); }
+  g.textAlign="center"; g.fillStyle="#969696"; g.font=`22px ${EX_FONT}`; g.fillText("수학날개 · "+pn,EX_W/2,EX_H-50);
+  return {c,g,y};
+}
+async function buildPdf(x,kind,out,append){
+  if(!out) return;
+  const box=document.createElement("div"); box.className="hint"; box.textContent=(kind==="q"?"시험지":"정답지")+" PDF 만드는 중… (문제 그림 받는 중)";
+  if(!append) out.innerHTML=""; out.appendChild(box);
+  try{
+    await needPdfLib(); const imgs=await exImgs(x,kind); box.textContent=(kind==="q"?"시험지":"정답지")+" PDF 만드는 중…";
+    const pages=[], GAP=40, BOT=EX_H-110, CW=Math.floor((EX_W-2*EX_M-50)/2);
+    let P=exPage(x,true,kind,1), ys=[P.y,P.y], top=P.y;
+    const flush=()=>{ P.g.fillStyle="#dcdcdc"; P.g.fillRect(EX_W/2-1,top,2,BOT-top); pages.push(P.c); };
+    imgs.forEach(({it,img},i)=>{
+      const lab=kind==="a"?36:0;
+      let w=img?Math.min(CW-(kind==="q"?50:10),Math.round(img.naturalWidth*(kind==="q"?0.8:0.95))):CW-50, h=img?Math.round(img.naturalHeight*w/img.naturalWidth):80;
+      const maxH=BOT-ys[0]-lab; if(h>BOT-270-lab){ w=Math.round(w*(BOT-270-lab)/h); h=BOT-270-lab; }
+      let c=ys[0]<=ys[1]?0:1;
+      if(ys[c]+h+lab>BOT){ c=1-c; if(ys[c]+h+lab>BOT){ flush(); P=exPage(x,false,kind,pages.length+1); ys=[P.y,P.y]; top=P.y; c=0; } }
+      const X=EX_M+c*(CW+50)+(kind==="q"?44:0), Y=ys[c], g=P.g;
+      if(kind==="q"){ g.fillStyle=EX_BLUE; g.beginPath(); g.arc(X-26,Y+20,20,0,7); g.fill(); g.fillStyle="#fff"; g.font=`bold 24px ${EX_FONT}`; g.textAlign="center"; g.fillText(String(i+1),X-26,Y+29); }
+      else { g.textAlign="left"; g.fillStyle=EX_BLUE; g.font=`bold 30px ${EX_FONT}`; g.fillText(`${i+1}번`,X,Y+28); g.fillStyle="#6e6e6e"; g.font=`24px ${EX_FONT}`; g.fillText(`${it.p}쪽 ${it.s||""} ${it.l}`,X+90,Y+28); }
+      if(img) g.drawImage(img,X,Y+lab,w,h); else { g.fillStyle="#c00"; g.font=`24px ${EX_FONT}`; g.textAlign="left"; g.fillText("그림을 불러오지 못했어요",X,Y+lab+40); }
+      if(kind==="a"){ g.strokeStyle="#e1e1e1"; g.lineWidth=2; g.strokeRect(X,Y+lab,w,h); }
+      ys[c]=Y+lab+h+GAP;
+    });
+    flush();
+    const doc=await PDFLib.PDFDocument.create();
+    for(const cv of pages){ const jpg=await doc.embedJpg(cv.toDataURL("image/jpeg",0.86)); const pg=doc.addPage([595.28,841.89]); pg.drawImage(jpg,{x:0,y:0,width:595.28,height:841.89}); }
+    doc.setTitle(`${x.title} ${kind==="q"?"시험지":"정답지"} ${x.code}`);
+    const url=URL.createObjectURL(new Blob([await doc.save()],{type:"application/pdf"}));
+    const name=`${x.code}_${kind==="q"?"시험지":"정답지"}.pdf`;
+    box.innerHTML=`<a class="act small" style="display:inline-block;text-decoration:none;margin:4px 6px 4px 0" href="${url}" target="_blank" rel="noopener">${kind==="q"?"📄 시험지":"✅ 정답지"} 열기 (${pages.length}쪽)</a><a class="act sec small" style="display:inline-block;text-decoration:none" href="${url}" download="${esc(name)}">⬇️ 저장</a>`;
+  }catch(err){ box.textContent="⚠️ "+(err.message||"PDF를 만들지 못했어요"); }
+}
+async function openAnswers(x){
+  let ov=$("exOv"); if(!ov){ ov=document.createElement("div"); ov.id="exOv"; ov.className="exov"; document.body.appendChild(ov); }
+  ov.hidden=false; document.body.style.overflow="hidden";
+  ov.innerHTML=`<div class="exovin"><div class="exovh"><b>✅ ${esc(x.title||"정답")}</b><button type="button" id="exOvX" aria-label="닫기">✕</button></div><p class="hint">시험지 코드 <span class="code">${esc(x.code)}</span> · ${x.items.length}문제</p><div id="exOvB"><p class="hint">정답 불러오는 중…</p></div>
+    <div class="acts" style="margin-top:10px"><button class="act" type="button" id="exOvG">✏️ 이 시험지 채점하기</button></div></div>`;
+  const close=()=>{ ov.hidden=true; document.body.style.overflow=""; };
+  $("exOvX").onclick=close; ov.onclick=e=>{ if(e.target===ov) close(); };
+  $("exOvG").onclick=()=>{ close(); exGrade={exam:x.id,sid:"",w:{}}; show("exam"); };
+  try{ const imgs=await exImgs(x,"a");
+    $("exOvB").innerHTML=imgs.map(({it,img},i)=>`<div class="exans"><div><b>${i+1}번</b> <small>${esc(it.p)}쪽 ${esc(it.s||"")} ${esc(it.l)}</small></div>${img?`<img src="${img.src}" alt="${i+1}번 정답">`:`<small>그림 없음</small>`}</div>`).join("");
+  }catch(err){ $("exOvB").innerHTML=`<p class="hint">⚠️ ${esc(err.message)}</p>`; }
+}
+async function saveGrade(){
+  const g=exGrade, x=g&&exams.find(e=>e.id===g.exam); if(!x||!g.sid) return;
+  const wrong=Object.keys(g.w).map(Number).sort((a,b)=>a-b).map(n=>({n,mark:g.w[n].mark,cause:g.w[n].cause}));
+  const b=$("xgSave"); b.disabled=true; b.textContent="저장하는 중…";
+  const r=await SN.API.call({op:"exam_grade",exam:x.id,sid:g.sid,wrong});
+  if(!r.ok){ b.disabled=false; b.textContent="저장 · 오답 노트에 넣기"; $("xgMsg").innerHTML=r.error==="bad_op"?"⚠️ 서버가 아직 예전 버전이에요 (배포 → 새 버전)":esc(r.message||"저장하지 못했어요"); return; }
+  const nm=(students.find(s=>s.id===g.sid)||{}).name||"";
+  toast(wrong.length?`${nm} 오답 ${r.made}문제를 오답 노트에 넣었어요`:`${nm} 다 맞았어요! 기록했어요`);
+  exGrade={exam:x.id,sid:"",w:{}}; await db.refresh(); renderExam();
+}
+function exUrlCode(){ try{ return new URLSearchParams(location.search).get("exam")||""; }catch(e){ return ""; } }
+function openExamFromUrl(){ const c=exUrlCode(); if(!c||openExamFromUrl.done) return; const x=exams.find(e=>e.code===c);
+  if(!x){ if(loaded){ openExamFromUrl.done=true; toast("시험지를 찾을 수 없어요: "+c); } return; }
+  openExamFromUrl.done=true; try{ history.replaceState(null,"",location.pathname); }catch(e){} openAnswers(x); }
+
 async function start(){
   try{ const t=localStorage.getItem("hw-tab"); if(t) view=t; }catch(e){}
   show(view);

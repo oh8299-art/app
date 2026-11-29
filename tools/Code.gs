@@ -95,6 +95,20 @@ function handle(store, req) {
     return store.withLock(function () {
       var all = store.getAll("s_wrong"), id = String(req.id || ""), d = all[id];
       if (!d || d.sid !== who.id) return { error: "not_found", message: "오답을 찾을 수 없어요." };
+      if (d.self) { // 정답 그림을 보고 스스로 채점하는 오답
+        var tday = kstDay_(0);
+        if (req.peek) { d.tries = (d.tries || 0) + 1; d.lastTry = tday; d.peekAt = tday; d.updatedAt = Date.now(); store.put("s_wrong", id, d);
+          return { ok: true, sol: wrongFiles_(d.sol), solText: String(d.solText || ""), item: (function () { var o = wrongOut_(d); o.id = id; return o; })() }; }
+        if (d.peekAt !== tday) return { error: "peek_first", message: "먼저 '정답 보기'를 눌러 정답을 확인해 주세요." };
+        var sOk = !!req.selfOk, sWas = !!d.cleared, sb2 = wrongSubs_(d, 1)[0], sSame = false;
+        if (sOk) { if (!sb2.done) { if (sb2.d === tday) sSame = true; else { sb2.c = (sb2.c || 0) + 1; sb2.d = tday; if (sb2.c >= WRONG_CLEAR_N) { sb2.done = true; sb2.at = tday; } } } }
+        else sb2.m = (sb2.m || 0) + 1;
+        d.sub = [sb2]; d.clears = sb2.c || 0; d.lastAns = sOk ? "스스로 ⭕" : "스스로 ❌";
+        if (sb2.done && !d.cleared) { d.cleared = true; d.clearedAt = tday; }
+        d.updatedAt = Date.now(); store.put("s_wrong", id, d);
+        var so = wrongOut_(d); so.id = id;
+        return { ok: true, results: [{ i: 0, l: "", mine: sOk ? "맞았어요" : "틀렸어요", ok: sOk, answer: "", done: !!sb2.done, c: sb2.c || 0, same: sSame }], correct: sOk, nowCleared: !sWas && !!d.cleared, sol: [], solText: "", item: so };
+      }
       var parts = parseAns_(d.answer), subs = wrongSubs_(d, parts.length), today = kstDay_(0), was = !!d.cleared, res = [], any = false;
       for (var i = 0; i < parts.length; i++) {
         if (!(i in given) && !(String(i) in given)) continue;
@@ -153,8 +167,67 @@ function handle(store, req) {
     out.materials = asList_(store.getAll("materials"));
     out.teachers = asList_(store.getAll("teachers")).map(function (t) { var o = { id: t.id, name: t.name, order: t.order }; if (who.role === "owner") o.code = t.code; return o; });
     out.data = {};
-    allCols_(store).forEach(function (c) { out.data[c] = out[c] || asList_(store.getAll(c)); });
+    allCols_(store).forEach(function (c) { if (c === "qbank") return; out.data[c] = out[c] || asList_(store.getAll(c)); });
     return out;
+  }
+
+  /* ===== 문제창고 · 시험지 ===== */
+  if (op === "bank_put") {
+    if (who.role !== "owner") return { error: "forbidden", message: "원장님만 문제창고를 올릴 수 있어요." };
+    var tag = String(req.tag || ""), unit = Number(req.unit) || 0;
+    if (!/^[A-Za-z0-9]{2,12}$/.test(tag) || !unit) return { error: "bad_bank", message: "문제창고 파일이 아니에요." };
+    var bb64 = String(req.b64 || "");
+    if (!bb64 || bb64.length > 30 * 1024 * 1024) return { error: "too_big", message: "파일이 너무 커요." };
+    var bkey = tag + "-u" + unit, metas = (req.items || []).map(function (x) { return { id: String(x.id), p: x.p, s: String(x.s || ""), l: String(x.l || ""), at: String(x.at || "").slice(0, 120) }; });
+    var bfid = store.saveFile("문제창고_" + bkey + ".json", "application/json", bb64, "bank");
+    return store.withLock(function () {
+      var old = store.getAll("qbank")[bkey]; if (old && old.fid && old.fid !== bfid && store.trashFile) store.trashFile(old.fid);
+      var row = { tag: tag, book: String(req.book || ""), unit: unit, uname: String(req.uname || ""), fid: bfid, n: metas.length, items: metas, by: who.id };
+      row.updatedAt = Date.now(); store.put("qbank", bkey, row);
+      return { ok: true, id: bkey, n: metas.length };
+    });
+  }
+  if (op === "bank_list") {
+    if (who.role === "student") return { error: "forbidden", message: "선생님 코드로 들어와 주세요." };
+    return { ok: true, banks: asList_(store.getAll("qbank")).map(function (b) { return { id: b.id, tag: b.tag, book: b.book, unit: b.unit, uname: b.uname, n: b.n, items: b.items }; }) };
+  }
+  if (op === "bank_imgs") {
+    if (who.role === "student") return { error: "forbidden", message: "선생님 코드로 들어와 주세요." };
+    var bk = store.getAll("qbank")[String(req.key || "")];
+    if (!bk) return { error: "not_found", message: "문제창고를 찾을 수 없어요. 다시 올려 주세요." };
+    var pack = bankPack_(store, bk.fid); if (!pack) return { error: "not_found", message: "문제창고 파일을 열 수 없어요." };
+    var want = {}; (req.ids || []).forEach(function (i) { want[String(i)] = 1; });
+    var imgs = {}; pack.items.forEach(function (x) { if (want[x.id]) imgs[x.id] = { q: req.noQ ? "" : x.q, a: req.noA ? "" : x.a }; });
+    return { ok: true, imgs: imgs };
+  }
+  if (op === "exam_grade") {
+    if (who.role === "student") return { error: "forbidden", message: "선생님 코드로 들어와 주세요." };
+    var ex = store.getAll("exams")[String(req.exam || "")], gsid = String(req.sid || "");
+    if (!ex) return { error: "not_found", message: "시험지를 찾을 수 없어요." };
+    if (!store.getAll("students")[gsid]) return { error: "not_found", message: "학생을 찾을 수 없어요." };
+    var wl = (req.wrong || []).filter(function (w) { var n = Number(w.n); return n >= 1 && n <= (ex.items || []).length; });
+    var packs = {}, made = [], gday = kstDay_(0);
+    var banks = store.getAll("qbank");
+    var news = wl.map(function (w) {
+      var it = ex.items[Number(w.n) - 1], key = it.k;
+      if (!packs[key]) { var b = banks[key]; packs[key] = b ? (bankPack_(store, b.fid) || { items: [] }) : { items: [] }; }
+      var px = null; packs[key].items.forEach(function (x) { if (x.id === it.id) px = x; });
+      var qf = px && px.q ? store.saveFile("오답_" + it.id + ".jpg", "image/jpeg", px.q, "sid:" + gsid) : "";
+      var af = px && px.a ? store.saveFile("정답_" + it.id + ".jpg", "image/jpeg", px.a, "sol:" + gsid) : "";
+      return { sid: gsid, date: gday, title: (ex.book || "") + " · " + it.p + "쪽 " + (it.s || "") + " " + it.l, answer: "", self: true,
+        q: qf ? [{ id: qf, t: "image/jpeg" }] : [], sol: af ? [{ id: af, t: "image/jpeg" }] : [], memo: "", text: "", solText: "",
+        mark: w.mark === "tri" ? "tri" : "x", cause: String(w.cause || "").slice(0, 20), stuck: String(w.stuck || "").slice(0, 200),
+        src: { exam: ex.code, n: Number(w.n), pid: it.id }, by: who.id };
+    });
+    return store.withLock(function () {
+      var now = Date.now();
+      news.forEach(function (d) { d.updatedAt = now; var nid3 = newId_(); store.put("s_wrong", nid3, d); made.push(nid3); });
+      var rid2 = String(req.exam) + "_" + gsid;
+      store.put("exam_res", rid2, { exam: String(req.exam), code: ex.code, sid: gsid, date: gday, total: (ex.items || []).length,
+        wrong: wl.map(function (w) { return Number(w.n); }), marks: wl.map(function (w) { return w.mark === "tri" ? "tri" : "x"; }),
+        causes: wl.map(function (w) { return String(w.cause || ""); }), wrongIds: made, by: who.id, updatedAt: now });
+      return { ok: true, made: made.length, ids: made };
+    });
   }
 
   if (op === "addMany") {
@@ -221,6 +294,8 @@ function handle(store, req) {
   return { error: "bad_op", message: "알 수 없는 요청이에요." };
 }
 
+function bankPack_(store, fid) { var txt = store.readText ? store.readText(fid) : null; if (!txt) return null; try { return JSON.parse(txt); } catch (e) { return null; } }
+
 var WRONG_CLEAR_N = 2; // 다른 날 2번 맞히면 클리어(오답 목록에서 사라짐) — 같은 날 여러 번 맞혀도 1번으로 셈
 function wrongFiles_(x) { return (x || []).map(function (f) { return typeof f === "string" ? { id: f, t: "image/jpeg" } : { id: f.id, t: f.type || f.t || "image/jpeg", n: f.name || f.n || "" }; }); }
 function wrongQ_(d) { var q = wrongFiles_(d.q); if (!q.length && d.photo) q = [{ id: d.photo, t: "image/jpeg" }]; return q; }
@@ -234,7 +309,7 @@ function wrongSubs_(d, n) { var s = (d.sub || []).slice(0, n); while (s.length <
 function wrongOut_(d) { var parts = parseAns_(d.answer), subs = wrongSubs_(d, parts.length);
   return { id: d.id, date: d.date, title: d.title || "", memo: d.memo || "", text: String(d.text || ""), q: wrongQ_(d), hasSol: !!((d.sol && d.sol.length) || String(d.solText || "").trim()),
   subs: parts.map(function (p, i) { return { l: p.l, c: subs[i].c || 0, done: !!subs[i].done, d: subs[i].d || "" }; }),
-  clears: d.clears || 0, need: WRONG_CLEAR_N, cleared: !!d.cleared, clearedAt: d.clearedAt || "", tries: d.tries || 0, cause: d.cause || "", mark: d.mark || "" }; }
+  clears: d.clears || 0, need: WRONG_CLEAR_N, cleared: !!d.cleared, clearedAt: d.clearedAt || "", tries: d.tries || 0, cause: d.cause || "", mark: d.mark || "", self: !!d.self }; }
 function normAns_(x) { return String(x == null ? "" : x).replace(/[\uFF01-\uFF5E]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
   .replace(/\s+/g, "").replace(/[.,]$/,"").replace(/(번|개|cm|mm|m|km|kg|g|L|mL|원|명|장|쪽|살|시간|분|초|도|°)$/i, "").toLowerCase(); }
 function numOf_(t) { t = String(t).replace(/,/g, ""); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; } // 분수는 그대로 비교(약분 안 한 답은 틀림)
@@ -292,7 +367,7 @@ function studentPayload_(store, sid) {
   allCols_(store).forEach(function (c) { if (c.indexOf("s_") !== 0 || c === "s_wrong") return;
     extra[c] = asList_(store.getAll(c)).filter(function (d) { return d.sid === sid; }).sort(byDate).slice(0, 100)
       .map(function (d) { var o = {}; for (var k in d) if (k !== "by" && k !== "sid") o[k] = d[k]; return o; }); });
-  var wrong = asList_(store.getAll("s_wrong")).filter(function (d) { return d.sid === sid && (wrongQ_(d).length || String(d.text || "").trim()) && String(d.answer || "").trim(); }).sort(byDate).slice(0, 800).map(wrongOut_);
+  var wrong = asList_(store.getAll("s_wrong")).filter(function (d) { return d.sid === sid && (wrongQ_(d).length || String(d.text || "").trim()) && (String(d.answer || "").trim() || d.self); }).sort(byDate).slice(0, 800).map(wrongOut_);
   var t = kstNow_().toISOString();
   return { month: month, week: week, updated: t.slice(0, 10) + " " + t.slice(11, 16), top: M.top, topWeek: W.top,
     me: { name: s.name || "", grade: s.grade || "", className: className(s.classId), points: m.points, done: m.done, rank: m.rank,
@@ -309,11 +384,14 @@ var VIEW_COLS = {
   materials: [["date", "날짜"], ["sid", "학생ID"], ["title", "자료"], ["memo", "설명"]],
   teachers: [["name", "이름"], ["code", "코드"]],
   s_wrong: [["date", "날짜"], ["sid", "학생ID"], ["title", "문제"], ["answer", "정답"], ["clears", "맞힌 횟수"], ["cleared", "클리어"], ["clearedAt", "클리어 날"], ["mark", "결과"], ["cause", "원인"], ["stuck", "막힌 지점"]],
+  qbank: [["book", "교재"], ["unit", "단원"], ["uname", "단원 이름"], ["n", "문제 수"]],
+  exams: [["date", "날짜"], ["code", "시험지 코드"], ["title", "제목"], ["book", "교재"], ["n", "문제 수"]],
+  exam_res: [["date", "날짜"], ["code", "시험지 코드"], ["sid", "학생ID"], ["total", "문제 수"], ["wrong", "틀린 번호"], ["causes", "원인"]],
   s_fees: [["date", "안내일"], ["sid", "학생ID"], ["title", "항목"], ["amount", "금액"], ["paid", "완납"], ["paidAt", "완납일"], ["memo", "메모"]]
 };
-var SHEET_NAMES = { students: "학생", records: "숙제기록", classes: "반", notices: "숙제공지", tests: "테스트", materials: "자료", teachers: "선생님", s_fees: "교재비", s_wrong: "오답노트" };
+var SHEET_NAMES = { students: "학생", records: "숙제기록", classes: "반", notices: "숙제공지", tests: "테스트", materials: "자료", teachers: "선생님", s_fees: "교재비", s_wrong: "오답노트", qbank: "문제창고", exams: "시험지", exam_res: "시험결과" };
 function viewCols_(col) { return VIEW_COLS[col] || [["date", "날짜"], ["sid", "학생ID"], ["title", "제목"], ["memo", "메모"]]; }
-function hasStudentName_(col) { return col === "records" || col === "tests" || col === "materials" || col.indexOf("s_") === 0; }
+function hasStudentName_(col) { return col === "records" || col === "tests" || col === "materials" || col === "exam_res" || col.indexOf("s_") === 0; }
 var STATUS_KO = { none: "미제출", sub: "제출(피드백 대기)", fix: "오답 정리 중", fixed: "확인 대기", done: "완료", skip: "숙제 없음" };
 
 function makeStore_() {
@@ -379,6 +457,12 @@ function makeStore_() {
       var f = folder_().createFile(blob); if (desc) f.setDescription(desc);
       return f.getId();
     },
+    readText: function (id) {
+      try { var f = DriveApp.getFileById(id); var ps = f.getParents(), fid = folder_().getId(), ok = false;
+        while (ps.hasNext()) if (ps.next().getId() === fid) ok = true;
+        return ok ? f.getBlob().getDataAsString("UTF-8") : null; } catch (e) { return null; }
+    },
+    trashFile: function (id) { try { var f = DriveApp.getFileById(id); if (f.getDescription() === "bank") f.setTrashed(true); } catch (e) {} },
     fileDesc: function (id) {
       try { var f = DriveApp.getFileById(id); var ps = f.getParents(), fid = folder_().getId(), ok = false;
         while (ps.hasNext()) if (ps.next().getId() === fid) ok = true;

@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="config.js"></script><meta name="sn-ver" content="2026-11-29a">
+<script src="config.js"></script><meta name="sn-ver" content="2026-11-29b">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
 (function(){ var V="2026-11-26e"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
@@ -471,6 +471,7 @@ function quizStep(){
     $("wqEnd").onclick=closeQuiz; return; }
   const w=q.list[q.i];
   $("wqTitle").textContent=q.list.length>1?`오답 ${q.i+1} / ${q.list.length}`:"오답 다시 풀기";
+  if(w.self){ selfStep(q,w); return; }
   $("wqBody").innerHTML=`<div class="qt">${esc(w.title||"오답")} ${wDots(w)}</div>${w.memo?`<div class="qm">💡 ${esc(w.memo)}</div>`:""}
     ${w.text?`<div class="qtext" style="white-space:pre-wrap;font-size:18px;line-height:1.6;background:#fff;border:1.5px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin:8px 0">${esc(w.text)}</div>`:""}
     <div class="qimg" id="wqImg" style="flex-direction:column"></div>
@@ -507,6 +508,38 @@ function quizStep(){
     $("wqNx").innerHTML=`<button type="button" class="qbtn" id="wqNext" style="width:100%">${q.i+1<q.list.length?"다음 문제 ▶":"끝내기"}</button>`;
     $("wqNext").onclick=()=>{ q.i++; quizStep(); $("wqBody").scrollTop=0; }; };
   $("wqCheck").onclick=go;
+}
+/* 교재 문제 오답: 공책에 풀고 → 정답 보기 → 스스로 채점 */
+function selfStep(q,w){
+  $("wqBody").innerHTML=`<div class="qt">${esc(w.title||"오답")} ${wDots(w)}</div>${w.memo?`<div class="qm">💡 ${esc(w.memo)}</div>`:""}
+    <div class="qimg" id="wqImg" style="flex-direction:column"></div>
+    <p class="qm">공책에 풀고 <b>정답 보기</b>를 눌러 내 답과 맞춰 봐요.</p>
+    ${w.cleared?`<p class="qm">이미 클리어한 문제예요. 연습으로 풀어 봐요!</p>`:""}
+    <button type="button" class="qbtn" id="wqPeek" style="width:100%">정답 보기 👀</button>
+    <div class="qimg" id="wqSol" hidden style="flex-direction:column"></div>
+    <div id="wqSelf" hidden><p class="qm" style="text-align:center"><b>내 답이 정답과 같나요?</b></p>
+      <div style="display:flex;gap:8px"><button type="button" class="qbtn" data-self="1" style="flex:1">⭕ 맞았어요</button><button type="button" class="qbtn" data-self="0" style="flex:1;background:#e5484d">❌ 틀렸어요</button></div></div>
+    <div id="wqRes"></div><div id="wqNx"></div>`;
+  if((w.q||[]).length) showFiles($("wqImg"),w.q,"문제"); else $("wqImg").hidden=true;
+  const nx=q.list[q.i+1]; if(nx) (nx.q||[]).forEach(f=>photoUrl({id:f.id,t:f.t}).catch(()=>{}));
+  $("wqPeek").onclick=async()=>{ const b=$("wqPeek"); b.disabled=true; b.textContent="정답 불러오는 중…";
+    const r=await api({op:"wrong_try",code:CODE,id:w.id,peek:true});
+    if(!r.ok){ b.disabled=false; b.textContent="정답 보기 👀"; $("wqRes").innerHTML=`<p class="qm">${esc(r.message||"정답을 불러오지 못했어요")}</p>`; return; }
+    b.hidden=true; const s=$("wqSol"); s.hidden=false; s.insertAdjacentHTML("beforebegin",`<div class="qt" style="font-size:16px">📖 정답</div>`);
+    if(r.sol&&r.sol.length) showFiles(s,r.sol,"정답"); else s.innerHTML=`<p class="qm">${esc(r.solText||"정답 그림이 없어요")}</p>`;
+    $("wqSelf").hidden=false; };
+  document.querySelectorAll("#wqSelf [data-self]").forEach(btn=>btn.onclick=async()=>{
+    const ok=btn.dataset.self==="1"; document.querySelectorAll("#wqSelf [data-self]").forEach(x=>x.disabled=true);
+    const r=await api({op:"wrong_try",code:CODE,id:w.id,selfOk:ok});
+    if(!r.ok){ document.querySelectorAll("#wqSelf [data-self]").forEach(x=>x.disabled=false); $("wqRes").innerHTML=`<p class="qm">${esc(r.message||"저장하지 못했어요")}</p>`; return; }
+    const k=WR.findIndex(x=>x.id===w.id); if(k>=0) WR[k]=r.item; if(r.correct) q.ok++; if(r.nowCleared) q.cleared++;
+    const same=(r.results||[])[0]&&r.results[0].same;
+    const head = r.nowCleared ? `<big>🏆</big>클리어! 이 오답은 목록에서 사라져요`
+      : ok ? (w.cleared?`<big>⭕</big>잘했어요!`:same?`<big>⭕</big>맞았어요! 오늘은 이미 맞혔어요 — <b>내일</b> 다시 맞히면 클리어`:`<big>⭕</big>맞았어요! ${r.item.clears}/${r.item.need} — <b>다른 날</b> 한 번 더 맞히면 클리어`)
+      : `<big>❌</big>괜찮아요! 정답을 보고 다시 풀어 보고, 다음에 또 도전해요`;
+    $("wqSelf").hidden=true; $("wqRes").innerHTML=`<div class="res ${ok?"ok":"no"}">${head}</div>`;
+    $("wqNx").innerHTML=`<button type="button" class="qbtn" id="wqNext" style="width:100%">${q.i+1<q.list.length?"다음 문제 ▶":"끝내기"}</button>`;
+    $("wqNext").onclick=()=>{ q.i++; quizStep(); $("wqBody").scrollTop=0; }; });
 }
 function setupUpload(){
   const fixes=HW.filter(r=>r.status==="fix"||r.status==="fixed");
