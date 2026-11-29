@@ -234,7 +234,7 @@ function wrongSubs_(d, n) { var s = (d.sub || []).slice(0, n); while (s.length <
 function wrongOut_(d) { var parts = parseAns_(d.answer), subs = wrongSubs_(d, parts.length);
   return { id: d.id, date: d.date, title: d.title || "", memo: d.memo || "", text: String(d.text || ""), q: wrongQ_(d), hasSol: !!((d.sol && d.sol.length) || String(d.solText || "").trim()),
   subs: parts.map(function (p, i) { return { l: p.l, c: subs[i].c || 0, done: !!subs[i].done, d: subs[i].d || "" }; }),
-  clears: d.clears || 0, need: WRONG_CLEAR_N, cleared: !!d.cleared, clearedAt: d.clearedAt || "", tries: d.tries || 0 }; }
+  clears: d.clears || 0, need: WRONG_CLEAR_N, cleared: !!d.cleared, clearedAt: d.clearedAt || "", tries: d.tries || 0, cause: d.cause || "", mark: d.mark || "" }; }
 function normAns_(x) { return String(x == null ? "" : x).replace(/[\uFF01-\uFF5E]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
   .replace(/\s+/g, "").replace(/[.,]$/,"").replace(/(번|개|cm|mm|m|km|kg|g|L|mL|원|명|장|쪽|살|시간|분|초|도|°)$/i, "").toLowerCase(); }
 function numOf_(t) { t = String(t).replace(/,/g, ""); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; } // 분수는 그대로 비교(약분 안 한 답은 틀림)
@@ -308,7 +308,7 @@ var VIEW_COLS = {
   tests: [["date", "날짜"], ["sid", "학생ID"], ["title", "시험"], ["score", "점수"], ["total", "만점"], ["memo", "코멘트"]],
   materials: [["date", "날짜"], ["sid", "학생ID"], ["title", "자료"], ["memo", "설명"]],
   teachers: [["name", "이름"], ["code", "코드"]],
-  s_wrong: [["date", "날짜"], ["sid", "학생ID"], ["title", "문제"], ["answer", "정답"], ["clears", "맞힌 횟수"], ["cleared", "클리어"], ["clearedAt", "클리어 날"]],
+  s_wrong: [["date", "날짜"], ["sid", "학생ID"], ["title", "문제"], ["answer", "정답"], ["clears", "맞힌 횟수"], ["cleared", "클리어"], ["clearedAt", "클리어 날"], ["mark", "결과"], ["cause", "원인"], ["stuck", "막힌 지점"]],
   s_fees: [["date", "안내일"], ["sid", "학생ID"], ["title", "항목"], ["amount", "금액"], ["paid", "완납"], ["paidAt", "완납일"], ["memo", "메모"]]
 };
 var SHEET_NAMES = { students: "학생", records: "숙제기록", classes: "반", notices: "숙제공지", tests: "테스트", materials: "자료", teachers: "선생님", s_fees: "교재비", s_wrong: "오답노트" };

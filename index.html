@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="config.js"></script><meta name="sn-ver" content="2026-11-27a">
+<script src="config.js"></script><meta name="sn-ver" content="2026-11-29a">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
 (function(){ var V="2026-11-26e"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
@@ -172,6 +172,8 @@ section{display:flex;flex-direction:column;gap:10px}
 .wadd{border:1px dashed var(--line);border-radius:12px;padding:11px;text-align:center;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
 .wadd input{position:absolute;width:1px;height:1px;opacity:0}
 .wmsg{font-size:13px;margin:0;min-height:0}.wmsg:empty{display:none}
+.whabit{font-size:13px;line-height:1.5;border:1.5px dashed #c7d2fe;border-radius:12px;padding:8px 10px;margin:0;background:#f5f7ff}
+.wctag{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;background:#eef2ff;color:#3b4fb8;margin-left:4px;vertical-align:1px}
 .whelp{font-size:12px;color:var(--muted);margin:0}
 .wtabs{display:flex;gap:6px}
 .wtabs button{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px;font:700 14px var(--f-body);cursor:pointer}
@@ -239,6 +241,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
       <section id="wSec"><div class="shead"><h2>📒 나의 오답 노트</h2><span class="sub" id="wCnt"></span></div>
         <div class="wbox">
           <div class="wstat"><div><b id="wLeft">0</b><small>남은 오답</small></div><div><b id="wHalf">0</b><small>한 번 맞힘</small></div><div><b id="wDone">0</b><small>클리어 🏆</small></div></div>
+          <p class="whabit" id="wHabit" hidden></p>
           <button type="button" class="wgo" id="wStart">오답 퀴즈 시작 ▶</button>
           <p class="whelp">선생님이 넣어 준 오답을 한 문제씩 다시 풀어요. 답을 써야 풀이 과정이 보이고, <b>다른 날 2번 맞히면</b> 오답 목록에서 사라져 🏆 클리어 목록으로 가요.</p>
         </div>
@@ -424,17 +427,22 @@ const wDots=w=>{ const ss=wSubs(w); if(ss.length>1){ const d=ss.filter(x=>x.done
   const need=w.need||2, n=Math.min(need,ss[0].c||0); return `<span class="wdots" aria-label="${n}번 맞힘">${"⭕".repeat(n)}<i>${"⭕".repeat(need-n)}</i></span>`; };
 const wToday=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const wLeftList=()=>WR.filter(w=>!w.cleared).sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:(a.id<b.id?-1:1)));
+const W_TIP={"개념 부족":"개념 노트를 다시 보고 뜻을 소리 내어 말해 보자","계산 실수":"계산은 한 줄씩, 끝나면 한 번 더 검산!","문제 잘못 읽음":"묻는 것에 밑줄을 긋고 시작하자","조건 빠뜨림":"조건에 번호를 붙이고 하나씩 체크!","풀이 정리 부족":"풀이는 위에서 아래로, 번호를 붙여 쓰자","풀이 생략":"머릿속 말고 종이에 식을 꼭 쓰자","시간 부족":"쉬운 문제부터 풀고 어려운 건 나중에!"};
+function renderHabit(){ const c={}; WR.forEach(w=>{ if(w.cause) c[w.cause]=(c[w.cause]||0)+1; });
+  const cs=Object.entries(c).sort((a,b)=>b[1]-a[1]), el=$("wHabit"); if(!el) return;
+  el.hidden=!cs.length; if(!cs.length) return;
+  el.innerHTML=`🔎 <b>나의 틀리는 습관</b>: ${cs.slice(0,3).map(([k,v])=>`${esc(k)} ${v}번`).join(" · ")}<br>💡 ${esc(W_TIP[cs[0][0]]||"")}`; }
 function renderWrong(p){
   if(p) WR=p.wrong||[];
   const left=wLeftList(), done=WR.filter(w=>w.cleared);
-  $("wSec").hidden=!WR.length;
+  $("wSec").hidden=!WR.length; renderHabit();
   $("wLeft").textContent=left.length; $("wDone").textContent=done.length; $("wHalf").textContent=left.filter(w=>w.clears>0).length;
   $("wStart").disabled=!left.length;
   $("wStart").textContent = left.length ? `오답 ${left.length}문제 차례로 풀기 ▶` : "남은 오답이 없어요 👏";
   document.querySelectorAll("[data-wt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.wt===wTab));
   const list=wTab==="done"?done.slice().sort((a,b)=>(a.clearedAt||"")<(b.clearedAt||"")?1:-1):left;
   $("wList").innerHTML = list.length ? list.map(w=>{ const d=fmtD(w.date);
-      return `<button type="button" class="witem" data-wid="${esc(w.id)}"><span class="wt"><b>${esc(w.title||"오답")}</b><small>${d.md}(${d.dow})${w.cleared?` · ${esc((w.clearedAt||"").slice(5).replace("-","/"))} 클리어 🏆`:wSubs(w).length>1?` · 문제 ${wSubs(w).length}개${w.tries?` · ${w.tries}번 풀어 봄`:""}`:w.clears?(wSubs(w)[0].d===wToday()?" · 내일 한 번 더 맞히면 클리어!":" · 한 번 더 맞히면 클리어!"):w.tries?` · ${w.tries}번 풀어 봄`:" · 아직 안 풀었어요"}</small></span>${wDots(w)}</button>`; }).join("")
+      return `<button type="button" class="witem" data-wid="${esc(w.id)}"><span class="wt"><b>${esc(w.title||"오답")}${w.cause?`<span class="wctag">${esc(w.cause)}</span>`:""}</b><small>${d.md}(${d.dow})${w.cleared?` · ${esc((w.clearedAt||"").slice(5).replace("-","/"))} 클리어 🏆`:wSubs(w).length>1?` · 문제 ${wSubs(w).length}개${w.tries?` · ${w.tries}번 풀어 봄`:""}`:w.clears?(wSubs(w)[0].d===wToday()?" · 내일 한 번 더 맞히면 클리어!":" · 한 번 더 맞히면 클리어!"):w.tries?` · ${w.tries}번 풀어 봄`:" · 아직 안 풀었어요"}</small></span>${wDots(w)}</button>`; }).join("")
     : `<div class="empty">${wTab==="done"?"아직 클리어한 오답이 없어요.<br>오답을 2번 맞히면 여기로 와요 🏆":"남은 오답이 없어요! 👏"}</div>`;
 }
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-wt]"); if(t){ wTab=t.dataset.wt; renderWrong(null); return; }
