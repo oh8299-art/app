@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-title" content="숙제체크"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-11-29c">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-11-30a">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
 (function(){ var V="2026-11-26e"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
@@ -135,6 +135,7 @@ body:has(#upq:not([hidden])){padding-bottom:90px}
 .tform .w2{grid-column:span 2}.tform .w4{grid-column:1/-1}
 .tform select{min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px;font:14px var(--f-body)}
 .wcause{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);margin-right:4px}
+body.exonly #scope{display:none!important}
 .exchips{display:flex;flex-wrap:wrap;gap:6px}
 .exchips button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px var(--f-body);cursor:pointer}
 .exchips button small{margin-left:4px;color:var(--muted);font-weight:500}
@@ -1082,8 +1083,9 @@ function testPanel(s){
 let view="day";
 function render(){ renderFindbar(); if(view==="day"){ renderDay(); if(!(document.activeElement&&document.activeElement.closest("#cmForm"))) renderCM(); } else if(view==="week") renderWeek(); else if(view==="rank") renderRank(); else if(view==="notice") renderNotices(); else if(view==="exam") renderExam(); else renderStudents(); }
 function show(v){
+  if(EXAM_ONLY) v="exam";
   view=v; ["day","week","rank","notice","students","exam"].forEach(k=>{ $("v-"+k).hidden=k!==v; $("tab-"+k).setAttribute("aria-selected",k===v); });
-  try{ localStorage.setItem("hw-tab",v); }catch(e){}
+  if(!EXAM_ONLY) try{ localStorage.setItem("hw-tab",v); }catch(e){}
   render();
 }
 $("tab-day").onclick=()=>show("day"); $("tab-week").onclick=()=>show("week"); $("tab-students").onclick=()=>show("students"); $("tab-rank").onclick=()=>show("rank"); $("tab-notice").onclick=()=>show("notice"); $("tab-exam").onclick=()=>show("exam");
@@ -1528,6 +1530,7 @@ $("importFile").addEventListener("change",async e=>{
   e.target.value="";
 });
 /* ---------- 시험지 (문제창고 · 무작위 시험지 · QR 정답 · 채점) ---------- */
+const EXAM_ONLY=/[?&]mode=exam\b/.test(location.search);
 let exams=[], examRes=[], banks=null, bankBusy=false, exGrade=null, exMsg="";
 const EX_SECS=["핵심 쏙쏙","유형 콕콕","실력 팍팍","단원 평가"];
 const EX_CAUSES=["개념 부족","계산 실수","문제 잘못 읽음","조건 빠뜨림","풀이 정리 부족","풀이 생략","시간 부족"];
@@ -1584,7 +1587,8 @@ function renderExam(){
 }
 function gradePanel(x){
   const g=exGrade, st=scoped().concat(students.filter(s=>s.active!==false&&!scoped().includes(s)));
-  const sel=`<select id="xgSid" aria-label="학생"><option value="">학생 고르기</option>${scoped().map(s=>`<option value="${s.id}" ${g.sid===s.id?"selected":""}>${esc(s.name)}${s.classId?` · ${esc(className(s.classId))}`:""}</option>`).join("")}</select>`;
+  const pickable=(EXAM_ONLY&&isOwner)?students.filter(s=>s.active!==false):scoped();
+  const sel=`<select id="xgSid" aria-label="학생"><option value="">학생 고르기</option>${pickable.map(s=>`<option value="${s.id}" ${g.sid===s.id?"selected":""}>${esc(s.name)}${s.classId?` · ${esc(className(s.classId))}`:""}</option>`).join("")}</select>`;
   const prev=g.sid?examRes.find(r=>r.exam===x.id&&r.sid===g.sid):null;
   const n=(x.items||[]).length;
   const grid=Array.from({length:n},(_,i)=>i+1).map(k=>`<button type="button" data-xn="${k}" aria-pressed="${!!g.w[k]}">${k}</button>`).join("");
@@ -1686,7 +1690,7 @@ async function exImgs(x,kind){
 }
 let pdfLibP=null;
 function needPdfLib(){ if(window.PDFLib) return Promise.resolve(); if(!pdfLibP) pdfLibP=new Promise((ok,bad)=>{ const s=document.createElement("script"); s.src="lib/pdf-lib.min.js"; s.onload=ok; s.onerror=()=>{ pdfLibP=null; bad(new Error("PDF 도구를 불러오지 못했어요")); }; document.head.appendChild(s); }); return pdfLibP; }
-function examUrl(code){ return location.origin+location.pathname.replace(/[^/]*$/,"")+"?exam="+encodeURIComponent(code); }
+function examUrl(code){ return location.origin+location.pathname.replace(/[^/]*$/,"")+"?mode=exam&exam="+encodeURIComponent(code); }
 function drawQR(g,text,x,y,size){ const m=window.SNQR(text,"M"), n=m.length, b=2, s=size/(n+2*b);
   g.fillStyle="#fff"; g.fillRect(x,y,size,size); g.fillStyle="#000";
   for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(m[r][c]) g.fillRect(Math.floor(x+(c+b)*s),Math.floor(y+(r+b)*s),Math.ceil(s),Math.ceil(s)); }
@@ -1763,10 +1767,12 @@ async function saveGrade(){
 function exUrlCode(){ try{ return new URLSearchParams(location.search).get("exam")||""; }catch(e){ return ""; } }
 function openExamFromUrl(){ const c=exUrlCode(); if(!c||openExamFromUrl.done) return; const x=exams.find(e=>e.code===c);
   if(!x){ if(loaded){ openExamFromUrl.done=true; toast("시험지를 찾을 수 없어요: "+c); } return; }
-  openExamFromUrl.done=true; try{ history.replaceState(null,"",location.pathname); }catch(e){} openAnswers(x); }
+  openExamFromUrl.done=true; try{ history.replaceState(null,"",location.pathname+(EXAM_ONLY?"?mode=exam":"")); }catch(e){} openAnswers(x); }
 
 async function start(){
   try{ const t=localStorage.getItem("hw-tab"); if(t) view=t; }catch(e){}
+  if(EXAM_ONLY){ view="exam"; document.title="수학날개 시험지"; const h=document.querySelector(".brand h1"); if(h) h.innerHTML="수학날개 <span>시험지</span>";
+    const tb=document.querySelector(".tabs"); if(tb) tb.hidden=true; document.body.classList.add("exonly"); }
   show(view);
   const code=savedTCode();
   if(code){ $("sync").textContent="확인 중…"; await doLogin(code,true); }
