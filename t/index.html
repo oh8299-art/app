@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-title" content="숙제체크"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-11-29b">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-11-29c">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
 (function(){ var V="2026-11-26e"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
@@ -1517,7 +1517,7 @@ async function connect(){
   db.collection("exams").onSnapshot(snap=>{ exams=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="exam"&&!(document.activeElement&&document.activeElement.closest("#v-exam")&&document.activeElement.matches("input,select"))) renderExam(); openExamFromUrl(); });
   db.collection("exam_res").onSnapshot(snap=>{ examRes=snap.docs.map(d=>Object.assign({id:d.id},d.data())); });
   $("sync").textContent="불러오는 중…";
-  await db.refresh(); loaded=true; render(); renderCM(); UQ.resume(); openExamFromUrl();
+  await db.refresh(); loaded=true; banks=null; render(); renderCM(); UQ.resume(); openExamFromUrl(); if(view==="exam") loadBanks(true);
 }
 $("importFile").addEventListener("change",async e=>{
   const f=e.target.files[0]; if(!f||!isOwner) return;
@@ -1533,8 +1533,10 @@ const EX_SECS=["핵심 쏙쏙","유형 콕콕","실력 팍팍","단원 평가"];
 const EX_CAUSES=["개념 부족","계산 실수","문제 잘못 읽음","조건 빠뜨림","풀이 정리 부족","풀이 생략","시간 부족"];
 const exForm={tag:"",units:{},secs:{"유형 콕콕":1,"실력 팍팍":1,"단원 평가":1},n:20,p0:"",p1:"",title:""};
 async function loadBanks(force){
-  if(bankBusy||(banks&&!force)) return; bankBusy=true;
+  if(!db||!loaded||bankBusy||(banks&&!force)) return; bankBusy=true;
   const r=await SN.API.call({op:"bank_list"}); bankBusy=false;
+  if(r.error==="bad_code"){ return; }
+  exMsg="";
   if(r.ok) banks=r.banks.sort((a,b)=>(a.book<b.book?-1:a.book>b.book?1:a.unit-b.unit));
   else { banks=[]; exMsg = r.error==="bad_op" ? "⚠️ 서버가 아직 예전 버전이에요. Apps Script에서 <b>배포 → 배포 관리 → ✏️ → 새 버전 → 배포</b>를 해 주세요." : esc(r.message||"문제창고를 불러오지 못했어요"); }
   if(view==="exam") renderExam();
@@ -1553,7 +1555,7 @@ function renderExam(){
   const books=bankBooks();
   if(books.length&&!books.some(b=>b.tag===exForm.tag)){ exForm.tag=books[0].tag; exForm.units={}; books[0].units.forEach(u=>exForm.units[u.unit]=u.unit===books[0].units[0].unit?1:0); }
   const bk=books.find(b=>b.tag===exForm.tag), pool=exPool();
-  const make = !banks ? `<p class="hint">문제창고 불러오는 중…</p>`
+  const make = !banks ? `<p class="hint">${loaded?"문제창고 불러오는 중…":"로그인하는 중…"}</p>`
     : !books.length ? `<p class="hint">${exMsg||"아직 문제창고가 없어요."} ${isOwner?"아래 <b>문제창고 올리기</b>에서 교재 파일을 올려 주세요.":"원장님이 문제창고를 올리면 쓸 수 있어요."}</p>`
     : `<div class="frow"><select id="exBook" aria-label="교재">${books.map(b=>`<option value="${esc(b.tag)}" ${b.tag===exForm.tag?"selected":""}>${esc(b.book)}</option>`).join("")}</select></div>
       <div class="exchips" id="exUnits" aria-label="단원">${bk.units.map(u=>`<button type="button" data-xu="${u.unit}" aria-pressed="${!!exForm.units[u.unit]}">${u.unit}단원 ${esc(u.uname)}<small>${u.n}</small></button>`).join("")}</div>
@@ -1570,8 +1572,8 @@ function renderExam(){
         <div data-xout="${x.id}"></div>${open?gradePanel(x):""}</div>`; }).join("")
     : `<p class="hint">아직 만든 시험지가 없어요.</p>`;
   const up = isOwner ? `<div class="form"><h3>📚 문제창고 올리기 <small style="font-weight:400;color:var(--muted)">(원장님만)</small></h3>
-      <p class="hint">Claude가 만들어 준 <b>.snbank.json</b> 파일을 골라 주세요. 여러 개를 한꺼번에 골라도 돼요. 같은 단원을 다시 올리면 새 것으로 바뀌어요.</p>
-      <input type="file" id="exBankFile" accept=".json,application/json" multiple>
+      <p class="hint">Claude가 만들어 준 <b>문제창고 zip</b> 파일(또는 그 안의 .snbank.json)을 골라 주세요. 한 권(6단원)에 몇 분 걸려요. 같은 단원을 다시 올리면 새 것으로 바뀌어요.</p>
+      <input type="file" id="exBankFile" accept=".json,.zip,application/json,application/zip" multiple>
       <div id="exBankMsg" class="hint"></div>
       ${books.length?`<div class="hint">${books.map(b=>`<b>${esc(b.book)}</b>: ${b.units.map(u=>`${u.unit}단원(${u.n})`).join(", ")}`).join("<br>")}</div>`:""}</div>` : "";
   el.innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">
@@ -1618,8 +1620,35 @@ function hookExam(){
   document.querySelectorAll("[data-xpdf]").forEach(b=>b.onclick=async()=>{ const x=exams.find(e=>e.id===b.dataset.xpdf); if(!x) return;
     const out=document.querySelector(`[data-xout="${x.id}"]`); await buildPdf(x,b.dataset.k,out); });
 }
+/* zip 안의 .json 꺼내기 (압축 안 함/deflate 둘 다) */
+async function unzipJsons(file){
+  const buf=new Uint8Array(await file.arrayBuffer()), dv=new DataView(buf.buffer), out=[];
+  let e=-1; for(let i=buf.length-22;i>=Math.max(0,buf.length-70000);i--){ if(dv.getUint32(i,true)===0x06054b50){ e=i; break; } }
+  if(e<0) throw new Error("zip 파일을 읽지 못했어요");
+  const cnt=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true);
+  for(let k=0;k<cnt;k++){
+    if(dv.getUint32(p,true)!==0x02014b50) break;
+    const method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true), nlen=dv.getUint16(p+28,true), xlen=dv.getUint16(p+30,true), clen=dv.getUint16(p+32,true), off=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(buf.subarray(p+46,p+46+nlen)); p+=46+nlen+xlen+clen;
+    if(!/\.json$/i.test(name)||/(^|\/)__MACOSX\//.test(name)) continue;
+    const ds=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true), raw=buf.subarray(ds,ds+csize);
+    let bytes;
+    if(method===0) bytes=raw;
+    else if(method===8&&window.DecompressionStream) bytes=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    else throw new Error("이 zip은 열 수 없어요. 압축을 풀어서 .json 파일을 골라 주세요");
+    out.push({name:name.split("/").pop(),text:new TextDecoder().decode(bytes)});
+  }
+  return out;
+}
 async function uploadBanks(e){
-  const files=[...e.target.files]; if(!files.length) return; const msg=$("exBankMsg"); let ok=0;
+  const picked=[...e.target.files]; if(!picked.length) return; const msg=$("exBankMsg"); let ok=0;
+  const files=[];
+  for(const f of picked){
+    if(/\.zip$/i.test(f.name)){ msg.textContent=`${f.name} 여는 중…`;
+      try{ (await unzipJsons(f)).forEach(x=>files.push({name:x.name,text:()=>Promise.resolve(x.text)})); }catch(err){ msg.textContent=`${f.name}: ${err.message}`; } }
+    else files.push(f);
+  }
+  if(!files.length){ e.target.value=""; return; }
   for(const [i,f] of files.entries()){
     msg.textContent=`(${i+1}/${files.length}) ${f.name} 올리는 중… 창을 닫지 마세요`;
     let d; try{ d=JSON.parse(await f.text()); }catch(err){ msg.textContent=`${f.name}: 문제창고 파일이 아니에요`; continue; }
