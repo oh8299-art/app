@@ -514,7 +514,8 @@ function doPost(e) {
   try { var req = JSON.parse(e.postData.contents || "{}"); return json_(handle(makeStore_(), req)); }
   catch (err) { return json_({ error: "server", message: "서버 오류: " + err }); }
 }
-function doGet() { return json_({ ok: true, app: "수학날개", time: new Date().toISOString() }); }
+var SERVER_VER = "2026-11-29b (시험지)";
+function doGet() { return json_({ ok: true, app: "수학날개", ver: SERVER_VER, time: new Date().toISOString() }); }
 
 /* 정답 글씨 읽기 권한 받기: 'Drive API' 서비스를 추가한 뒤 이 함수를 한 번 실행하세요 */
 function setupOcr() {
