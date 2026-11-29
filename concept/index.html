@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수학날개 개념노트</title>
+<meta name="theme-color" content="#3b82f6"><link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1f2a44; --muted:#6b7591; --line:#e4e8f1; --bg:#f6f7fb; --card:#fff;
+  --red:#e2231a; --blue:#2350c8; --accent:#3b82f6; --hl:#fff2a8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Gowun Dodum",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+header.top{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+header.top .logo{font-family:Jua;font-size:22px;letter-spacing:-.5px}
+header.top .logo small{display:block;font-family:"Gowun Dodum";font-size:12px;color:var(--muted);letter-spacing:0}
+.back{border:0;background:#fff;border-radius:10px;padding:8px 12px;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h1,h2,h3{font-family:Jua;font-weight:400;margin:0}
+/* home */
+.units{display:grid;gap:12px}
+.unit{display:flex;align-items:center;gap:14px;background:#fff;border:0;border-radius:18px;padding:16px;text-align:left;box-shadow:0 2px 8px rgba(30,40,80,.06);border-left:7px solid var(--c)}
+.unit .em{font-size:34px}
+.unit .g{font-size:13px;color:var(--muted)}
+.unit h2{font-size:22px;margin-top:2px}
+.unit .p{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
+.howto{margin-top:18px;background:#fff;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.7;color:#3b4560}
+.howto b{font-family:Jua;font-weight:400;color:var(--ink)}
+/* unit header + tabs */
+.uhead{background:var(--c);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.uhead .g{opacity:.9;font-size:13px}
+.uhead h1{font-size:25px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#e9ecf4;padding:5px;border-radius:14px;margin-bottom:14px;position:sticky;top:6px;z-index:5}
+.tabs button{border:0;background:transparent;padding:10px 4px;border-radius:10px;font-family:Jua;font-size:15.5px;color:#56607a}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.tabs button span{display:block;font-family:"Gowun Dodum";font-size:11px;opacity:.75}
+/* concept cards */
+.dots{display:flex;gap:5px;justify-content:center;margin:2px 0 10px;flex-wrap:wrap}
+.dots i{width:8px;height:8px;border-radius:50%;background:#cfd5e4}
+.dots i.on{background:var(--c);width:20px;border-radius:5px}
+.card{background:#fff;border-radius:20px;padding:18px 16px;box-shadow:0 2px 10px rgba(30,40,80,.06)}
+.card .tag{display:inline-block;background:color-mix(in srgb,var(--c) 15%,#fff);color:var(--c);font-family:Jua;padding:3px 10px;border-radius:20px;font-size:14px}
+.card h2{font-size:23px;margin:8px 0 10px}
+.card p{margin:8px 0;font-size:16.5px;line-height:1.65}
+.card p.big{font-size:19px;font-family:Jua;line-height:1.55}
+.card p.sub{font-size:14.5px;color:var(--muted)}
+.card p.eq{font-size:19px;background:#f4f6fb;border-radius:12px;padding:10px 12px;text-align:center;letter-spacing:.3px}
+mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;padding:0 2px}
+.rule{background:#f4f6fb;border-radius:12px;padding:10px 12px;margin:7px 0;font-size:16.5px}
+.rule span{color:var(--muted);font-size:13px}
+.widget{margin:14px 0 4px;background:#fbfcff;border:1.5px dashed #d6dcea;border-radius:16px;padding:12px}
+.wtitle{font-family:Jua;font-size:14px;color:var(--muted);margin-bottom:8px}
+.quiz{margin-top:14px;border-top:2px dotted var(--line);padding-top:12px}
+.quiz .qh{font-family:Jua;font-size:17px;margin-bottom:8px}
+.quiz .qh::before{content:"Q. ";color:var(--c)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px;font-size:16px;min-height:48px}
+.opts button.ok{border-color:#22a35a;background:#eafaf0}
+.opts button.no{border-color:var(--red);background:#fff0ef}
+.opts.shape button{padding:6px}
+.opts.shape svg{width:100%;height:auto;max-width:120px}
+.why{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:12px;display:none}
+.why.show{display:block}
+.why.ok{background:#eafaf0}.why.no{background:#fff0ef}
+.nav{display:flex;gap:10px;margin-top:14px}
+.nav button{flex:1;border:0;border-radius:14px;padding:14px;font-family:Jua;font-size:17px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.nav button.pri{background:var(--c);color:#fff}
+.nav button:disabled{opacity:.4}
+/* widgets */
+.btnrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.btnrow button{border:1.5px solid #d6dcea;background:#fff;border-radius:10px;padding:8px 10px;font-size:14.5px}
+.btnrow button.reset{color:var(--muted)}
+.lab svg{display:block;width:100%;height:auto;max-width:420px;margin:0 auto;touch-action:manipulation}
+.lab .mover{transition:transform .55s cubic-bezier(.4,.1,.2,1)}
+.numin{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:15px}
+.numin input{width:70px;font-size:18px;padding:6px 8px;border:1.5px solid #d6dcea;border-radius:10px;text-align:center;font-family:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.chip{min-width:38px;text-align:center;padding:6px 9px;border-radius:10px;background:#eef1f8;font-size:16px}
+.chip.c{background:var(--c);color:#fff}
+.chip.max{outline:3px solid var(--red);outline-offset:1px}
+.pairs{font-size:15px;line-height:1.8;text-align:center;margin-top:8px;color:#3b4560}
+.board{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:10px}
+.board div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:12.5px;border-radius:6px;background:#eef1f8;position:relative}
+.board div.a{background:#cfe0ff}
+.board div.b{background:#ffe1b8}
+.board div.ab{background:var(--c);color:#fff;font-weight:700}
+.board div.lcm{outline:3px solid var(--red)}
+.legend{display:flex;gap:10px;justify-content:center;font-size:13px;margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:3px}
+.ladder{font-family:"Gowun Dodum";font-size:20px;margin:10px auto 0;width:max-content}
+.ladder .row{display:flex;align-items:stretch}
+.ladder .dv{width:44px;text-align:right;padding-right:6px;color:var(--red);font-weight:700}
+.ladder .nums{border-left:2.5px solid #333;border-bottom:2.5px solid #333;padding:2px 10px;display:flex;gap:24px;min-width:110px}
+.ladder .last .nums{border:0}
+.ladder .nums span{width:34px;text-align:center}
+.ladder .last .nums span{color:var(--blue);font-weight:700}
+.result{text-align:center;margin-top:10px;font-size:16px;line-height:1.7}
+.result b{color:var(--red)}
+.fig svg{display:block;width:100%;height:auto;max-width:440px;margin:0 auto}
+.fig .piece{transition:transform .8s ease, opacity .6s}
+.slider{display:flex;align-items:center;gap:8px;font-size:15px;margin:4px 0}
+.slider input{flex:1}
+/* summary */
+.sumtools{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.sumtools p{margin:0;font-size:13.5px;color:var(--muted)}
+.toggle{border:0;border-radius:20px;padding:9px 14px;background:#fff;font-family:Jua;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.08);white-space:nowrap}
+.toggle.on{background:var(--ink);color:#fff}
+.boxes{display:grid;gap:10px}
+.box{background:#fff;border:2.5px solid var(--ink);border-radius:6px;padding:12px 14px 13px;position:relative}
+.box h3{font-size:16px;color:var(--c);margin-bottom:4px}
+.box .t{font-size:17px;line-height:1.7}
+.box .t b.k{font-weight:700;border-radius:4px;transition:all .2s}
+.hide .box .t b.k{background:#ffe9a6;color:transparent;user-select:none;cursor:pointer}
+.hide .box .t b.k.shown{background:transparent;color:var(--red)}
+/* test */
+.panel{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(30,40,80,.06);margin-bottom:12px}
+.panel h3{font-size:18px;margin-bottom:8px}
+.qlist{margin:0;padding-left:0;list-style:none;counter-reset:q}
+.qlist li{counter-increment:q;padding:9px 0 9px 36px;border-bottom:1px dashed var(--line);position:relative;font-size:15.5px;line-height:1.55}
+.qlist li::before{content:counter(q);position:absolute;left:0;top:8px;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-family:Jua;display:flex;align-items:center;justify-content:center;font-size:14px}
+.qlist li .ans{display:none;color:var(--red);font-family:"Nanum Pen Script";font-size:21px;line-height:1.2;margin-top:2px}
+.qlist.showans li .ans{display:block}
+.steps{font-size:14.5px;line-height:1.75;color:#3b4560;margin:0;padding-left:20px}
+.field{display:flex;gap:8px;align-items:center;margin:10px 0}
+.field input[type=text]{flex:1;font-size:16px;padding:10px 12px;border:1.5px solid #d6dcea;border-radius:12px;font-family:inherit}
+.upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed #b9c3da;border-radius:16px;padding:22px 10px;text-align:center;background:#fafbff;font-size:15px;color:#56607a;cursor:pointer}
+.upload b{font-family:Jua;font-weight:400;font-size:18px;color:var(--ink)}
+.upload input{display:none}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs div{position:relative}
+.thumbs img{width:76px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#333;color:#fff;font-size:14px;line-height:24px;padding:0}
+.bigbtn{width:100%;border:0;border-radius:16px;padding:16px;font-family:Jua;font-size:19px;background:var(--red);color:#fff;margin-top:12px;box-shadow:0 3px 10px rgba(226,35,26,.25)}
+.bigbtn:disabled{opacity:.45}
+.ghost{width:100%;border:1.5px solid #d6dcea;border-radius:14px;padding:12px;font-family:Jua;font-size:16px;background:#fff;margin-top:8px}
+.status{margin-top:12px;font-size:15px;text-align:center;color:var(--muted);line-height:1.6}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid #f3c7c4;border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.scorebar{display:flex;align-items:center;gap:14px}
+.score{font-family:"Nanum Pen Script";color:var(--red);font-size:58px;line-height:1;border:3px solid var(--red);border-radius:50%;width:104px;height:104px;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);flex:none}
+.score small{font-size:28px}
+.scorebar .sm{font-size:15.5px;line-height:1.6}
+.scorebar .cnt{font-size:13px;color:var(--muted);margin-top:4px}
+canvas.marked{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin-top:10px;background:#fff}
+.note{background:#fffdf6;background-image:repeating-linear-gradient(transparent,transparent 33px,#dfe6f2 33px,#dfe6f2 34px);border-radius:14px;padding:12px 14px 6px 46px;position:relative;border:1px solid #efe7cf}
+.note::before{content:"";position:absolute;left:34px;top:0;bottom:0;border-left:2px solid #f3b3ae}
+.ni{padding:6px 0 10px;border-bottom:1px dashed #e8dfc4}
+.ni:last-child{border-bottom:0}
+.ni .nq{font-size:13.5px;color:var(--muted);position:relative}
+.ni .mk{position:absolute;left:-40px;top:-6px;font-family:"Nanum Pen Script";color:var(--red);font-size:34px;width:32px;text-align:center}
+.ni .stu{font-family:"Nanum Pen Script";font-size:24px;color:#25324f;line-height:1.25}
+.ni .stu.empty{color:#9aa3b8}
+.ni .pen{font-family:"Nanum Pen Script";font-size:24px;color:var(--red);line-height:1.25}
+.ni .key{font-family:"Nanum Pen Script";font-size:22px;color:var(--red);opacity:.85;line-height:1.25}
+.warn{background:#fff6e6;border-radius:12px;padding:10px 12px;font-size:14px;color:#7a5a12;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2a44;color:#fff;padding:10px 16px;border-radius:12px;font-size:14.5px;z-index:50;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== 단원 데이터 (개념 · 핵심정리 · 백지테스트) ===== */
+const UNITS = [
+{
+  id: "plane3", grade: "3-1", no: "2단원", title: "평면도형", emoji: "📏", color: "#8b5cf6",
+  cards: [
+    { tag: "선분", title: "선분이란 무엇일까요?",
+      body: `<p>선에는 <b>굽은 선</b>과 <b>곧은 선</b>이 있어요.</p>
+             <p class="big">두 점을 <mark>곧게 이은 선</mark>을 <mark>선분</mark>이라고 해요.</p>
+             <p class="sub">점 ㄱ과 점 ㄴ을 이은 선분 → <b>선분 ㄱㄴ</b> 또는 <b>선분 ㄴㄱ</b> (끝이 있어요!)</p>`,
+      widget: ["lines", "seg"],
+      quiz: { type: "pic", q: "선분인 것은?", opts: ["curve", "ray", "seg", "line"], a: 2,
+              why: "선분은 두 점을 곧게 이은 선이에요. 양쪽 끝이 있어요." } },
+    { tag: "반직선", title: "반직선이란 무엇일까요?",
+      body: `<p class="big">한 점에서 시작하여 <mark>한쪽으로 끝없이</mark> 늘인 곧은 선을 <mark>반직선</mark>이라고 해요.</p>
+             <p>점 ㄱ에서 시작해서 점 ㄴ 쪽으로 늘이면 → <b>반직선 ㄱㄴ</b></p>
+             <p class="sub">⚠ 반직선 ㄱㄴ과 반직선 ㄴㄱ은 <b>달라요!</b> 시작하는 점과 늘어나는 방향이 다르거든요.</p>`,
+      widget: ["lines", "ray"],
+      quiz: { type: "pic", q: "반직선 ㄱㄴ을 바르게 그린 것은?", opts: ["rayBA", "seg", "ray", "line"], a: 2,
+              why: "반직선 ㄱㄴ은 점 ㄱ에서 시작해서 점 ㄴ 쪽으로 끝없이 늘인 선이에요." } },
+    { tag: "직선", title: "직선이란 무엇일까요?",
+      body: `<p class="big">선분을 <mark>양쪽으로 끝없이</mark> 늘인 곧은 선을 <mark>직선</mark>이라고 해요.</p>
+             <p>점 ㄱ과 점 ㄴ을 지나는 직선 → <b>직선 ㄱㄴ</b> 또는 <b>직선 ㄴㄱ</b></p>
+             <div class="rule">선분: 양쪽 끝이 <b>있다</b> · 반직선: <b>한쪽</b>으로 끝없이 · 직선: <b>양쪽</b>으로 끝없이</div>`,
+      widget: ["lines", "all"],
+      quiz: { q: "직선 ㄱㄴ과 같은 것은?", opts: ["직선 ㄴㄱ", "선분 ㄱㄴ", "반직선 ㄱㄴ", "반직선 ㄴㄱ"], a: 0,
+              why: "직선은 양쪽으로 끝없이 늘어나니까 직선 ㄱㄴ = 직선 ㄴㄱ 이에요." } },
+    { tag: "각", title: "각이란 무엇일까요?",
+      body: `<p class="big">한 점에서 그은 <mark>두 반직선</mark>으로 이루어진 도형을 <mark>각</mark>이라고 해요.</p>
+             <div class="rule"><b>꼭짓점</b>: 두 반직선이 만나는 점 (점 ㄴ)</div>
+             <div class="rule"><b>변</b>: 각을 이루는 두 반직선 (변 ㄴㄱ, 변 ㄴㄷ)</div>
+             <p class="sub">이름: <b>각 ㄱㄴㄷ</b> 또는 <b>각 ㄷㄴㄱ</b> — 꼭짓점 ㄴ을 <b>가운데</b>에 써요.</p>`,
+      widget: ["fig", "angleParts"],
+      quiz: { type: "pic", q: "각이 아닌 것은?", opts: ["ang1", "angCurve", "ang2", "ang3"], a: 1,
+              why: "각은 곧은 선(반직선) 두 개로 만들어요. 굽은 선이 있으면 각이 아니에요." } },
+    { tag: "각", title: "각의 이름 붙이기",
+      body: `<p>각의 이름은 <b>꼭짓점이 가운데</b>에 오도록 읽어요.</p>
+             <p class="big">꼭짓점이 ㄴ → 각 ㄱ<mark>ㄴ</mark>ㄷ, 각 ㄷ<mark>ㄴ</mark>ㄱ</p>
+             <p class="sub">각 ㄴㄱㄷ 이라고 하면 꼭짓점이 ㄱ인 다른 각이 돼요.</p>`,
+      quiz: { q: "꼭짓점이 ㄴ인 각의 이름으로 알맞은 것은?", opts: ["각 ㄱㄷㄴ", "각 ㄴㄱㄷ", "각 ㄱㄴㄷ", "각 ㄷㄱㄴ"], a: 2,
+              why: "꼭짓점 ㄴ이 가운데 오는 '각 ㄱㄴㄷ'이 맞아요." } },
+    { tag: "직각", title: "직각이란 무엇일까요?",
+      body: `<p>종이를 반듯하게 <b>두 번</b> 접었다 펴면 생기는 각처럼</p>
+             <p class="big">이런 각을 <mark>직각</mark>이라고 해요.</p>
+             <p class="sub">직각은 <b>ㄴ 모양 표시</b>로 나타내요. 삼각자의 직각 부분을 대어 보면 확인할 수 있어요.</p>`,
+      widget: ["angle"],
+      quiz: { q: "시계가 3시를 가리킬 때 긴바늘과 짧은바늘이 이루는 각은?", opts: ["직각", "직각보다 작은 각", "직각보다 큰 각", "각이 아니다"], a: 0,
+              why: "3시에는 긴바늘이 12, 짧은바늘이 3을 가리켜서 직각이 돼요." } },
+    { tag: "직각삼각형", title: "직각삼각형",
+      body: `<p class="big"><mark>한 각이 직각</mark>인 삼각형을 <mark>직각삼각형</mark>이라고 해요.</p>
+             <p class="sub">삼각형에는 직각이 <b>1개</b>만 있을 수 있어요.</p>`,
+      widget: ["fig", "rightTri"],
+      quiz: { q: "직각삼각형에는 직각이 몇 개 있나요?", opts: ["0개", "1개", "2개", "3개"], a: 1, why: "한 각이 직각인 삼각형이 직각삼각형이에요." } },
+    { tag: "직사각형", title: "직사각형",
+      body: `<p class="big"><mark>네 각이 모두 직각</mark>인 사각형을 <mark>직사각형</mark>이라고 해요.</p>
+             <p class="sub">직사각형은 마주 보는 두 변의 길이가 같아요.</p>`,
+      widget: ["fig", "rectSq"],
+      quiz: { q: "직사각형에 대한 설명으로 옳은 것은?", opts: ["직각이 2개다", "네 각이 모두 직각이다", "네 변의 길이가 항상 같다", "변이 3개다"], a: 1,
+              why: "직사각형은 네 각이 모두 직각인 사각형이에요." } },
+    { tag: "정사각형", title: "정사각형",
+      body: `<p class="big"><mark>네 각이 모두 직각</mark>이고 <mark>네 변의 길이가 모두 같은</mark> 사각형을 <mark>정사각형</mark>이라고 해요.</p>
+             <div class="rule">정사각형 → 네 각이 직각이니까 <b>직사각형이라고 할 수 있어요</b> ⭕</div>
+             <div class="rule">직사각형 → 네 변의 길이가 같지 않을 수 있으니 <b>정사각형이라고 할 수 없어요</b> ❌</div>`,
+      widget: ["fig", "rectSq"],
+      quiz: { q: "옳은 것은?", opts: ["직사각형은 모두 정사각형이다", "정사각형은 직각이 2개다", "정사각형은 직사각형이라고 할 수 있다", "정사각형은 변의 길이가 모두 다르다"], a: 2,
+              why: "정사각형은 네 각이 모두 직각이므로 직사각형이라고 할 수 있어요." } }
+  ],
+  summary: [
+    { h: "선분", t: `두 점을 <b class="k">곧게 이은 선</b> (선분 ㄱㄴ = 선분 ㄴㄱ)` },
+    { h: "반직선", t: `한 점에서 시작하여 <b class="k">한쪽으로 끝없이</b> 늘인 곧은 선<br>반직선 ㄱㄴ과 반직선 ㄴㄱ은 <b class="k">다르다</b>` },
+    { h: "직선", t: `선분을 <b class="k">양쪽으로 끝없이</b> 늘인 곧은 선 (직선 ㄱㄴ = 직선 ㄴㄱ)` },
+    { h: "각", t: `한 점에서 그은 <b class="k">두 반직선</b>으로 이루어진 도형<br>꼭짓점: 두 반직선이 <b class="k">만나는 점</b> / 변: 각을 이루는 <b class="k">두 반직선</b><br>이름은 꼭짓점을 <b class="k">가운데</b>에 (각 ㄱㄴㄷ)` },
+    { h: "직각", t: `종이를 반듯하게 <b class="k">두 번 접었을 때</b> 생기는 각 (ㄴ 표시)` },
+    { h: "직각삼각형", t: `<b class="k">한 각이 직각</b>인 삼각형` },
+    { h: "직사각형", t: `<b class="k">네 각이 모두 직각</b>인 사각형` },
+    { h: "정사각형", t: `네 각이 모두 직각이고 <b class="k">네 변의 길이가 모두 같은</b> 사각형<br>정사각형은 <b class="k">직사각형</b>이라고 할 수 있다` }
+  ],
+  test: [
+    { q: "선분의 뜻을 쓰세요.", a: "두 점을 곧게 이은 선" },
+    { q: "반직선의 뜻을 쓰세요.", a: "한 점에서 시작하여 한쪽으로 끝없이 늘인 곧은 선" },
+    { q: "직선의 뜻을 쓰세요.", a: "선분을 양쪽으로 끝없이 늘인 곧은 선" },
+    { q: "반직선 ㄱㄴ과 반직선 ㄴㄱ은 같은가요? 이유도 쓰세요.", a: "다르다. 시작하는 점과 늘어나는 방향이 다르기 때문이다." },
+    { q: "각의 뜻을 쓰세요.", a: "한 점에서 그은 두 반직선으로 이루어진 도형" },
+    { q: "각의 꼭짓점과 변은 무엇인가요?", a: "꼭짓점: 두 반직선이 만나는 점 / 변: 각을 이루는 두 반직선" },
+    { q: "꼭짓점이 ㄴ이고 변이 ㄴㄱ, ㄴㄷ인 각의 이름을 쓰세요.", a: "각 ㄱㄴㄷ (또는 각 ㄷㄴㄱ)" },
+    { q: "직각의 뜻을 쓰세요.", a: "종이를 반듯하게 두 번 접었을 때 생기는 각" },
+    { q: "직각삼각형의 뜻을 쓰세요.", a: "한 각이 직각인 삼각형" },
+    { q: "직사각형과 정사각형의 뜻을 쓰세요.", a: "직사각형: 네 각이 모두 직각인 사각형 / 정사각형: 네 각이 모두 직각이고 네 변의 길이가 모두 같은 사각형" },
+    { q: "정사각형은 직사각형이라고 할 수 있나요? 이유도 쓰세요.", a: "할 수 있다. 정사각형도 네 각이 모두 직각이기 때문이다." }
+  ]
+},
+{
+  id: "move", grade: "4-1", no: "4단원", title: "평면도형의 이동", emoji: "🔄", color: "#3b82f6",
+  cards: [
+    { tag: "밀기", title: "도형을 밀어 볼까요?",
+      body: `<p>도형을 <b>위·아래·왼쪽·오른쪽</b> 어느 쪽으로 밀어도</p>
+             <p class="big">모양은 <mark>그대로</mark>, <mark>위치</mark>만 바뀌어요!</p>
+             <p class="sub">아래 버튼으로 도형을 밀어 보세요. 점선은 처음 도형이에요.</p>`,
+      widget: ["lab", "slide"],
+      quiz: { q: "도형을 오른쪽으로 5cm 밀었어요. 바뀌는 것은?", opts: ["모양", "크기", "위치", "색깔"], a: 2,
+              why: "밀기를 하면 모양과 크기는 그대로이고 위치만 바뀌어요." } },
+    { tag: "뒤집기", title: "위쪽·아래쪽으로 뒤집기",
+      body: `<p>도형을 <b>위쪽</b>이나 <b>아래쪽</b>으로 뒤집으면</p>
+             <p class="big"><mark>위쪽과 아래쪽</mark>이 서로 바뀌어요.</p>
+             <p class="sub">위로 뒤집든 아래로 뒤집든 결과는 똑같아요!</p>`,
+      widget: ["lab", "flipV"],
+      quiz: { type: "shape", q: "처음 도형을 아래쪽으로 뒤집은 모양은?", opts: ["flipV", "flipH", "r90", "r180"], a: 0,
+              why: "아래쪽으로 뒤집으면 위쪽과 아래쪽이 바뀌어요." } },
+    { tag: "뒤집기", title: "오른쪽·왼쪽으로 뒤집기",
+      body: `<p>도형을 <b>오른쪽</b>이나 <b>왼쪽</b>으로 뒤집으면</p>
+             <p class="big"><mark>오른쪽과 왼쪽</mark>이 서로 바뀌어요.</p>
+             <p class="sub">같은 방향으로 <b>2번</b> 뒤집으면 처음 도형으로 돌아와요.</p>`,
+      widget: ["lab", "flip"],
+      quiz: { type: "shape", q: "처음 도형을 왼쪽으로 뒤집은 모양은?", opts: ["r180", "flipV", "flipH", "r270"], a: 2,
+              why: "왼쪽으로 뒤집으면 오른쪽과 왼쪽이 서로 바뀌어요." } },
+    { tag: "돌리기", title: "시계 방향으로 90° 돌리기",
+      body: `<p>시계 방향으로 <b>90°(직각)</b>만큼 돌리면</p>
+             <p class="big">위쪽 → <mark>오른쪽</mark>, 오른쪽 → <mark>아래쪽</mark></p>
+             <p class="sub">시계 반대 방향으로 90° 돌리면 위쪽이 <b>왼쪽</b>으로 가요.</p>`,
+      widget: ["lab", "rotate"],
+      quiz: { type: "shape", q: "처음 도형을 시계 방향으로 90° 돌린 모양은?", opts: ["r270", "r90", "flipH", "r180"], a: 1,
+              why: "시계 방향 90°: 위쪽 부분이 오른쪽으로 가요. 노란 칸의 위치를 따라가 보세요." } },
+    { tag: "돌리기", title: "180°, 270°, 360° 돌리기",
+      body: `<div class="rule">시계 방향 <b>180°</b> = 시계 반대 방향 <b>180°</b> <span>(결과 같음)</span></div>
+             <div class="rule">시계 방향 <b>90°</b> = 시계 반대 방향 <b>270°</b></div>
+             <div class="rule">시계 방향 <b>270°</b> = 시계 반대 방향 <b>90°</b></div>
+             <div class="rule"><b>360°</b> 돌리면 <mark>처음 도형</mark>과 같아요</div>`,
+      widget: ["lab", "rotate"],
+      quiz: { q: "시계 방향으로 90° 돌린 것과 결과가 같은 것은?", opts: ["시계 방향 180°", "시계 반대 방향 90°", "시계 반대 방향 270°", "360°"], a: 2,
+              why: "시계 방향 90° = 시계 반대 방향 270° (한 바퀴 360° = 90° + 270°)" } },
+    { tag: "뒤집고 돌리기", title: "뒤집고 돌리기 · 마음껏 움직이기",
+      body: `<p>뒤집기와 돌리기를 <b>섞어서</b> 할 수도 있어요.</p>
+             <p class="big">순서를 바꾸면 <mark>결과가 달라질 수</mark> 있어요!</p>
+             <p class="sub">'오른쪽 뒤집기 → 시계 90°' 와 '시계 90° → 오른쪽 뒤집기'를 각각 해 보세요.</p>`,
+      widget: ["lab", "all"],
+      quiz: { type: "shape", q: "오른쪽으로 뒤집은 다음, 시계 방향으로 180° 돌린 모양은?", opts: ["flipV", "flipH", "r180", "I"], a: 0,
+              why: "오른쪽 뒤집기 + 180° 돌리기 = 위쪽(아래쪽)으로 뒤집은 것과 같아요." } }
+  ],
+  summary: [
+    { h: "밀기", t: `어느 방향으로 밀어도 <b class="k">모양은 그대로</b>, <b class="k">위치만</b> 바뀐다.` },
+    { h: "위·아래로 뒤집기", t: `<b class="k">위쪽과 아래쪽</b>이 서로 바뀐다.` },
+    { h: "왼·오른쪽으로 뒤집기", t: `<b class="k">왼쪽과 오른쪽</b>이 서로 바뀐다.` },
+    { h: "두 번 뒤집기", t: `같은 방향으로 2번 뒤집으면 <b class="k">처음 도형</b>이 된다.` },
+    { h: "시계 방향 90°", t: `위쪽 → <b class="k">오른쪽</b>, 오른쪽 → <b class="k">아래쪽</b>으로 이동한다.` },
+    { h: "같은 결과", t: `시계 90° = 시계 반대 <b class="k">270°</b><br>시계 180° = 시계 반대 <b class="k">180°</b><br>360° 돌리면 <b class="k">처음 도형</b>` }
+  ],
+  test: [
+    { q: "도형을 밀면 무엇은 그대로이고, 무엇이 바뀌나요?", a: "모양(크기)은 그대로이고 위치만 바뀐다." },
+    { q: "도형을 위쪽(아래쪽)으로 뒤집으면 어떻게 되나요?", a: "위쪽과 아래쪽이 서로 바뀐다." },
+    { q: "도형을 오른쪽(왼쪽)으로 뒤집으면 어떻게 되나요?", a: "오른쪽과 왼쪽이 서로 바뀐다." },
+    { q: "같은 방향으로 도형을 2번 뒤집으면 어떻게 되나요?", a: "처음 도형과 같아진다." },
+    { q: "도형을 시계 방향으로 90° 돌리면 도형의 위쪽 부분은 어느 쪽으로 가나요?", a: "오른쪽" },
+    { q: "시계 방향으로 90° 돌린 도형은 시계 반대 방향으로 몇 도 돌린 도형과 같나요?", a: "270°" },
+    { q: "시계 방향으로 180° 돌린 도형과 시계 반대 방향으로 180° 돌린 도형을 비교하세요.", a: "두 도형은 같다(모양이 같다)." },
+    { q: "도형을 360° 돌리면 어떻게 되나요?", a: "처음 도형과 같아진다(제자리)." }
+  ]
+},
+{
+  id: "poly4", grade: "4-2", no: "4·6단원", title: "사각형과 다각형", emoji: "🔷", color: "#ec4899",
+  cards: [
+    { tag: "사다리꼴", title: "사다리꼴",
+      body: `<p>서로 만나지 않는 두 직선을 <b>평행하다</b>고 해요.</p>
+             <p class="big"><mark>평행한 변이 한 쌍이라도</mark> 있는 사각형을 <mark>사다리꼴</mark>이라고 해요.</p>`,
+      widget: ["fig", "trapK"],
+      quiz: { q: "사다리꼴이 되려면 평행한 변이 적어도 몇 쌍 있어야 하나요?", opts: ["0쌍", "1쌍", "2쌍", "4쌍"], a: 1, why: "평행한 변이 한 쌍이라도 있으면 사다리꼴이에요." } },
+    { tag: "평행사변형", title: "평행사변형",
+      body: `<p class="big"><mark>마주 보는 두 쌍의 변이 서로 평행</mark>한 사각형을 <mark>평행사변형</mark>이라고 해요.</p>
+             <div class="rule">마주 보는 두 <b>변의 길이</b>가 같아요.</div>
+             <div class="rule">마주 보는 두 <b>각의 크기</b>가 같아요.</div>
+             <div class="rule">이웃한 두 각의 크기의 합은 <b>180°</b>예요.</div>`,
+      widget: ["fig", "paraK"],
+      quiz: { q: "평행사변형의 한 각이 70°일 때, 이웃한 각의 크기는?", opts: ["70°", "90°", "110°", "290°"], a: 2, why: "이웃한 두 각의 합은 180° → 180° − 70° = 110°" } },
+    { tag: "마름모", title: "마름모",
+      body: `<p class="big"><mark>네 변의 길이가 모두 같은</mark> 사각형을 <mark>마름모</mark>라고 해요.</p>
+             <div class="rule">마주 보는 두 쌍의 변이 서로 <b>평행</b>해요.</div>
+             <div class="rule">마주 보는 두 <b>각의 크기</b>가 같아요.</div>
+             <div class="rule">두 대각선이 서로 <b>수직</b>으로 만나고, 서로를 <b>똑같이 둘로</b> 나눠요.</div>`,
+      widget: ["fig", "rhombK"],
+      quiz: { q: "한 변이 6cm인 마름모의 나머지 세 변의 길이의 합은?", opts: ["6cm", "12cm", "18cm", "24cm"], a: 2, why: "네 변의 길이가 모두 같으니 6 × 3 = 18(cm)" } },
+    { tag: "사각형 관계", title: "여러 가지 사각형의 관계",
+      body: `<p>큰 상자 안에 작은 상자가 들어 있다고 생각해 봐요.</p>
+             <p class="big">사다리꼴 ⊃ 평행사변형 ⊃ 마름모 ⊃ <mark>정사각형</mark></p>
+             <p class="sub">정사각형은 직사각형, 마름모, 평행사변형, 사다리꼴이라고 모두 부를 수 있어요!</p>`,
+      widget: ["fig", "quadFamily"],
+      quiz: { q: "정사각형을 부르는 다른 이름이 될 수 없는 것은?", opts: ["직사각형", "마름모", "사다리꼴", "삼각형"], a: 3, why: "정사각형은 직사각형·마름모·평행사변형·사다리꼴이라고 할 수 있어요. 삼각형은 아니에요." } },
+    { tag: "다각형", title: "다각형",
+      body: `<p class="big"><mark>선분으로만 둘러싸인</mark> 도형을 <mark>다각형</mark>이라고 해요.</p>
+             <p>변이 3개 → 삼각형, 4개 → 사각형, 5개 → 오각형, 6개 → 육각형 …</p>
+             <p class="sub">굽은 선이 있거나, 끝이 열려 있으면 다각형이 아니에요.</p>`,
+      widget: ["fig", "polys"],
+      quiz: { q: "변이 8개인 다각형의 이름은?", opts: ["육각형", "칠각형", "팔각형", "구각형"], a: 2, why: "다각형은 변의 수에 따라 이름을 붙여요. 변 8개 → 팔각형" } },
+    { tag: "정다각형", title: "정다각형",
+      body: `<p class="big"><mark>변의 길이가 모두 같고, 각의 크기가 모두 같은</mark> 다각형을 <mark>정다각형</mark>이라고 해요.</p>
+             <p>정삼각형, 정사각형, 정오각형, 정육각형 …</p>
+             <p class="sub">마름모는 변의 길이는 모두 같지만 각의 크기가 다를 수 있어서 정다각형이 아니에요.</p>`,
+      widget: ["fig", "regular"],
+      quiz: { q: "정다각형이 되는 조건으로 알맞은 것은?", opts: ["변의 길이만 모두 같다", "각의 크기만 모두 같다", "변의 길이와 각의 크기가 모두 같다", "변이 4개다"], a: 2, why: "정다각형은 변의 길이와 각의 크기가 모두 같아야 해요." } },
+    { tag: "대각선", title: "대각선",
+      body: `<p class="big">서로 <mark>이웃하지 않는 두 꼭짓점</mark>을 이은 선분을 <mark>대각선</mark>이라고 해요.</p>
+             <p class="sub">삼각형은 꼭짓점이 모두 이웃해 있어서 대각선이 <b>없어요</b>.</p>`,
+      widget: ["diag"],
+      quiz: { q: "오각형의 대각선은 모두 몇 개인가요?", opts: ["2개", "3개", "5개", "9개"], a: 2, why: "한 꼭짓점에서 2개씩 × 5 ÷ 2 = 5개" } },
+    { tag: "넓이 미리보기", title: "다각형의 넓이 공식 (5학년 미리보기)",
+      body: `<p class="sub">넓이는 5-1에서 자세히 배워요. 공식만 먼저 만나 볼까요?</p>
+             <div class="rule"><b>직사각형</b> = (가로) × (세로)</div>
+             <div class="rule"><b>정사각형</b> = (한 변) × (한 변)</div>
+             <div class="rule"><b>평행사변형</b> = (밑변) × (높이)</div>
+             <div class="rule"><b>삼각형</b> = (밑변) × (높이) ÷ 2</div>
+             <div class="rule"><b>마름모</b> = (한 대각선) × (다른 대각선) ÷ 2</div>
+             <div class="rule"><b>사다리꼴</b> = ((윗변) + (아랫변)) × (높이) ÷ 2</div>
+             <p class="sub">왜 이런 공식이 되는지는 '5-1 다각형의 둘레와 넓이' 단원에서 그림으로 볼 수 있어요.</p>`,
+      quiz: { q: "밑변 6cm, 높이 4cm인 삼각형의 넓이는?", opts: ["24cm²", "12cm²", "10cm²", "20cm²"], a: 1, why: "6 × 4 ÷ 2 = 12(cm²)" } }
+  ],
+  summary: [
+    { h: "사다리꼴", t: `평행한 변이 <b class="k">한 쌍이라도</b> 있는 사각형` },
+    { h: "평행사변형", t: `마주 보는 <b class="k">두 쌍의 변이 서로 평행</b>한 사각형<br>마주 보는 변의 길이·각의 크기가 같다 / 이웃한 두 각의 합은 <b class="k">180°</b>` },
+    { h: "마름모", t: `<b class="k">네 변의 길이가 모두 같은</b> 사각형<br>두 대각선이 서로 <b class="k">수직</b>으로 만나고 똑같이 둘로 나눈다` },
+    { h: "다각형", t: `<b class="k">선분으로만 둘러싸인</b> 도형 (변의 수에 따라 이름)` },
+    { h: "정다각형", t: `<b class="k">변의 길이</b>가 모두 같고, <b class="k">각의 크기</b>가 모두 같은 다각형` },
+    { h: "대각선", t: `서로 <b class="k">이웃하지 않는 두 꼭짓점</b>을 이은 선분<br>삼각형 <b class="k">0</b>개 · 사각형 <b class="k">2</b>개 · 오각형 <b class="k">5</b>개 · 육각형 <b class="k">9</b>개` },
+    { h: "넓이 공식 (5학년)", t: `평행사변형 = <b class="k">(밑변) × (높이)</b><br>삼각형 = <b class="k">(밑변) × (높이) ÷ 2</b><br>마름모 = <b class="k">(대각선) × (대각선) ÷ 2</b><br>사다리꼴 = <b class="k">((윗변) + (아랫변)) × (높이) ÷ 2</b>` }
+  ],
+  test: [
+    { q: "사다리꼴의 뜻을 쓰세요.", a: "평행한 변이 한 쌍이라도 있는 사각형" },
+    { q: "평행사변형의 뜻을 쓰세요.", a: "마주 보는 두 쌍의 변이 서로 평행한 사각형" },
+    { q: "평행사변형의 성질을 3가지 쓰세요.", a: "마주 보는 두 변의 길이가 같다. 마주 보는 두 각의 크기가 같다. 이웃한 두 각의 크기의 합은 180°이다." },
+    { q: "마름모의 뜻을 쓰세요.", a: "네 변의 길이가 모두 같은 사각형" },
+    { q: "다각형의 뜻을 쓰세요.", a: "선분으로만 둘러싸인 도형" },
+    { q: "정다각형의 뜻을 쓰세요.", a: "변의 길이가 모두 같고, 각의 크기가 모두 같은 다각형" },
+    { q: "대각선의 뜻을 쓰세요.", a: "서로 이웃하지 않는 두 꼭짓점을 이은 선분" },
+    { q: "사각형과 오각형의 대각선은 각각 몇 개인가요?", a: "사각형 2개, 오각형 5개" },
+    { q: "평행사변형과 삼각형의 넓이를 구하는 방법을 쓰세요.", a: "평행사변형: (밑변) × (높이) / 삼각형: (밑변) × (높이) ÷ 2" },
+    { q: "마름모와 사다리꼴의 넓이를 구하는 방법을 쓰세요.", a: "마름모: (한 대각선) × (다른 대각선) ÷ 2 / 사다리꼴: ((윗변) + (아랫변)) × (높이) ÷ 2" }
+  ]
+},
+{
+  id: "divisor", grade: "5-1", no: "2단원", title: "약수와 배수", emoji: "🔢", color: "#10b981",
+  cards: [
+    { tag: "약수", title: "약수란 무엇일까요?",
+      body: `<p class="eq">8 ÷ 1 = 8 &nbsp; 8 ÷ 2 = 4<br>8 ÷ 4 = 2 &nbsp; 8 ÷ 8 = 1</p>
+             <p class="big">어떤 수를 <mark>나누어떨어지게</mark> 하는 수를<br>그 수의 <mark>약수</mark>라고 해요.</p>
+             <p class="sub">8의 약수: 1, 2, 4, 8 &nbsp;(8 ÷ 3은 나머지가 있으니 3은 약수가 아니에요)</p>`,
+      widget: ["divisors", 8],
+      quiz: { q: "10의 약수가 아닌 것은?", opts: ["1", "2", "4", "5"], a: 2, why: "10 ÷ 4 = 2 … 2, 나누어떨어지지 않아요. 10의 약수는 1, 2, 5, 10." } },
+    { tag: "약수", title: "약수를 빠짐없이 찾는 방법",
+      body: `<p>곱해서 그 수가 되는 <b>짝꿍</b>을 찾으면 빠짐없이 찾을 수 있어요.</p>
+             <p class="eq">16 = 1 × 16 = 2 × 8 = 4 × 4</p>
+             <p class="big"><mark>모든 수</mark>는 <mark>1</mark>과 <mark>자기 자신</mark>을 약수로 가져요.</p>`,
+      widget: ["divisors", 16],
+      quiz: { q: "16의 약수는 모두 몇 개일까요?", opts: ["3개", "4개", "5개", "6개"], a: 2, why: "1, 2, 4, 8, 16 → 5개" } },
+    { tag: "배수", title: "배수란 무엇일까요?",
+      body: `<p class="eq">4 × 1 = 4 &nbsp; 4 × 2 = 8 &nbsp; 4 × 3 = 12 …</p>
+             <p class="big">어떤 수를 <mark>1배, 2배, 3배 …</mark> 한 수를<br>그 수의 <mark>배수</mark>라고 해요.</p>
+             <p class="sub">4의 배수: 4, 8, 12, 16, 20 … → 배수는 <b>무수히 많아요!</b></p>`,
+      widget: ["board", 4, 0],
+      quiz: { q: "6의 배수가 아닌 것은?", opts: ["12", "18", "26", "30"], a: 2, why: "26 ÷ 6 = 4 … 2. 6의 배수는 6, 12, 18, 24, 30 …" } },
+    { tag: "약수와 배수", title: "약수와 배수의 관계",
+      body: `<p class="eq">2 × 9 = 18</p>
+             <div class="rule"><b>2</b>와 <b>9</b>는 <b>18</b>의 <mark>약수</mark></div>
+             <div class="rule"><b>18</b>은 <b>2</b>와 <b>9</b>의 <mark>배수</mark></div>
+             <p class="sub">곱셈식 하나로 약수와 배수를 동시에 말할 수 있어요.</p>`,
+      quiz: { q: "4 × 5 = 20 에서 바르게 말한 것은?", opts: ["20은 4의 약수", "4는 20의 배수", "5는 20의 약수", "4는 5의 배수"], a: 2, why: "4와 5는 20의 약수, 20은 4와 5의 배수예요." } },
+    { tag: "공약수", title: "공약수와 최대공약수",
+      body: `<p><b>8의 약수</b>: 1, 2, 4, 8<br><b>12의 약수</b>: 1, 2, 3, 4, 6, 12</p>
+             <p class="big">두 수의 <mark>공통인 약수</mark> → <b>공약수</b> (1, 2, 4)<br>공약수 중 <mark>가장 큰 수</mark> → <b>최대공약수</b> (4)</p>`,
+      widget: ["common", 8, 12, "d"],
+      quiz: { q: "12와 18의 최대공약수는?", opts: ["2", "3", "6", "36"], a: 2, why: "공약수 1, 2, 3, 6 중 가장 큰 수는 6" } },
+    { tag: "공약수", title: "최대공약수의 약수 = 공약수",
+      body: `<p>8과 12의 최대공약수: <b>4</b></p>
+             <p>4의 약수: 1, 2, 4 &nbsp;=&nbsp; 8과 12의 공약수: 1, 2, 4</p>
+             <p class="big"><mark>최대공약수의 약수</mark>는 두 수의 <mark>공약수</mark>예요.</p>`,
+      quiz: { q: "두 수의 최대공약수가 6이에요. 두 수의 공약수를 모두 고르면?", opts: ["1, 6", "1, 2, 3, 6", "6, 12, 18", "2, 3"], a: 1, why: "최대공약수 6의 약수 1, 2, 3, 6이 공약수예요." } },
+    { tag: "공약수", title: "최대공약수 구하기 (나눗셈)",
+      body: `<p>두 수를 <b>공통으로 나눌 수 있는 수</b>로 계속 나눠요.</p>
+             <p class="big">왼쪽에 나눈 수들을 <mark>모두 곱하면</mark> 최대공약수!</p>
+             <p class="sub">곱셈식으로 보면: 12 = <b>2×2</b>×3, 20 = <b>2×2</b>×5 → 공통인 2×2 = 4</p>`,
+      widget: ["ladder", 12, 20, "g"],
+      quiz: { q: "18과 24의 최대공약수는?", opts: ["3", "6", "12", "72"], a: 1, why: "18 = 2×3×3, 24 = 2×2×2×3 → 공통 2×3 = 6" } },
+    { tag: "공배수", title: "공배수와 최소공배수",
+      body: `<p><b>2의 배수</b>: 2, 4, 6, 8, 10, 12 …<br><b>3의 배수</b>: 3, 6, 9, 12 …</p>
+             <p class="big">두 수의 <mark>공통인 배수</mark> → <b>공배수</b> (6, 12, 18 …)<br>공배수 중 <mark>가장 작은 수</mark> → <b>최소공배수</b> (6)</p>`,
+      widget: ["board", 2, 3],
+      quiz: { q: "4와 6의 최소공배수는?", opts: ["2", "12", "24", "10"], a: 1, why: "4의 배수 4, 8, 12 … 6의 배수 6, 12 … 처음 겹치는 12" } },
+    { tag: "공배수", title: "최소공배수의 배수 = 공배수",
+      body: `<p>8과 12의 공배수: 24, 48, 72 …<br>8과 12의 최소공배수: <b>24</b></p>
+             <p>24의 배수: 24, 48, 72 … → 공배수와 똑같아요!</p>
+             <p class="big"><mark>최소공배수의 배수</mark>는 두 수의 <mark>공배수</mark>예요.</p>`,
+      widget: ["board", 8, 12],
+      quiz: { q: "두 수의 최소공배수가 10이에요. 공배수가 아닌 것은?", opts: ["10", "20", "25", "30"], a: 2, why: "공배수는 10의 배수(10, 20, 30 …)예요. 25는 아니에요." } },
+    { tag: "공배수", title: "최소공배수 구하기 (나눗셈)",
+      body: `<p>공통으로 나눈 뒤 <b>왼쪽의 수</b>와 <b>아래에 남은 수</b>를 모두 곱해요.</p>
+             <p class="big">ㄴ자 모양으로 <mark>모두 곱하면</mark> 최소공배수!</p>
+             <p class="sub">12 = 2×2×3, 20 = 2×2×5 → 2×2×3×5 = 60</p>`,
+      widget: ["ladder", 12, 20, "l"],
+      quiz: { q: "6과 8의 최소공배수는?", opts: ["2", "14", "24", "48"], a: 2, why: "2 ) 6  8 → 3  4 ⇒ 2 × 3 × 4 = 24" } }
+  ],
+  summary: [
+    { h: "약수", t: `어떤 수를 <b class="k">나누어떨어지게 하는 수</b><br>모든 수는 <b class="k">1과 자기 자신</b>을 약수로 가진다.` },
+    { h: "배수", t: `어떤 수를 <b class="k">1배, 2배, 3배 …</b> 한 수 (배수는 <b class="k">무수히 많다</b>)` },
+    { h: "관계", t: `2 × 9 = 18 → 2와 9는 18의 <b class="k">약수</b>, 18은 2와 9의 <b class="k">배수</b>` },
+    { h: "공약수 · 최대공약수", t: `두 수의 <b class="k">공통인 약수</b> / 그중 <b class="k">가장 큰 수</b><br>최대공약수의 <b class="k">약수</b> = 두 수의 공약수` },
+    { h: "공배수 · 최소공배수", t: `두 수의 <b class="k">공통인 배수</b> / 그중 <b class="k">가장 작은 수</b><br>최소공배수의 <b class="k">배수</b> = 두 수의 공배수` },
+    { h: "나눗셈으로 구하기", t: `최대공약수 = <b class="k">왼쪽 수들의 곱</b><br>최소공배수 = <b class="k">왼쪽 수 × 아래 남은 수</b> (ㄴ자)` }
+  ],
+  test: [
+    { q: "약수의 뜻을 쓰세요.", a: "어떤 수를 나누어떨어지게 하는 수" },
+    { q: "12의 약수를 모두 쓰세요.", a: "1, 2, 3, 4, 6, 12" },
+    { q: "모든 수가 꼭 약수로 가지는 두 수는 무엇인가요?", a: "1과 자기 자신" },
+    { q: "배수의 뜻을 쓰세요.", a: "어떤 수를 1배, 2배, 3배 … 한 수" },
+    { q: "7의 배수를 작은 수부터 4개 쓰세요.", a: "7, 14, 21, 28" },
+    { q: "3 × 5 = 15를 보고 약수와 배수의 관계를 두 문장으로 쓰세요.", a: "3과 5는 15의 약수이다. 15는 3과 5의 배수이다." },
+    { q: "공약수와 최대공약수의 뜻을 쓰세요.", a: "공약수: 두 수의 공통인 약수 / 최대공약수: 공약수 중 가장 큰 수" },
+    { q: "최대공약수와 공약수는 어떤 관계가 있나요?", a: "최대공약수의 약수는 두 수의 공약수이다." },
+    { q: "공배수와 최소공배수의 뜻을 쓰세요.", a: "공배수: 두 수의 공통인 배수 / 최소공배수: 공배수 중 가장 작은 수" },
+    { q: "최소공배수와 공배수는 어떤 관계가 있나요?", a: "최소공배수의 배수는 두 수의 공배수이다." },
+    { q: "12와 18의 최대공약수와 최소공배수를 구하는 과정을 쓰세요.", a: "12 = 2×2×3, 18 = 2×3×3 (또는 나눗셈 2)12 18 → 3)6 9 → 2 3). 최대공약수 2×3 = 6, 최소공배수 2×3×2×3 = 36" }
+  ]
+},
+{
+  id: "area", grade: "5-1", no: "6단원", title: "다각형의 둘레와 넓이", emoji: "📐", color: "#f59e0b",
+  cards: [
+    { tag: "둘레", title: "정다각형의 둘레",
+      body: `<p><b>정다각형</b>은 모든 변의 길이가 같아요.</p>
+             <p class="big">정다각형의 둘레 =<br><mark>(한 변의 길이) × (변의 수)</mark></p>
+             <p class="sub">한 변이 5cm인 정육각형 → 5 × 6 = 30(cm)</p>`,
+      widget: ["fig", "regular"],
+      quiz: { q: "한 변이 4cm인 정오각형의 둘레는?", opts: ["9cm", "16cm", "20cm", "24cm"], a: 2, why: "4 × 5 = 20(cm)" } },
+    { tag: "둘레", title: "직사각형의 둘레",
+      body: `<p>직사각형은 <b>마주 보는 두 변의 길이가 같아요.</b></p>
+             <p class="eq">(가로)+(가로)+(세로)+(세로)<br>= (가로)×2 + (세로)×2</p>
+             <p class="big">= <mark>((가로) + (세로)) × 2</mark></p>`,
+      widget: ["fig", "rect"],
+      quiz: { q: "가로 7cm, 세로 3cm인 직사각형의 둘레는?", opts: ["10cm", "20cm", "21cm", "14cm"], a: 1, why: "(7 + 3) × 2 = 20(cm)" } },
+    { tag: "둘레", title: "평행사변형의 둘레",
+      body: `<p>평행사변형도 <b>마주 보는 두 변의 길이가 같아요.</b></p>
+             <p class="big">평행사변형의 둘레 =<br><mark>((한 변) + (다른 한 변)) × 2</mark></p>`,
+      widget: ["fig", "paraP"],
+      quiz: { q: "두 변이 6cm, 4cm인 평행사변형의 둘레는?", opts: ["10cm", "24cm", "20cm", "48cm"], a: 2, why: "(6 + 4) × 2 = 20(cm)" } },
+    { tag: "둘레", title: "마름모의 둘레",
+      body: `<p>마름모는 <b>네 변의 길이가 모두 같아요.</b></p>
+             <p class="big">마름모의 둘레 = <mark>(한 변의 길이) × 4</mark></p>`,
+      widget: ["fig", "rhombusP"],
+      quiz: { q: "한 변이 9cm인 마름모의 둘레는?", opts: ["18cm", "27cm", "36cm", "81cm"], a: 2, why: "9 × 4 = 36(cm)" } },
+    { tag: "넓이", title: "1cm² (1 제곱센티미터)",
+      body: `<p>넓이를 잴 때는 <b>작은 정사각형이 몇 개</b> 들어가는지 세요.</p>
+             <p class="big">한 변이 1cm인 정사각형의 넓이 = <mark>1cm²</mark></p>
+             <p class="sub">읽기: 1 제곱센티미터</p>`,
+      widget: ["grid"],
+      quiz: { q: "1cm² 가 12개 있는 도형의 넓이는?", opts: ["12cm", "12cm²", "1cm²", "24cm²"], a: 1, why: "넓이의 단위는 cm² 예요." } },
+    { tag: "넓이", title: "직사각형 · 정사각형의 넓이",
+      body: `<p>가로에 3개씩, 세로로 2줄 → 3 × 2 = 6개</p>
+             <p class="big">직사각형의 넓이 = <mark>(가로) × (세로)</mark><br>정사각형의 넓이 = <mark>(한 변) × (한 변)</mark></p>`,
+      widget: ["grid"],
+      quiz: { q: "한 변이 6cm인 정사각형의 넓이는?", opts: ["24cm²", "12cm²", "36cm²", "36cm"], a: 2, why: "6 × 6 = 36(cm²)" } },
+    { tag: "넓이", title: "1m² 와 1km²",
+      body: `<div class="rule"><b>1m²</b>: 한 변이 1m인 정사각형 → 방, 운동장 넓이</div>
+             <div class="rule">1m × 1m = 100cm × 100cm → <mark>1m² = 10000cm²</mark></div>
+             <div class="rule"><b>1km²</b>: 한 변이 1km인 정사각형 → 도시, 나라 넓이</div>
+             <div class="rule">1km × 1km = 1000m × 1000m → <mark>1km² = 1000000m²</mark></div>`,
+      widget: ["fig", "units"],
+      quiz: { q: "3m² 는 몇 cm² 일까요?", opts: ["300cm²", "3000cm²", "30000cm²", "300000cm²"], a: 2, why: "1m² = 10000cm² 이므로 3m² = 30000cm²" } },
+    { tag: "넓이", title: "평행사변형의 넓이",
+      body: `<p>한쪽 삼각형을 잘라 반대쪽에 붙이면 <b>직사각형</b>이 돼요!</p>
+             <p class="big">평행사변형의 넓이 = <mark>(밑변) × (높이)</mark></p>
+             <p class="sub">높이는 밑변과 <b>수직</b>인 선분의 길이예요. (비스듬한 변 길이 ✕)</p>`,
+      widget: ["fig", "paraCut"],
+      quiz: { q: "밑변 8cm, 높이 5cm인 평행사변형의 넓이는?", opts: ["13cm²", "26cm²", "20cm²", "40cm²"], a: 3, why: "8 × 5 = 40(cm²)" } },
+    { tag: "넓이", title: "삼각형의 넓이",
+      body: `<p>똑같은 삼각형 2개를 붙이면 <b>평행사변형</b>이 돼요.</p>
+             <p class="big">삼각형의 넓이 = <mark>(밑변) × (높이) ÷ 2</mark></p>`,
+      widget: ["fig", "triDouble"],
+      quiz: { q: "밑변 10cm, 높이 6cm인 삼각형의 넓이는?", opts: ["60cm²", "30cm²", "16cm²", "32cm²"], a: 1, why: "10 × 6 ÷ 2 = 30(cm²)" } },
+    { tag: "넓이", title: "마름모의 넓이",
+      body: `<p>마름모를 둘러싼 직사각형의 넓이의 <b>반</b>이에요.</p>
+             <p class="big">마름모의 넓이 =<br><mark>(한 대각선) × (다른 대각선) ÷ 2</mark></p>`,
+      widget: ["fig", "rhombus"],
+      quiz: { q: "두 대각선이 8cm, 6cm인 마름모의 넓이는?", opts: ["48cm²", "24cm²", "14cm²", "28cm²"], a: 1, why: "8 × 6 ÷ 2 = 24(cm²)" } },
+    { tag: "넓이", title: "사다리꼴의 넓이",
+      body: `<p>똑같은 사다리꼴 2개를 붙이면 <b>평행사변형</b>이 돼요.<br>밑변 = (윗변 + 아랫변)</p>
+             <p class="big">사다리꼴의 넓이 =<br><mark>((윗변) + (아랫변)) × (높이) ÷ 2</mark></p>`,
+      widget: ["fig", "trap"],
+      quiz: { q: "윗변 4cm, 아랫변 6cm, 높이 5cm인 사다리꼴의 넓이는?", opts: ["25cm²", "50cm²", "120cm²", "60cm²"], a: 0, why: "(4 + 6) × 5 ÷ 2 = 25(cm²)" } }
+  ],
+  summary: [
+    { h: "정다각형의 둘레", t: `(한 변의 길이) × <b class="k">(변의 수)</b>` },
+    { h: "직사각형 · 평행사변형 둘레", t: `<b class="k">((가로) + (세로)) × 2</b><br>((한 변) + (다른 한 변)) × 2` },
+    { h: "마름모의 둘레", t: `(한 변의 길이) × <b class="k">4</b>` },
+    { h: "넓이 단위", t: `1cm²: 한 변이 <b class="k">1cm</b>인 정사각형의 넓이<br>1m² = <b class="k">10000</b>cm² &nbsp;/&nbsp; 1km² = <b class="k">1000000</b>m²` },
+    { h: "직사각형 · 정사각형", t: `<b class="k">(가로) × (세로)</b> &nbsp;/&nbsp; (한 변) × (한 변)` },
+    { h: "평행사변형", t: `<b class="k">(밑변) × (높이)</b>` },
+    { h: "삼각형", t: `<b class="k">(밑변) × (높이) ÷ 2</b>` },
+    { h: "마름모", t: `<b class="k">(한 대각선) × (다른 대각선) ÷ 2</b>` },
+    { h: "사다리꼴", t: `<b class="k">((윗변) + (아랫변)) × (높이) ÷ 2</b>` }
+  ],
+  test: [
+    { q: "정다각형의 둘레를 구하는 방법을 쓰세요.", a: "(한 변의 길이) × (변의 수)" },
+    { q: "직사각형의 둘레를 구하는 방법을 쓰세요.", a: "((가로) + (세로)) × 2  (또는 (가로)×2 + (세로)×2)" },
+    { q: "평행사변형의 둘레를 구하는 방법을 쓰세요.", a: "((한 변의 길이) + (다른 한 변의 길이)) × 2" },
+    { q: "마름모의 둘레를 구하는 방법을 쓰세요.", a: "(한 변의 길이) × 4" },
+    { q: "1cm²는 무엇의 넓이인가요? 어떻게 읽나요?", a: "한 변의 길이가 1cm인 정사각형의 넓이, 1 제곱센티미터" },
+    { q: "직사각형과 정사각형의 넓이를 구하는 방법을 쓰세요.", a: "직사각형: (가로) × (세로), 정사각형: (한 변) × (한 변)" },
+    { q: "1m²는 몇 cm²인가요? 1km²는 몇 m²인가요?", a: "1m² = 10000cm², 1km² = 1000000m²" },
+    { q: "평행사변형의 넓이를 구하는 방법을 쓰세요.", a: "(밑변) × (높이)" },
+    { q: "삼각형의 넓이를 구하는 방법을 쓰세요.", a: "(밑변) × (높이) ÷ 2" },
+    { q: "마름모의 넓이를 구하는 방법을 쓰세요.", a: "(한 대각선의 길이) × (다른 대각선의 길이) ÷ 2" },
+    { q: "사다리꼴의 넓이를 구하는 방법을 쓰세요.", a: "((윗변) + (아랫변)) × (높이) ÷ 2" }
+  ]
+}
+];
+if (typeof module !== "undefined") module.exports = { UNITS };
+
+</script>
+<script>
+(() => {
+const $app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("mw_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("mw_" + k, JSON.stringify(v)); } catch {} }
+};
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); }
+
+let state = { unit: null, tab: "sum", card: 0 };
+
+/* ---------- routing ---------- */
+function go(unitId, tab = "sum") {
+  state.unit = unitId ? UNITS.find(u => u.id === unitId) : null;
+  state.tab = tab; state.card = 0;
+  if (state.unit) state.card = store.get("card_" + unitId, 0);
+  try { history.replaceState(null, "", unitId ? "#" + unitId : location.pathname); } catch {}
+  render(); window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (UNITS.some(u => u.id === id) && (!state.unit || state.unit.id !== id)) go(id); });
+
+function render() {
+  if (!state.unit) return renderHome();
+  const u = state.unit;
+  document.documentElement.style.setProperty("--c", u.color);
+  $app.innerHTML = `
+    <header class="top"><button class="back" id="home">← 단원</button>
+      <div class="logo">수학날개 개념노트<small>${u.grade} ${u.no}</small></div></header>
+    <div class="uhead"><div class="g">${u.grade} · ${u.no}</div><h1>${u.emoji} ${u.title}</h1></div>
+    <div class="tabs">
+      <button data-t="sum" class="${state.tab === "sum" ? "on" : ""}">① 핵심 정리<span>네모칸 정리</span></button>
+      <button data-t="learn" class="${state.tab === "learn" ? "on" : ""}">② 개념 배우기<span>기본 개념</span></button>
+      <button data-t="test" class="${state.tab === "test" ? "on" : ""}">③ 백지 테스트<span>스스로 점검</span></button>
+    </div>
+    <div id="body"></div>`;
+  document.getElementById("home").onclick = () => go(null);
+  $app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { state.tab = b.dataset.t; render(); });
+  const body = document.getElementById("body");
+  if (state.tab === "learn") renderLearn(body, u);
+  else if (state.tab === "sum") renderSummary(body, u);
+  else renderTest(body, u);
+}
+
+function renderHome() {
+  $app.innerHTML = `
+    <header class="top"><div class="logo">수학날개 개념노트<small>핵심 정리 → 개념 배우기 → 백지 테스트</small></div></header>
+    <div class="units">${UNITS.map(u => {
+      const done = store.get("card_" + u.id, 0);
+      return `<button class="unit" style="--c:${u.color}" data-u="${u.id}">
+        <div class="em">${u.emoji}</div><div><div class="g">${u.grade} · ${u.no}</div><h2>${u.title}</h2></div>
+        <div class="p">개념 ${u.cards.length}개<br>${done > 0 ? `${Math.min(done + 1, u.cards.length)}번째까지 공부` : "시작 전"}</div></button>`;
+    }).join("")}</div>
+    <div class="howto">
+      <b>① 핵심 정리</b> — 네모칸에 꼭 외울 내용만 모았어요. '가리고 외우기'로 스스로 점검해요.<br>
+      <b>② 개념 배우기</b> — 교과서 개념을 차례대로 보고, 직접 움직여 보고, 확인 문제를 풀어요.<br>
+      <b>③ 백지 테스트</b> — 개념을 종이에 외워 쓰고, 정답과 비교해 스스로 점검해요. 시험지는 PDF로 받을 수 있어요.
+    </div>`;
+  $app.querySelectorAll(".unit").forEach(b => b.onclick = () => go(b.dataset.u));
+}
+
+/* ---------- ① 개념 배우기 ---------- */
+function renderLearn(body, u) {
+  const i = Math.max(0, Math.min(state.card, u.cards.length - 1));
+  const c = u.cards[i];
+  body.innerHTML = `
+    <div class="dots">${u.cards.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>
+    <div class="card">
+      <span class="tag">${i + 1} / ${u.cards.length} · ${c.tag}</span>
+      <h2>${c.title}</h2>
+      ${c.body}
+      ${c.widget ? `<div class="widget" id="w"></div>` : ""}
+      ${c.quiz ? `<div class="quiz" id="q"></div>` : ""}
+    </div>
+    <div class="nav">
+      <button id="prev" ${i === 0 ? "disabled" : ""}>← 이전</button>
+      <button id="next" class="pri">${i === u.cards.length - 1 ? "백지 테스트로 →" : "다음 →"}</button>
+    </div>`;
+  if (c.widget) WIDGETS[c.widget[0]](document.getElementById("w"), ...c.widget.slice(1));
+  if (c.quiz) renderQuiz(document.getElementById("q"), c.quiz);
+  document.getElementById("prev").onclick = () => { state.card = i - 1; store.set("card_" + u.id, state.card); render(); window.scrollTo(0, 0); };
+  document.getElementById("next").onclick = () => {
+    if (i === u.cards.length - 1) { state.tab = "test"; render(); window.scrollTo(0, 0); return; }
+    state.card = i + 1; store.set("card_" + u.id, state.card); render(); window.scrollTo(0, 0);
+  };
+}
+
+function renderQuiz(el, q) {
+  const isShape = q.type === "shape" || q.type === "pic";
+  el.innerHTML = `<div class="qh">${esc(q.q)}</div>
+    ${q.type === "shape" ? `<div style="text-align:center;margin-bottom:8px;font-size:13px;color:var(--muted)">처음 도형</div>
+      <div style="width:110px;margin:0 auto 10px">${shapeSVG(M.I, true)}</div>` : ""}
+    <div class="opts ${isShape ? "shape" : ""}">${q.opts.map((o, k) =>
+      `<button data-k="${k}">${q.type === "pic" ? PICS[o]() : isShape ? shapeSVG(M[o]) : esc(o)}</button>`).join("")}</div>
+    <div class="why"></div>`;
+  const why = el.querySelector(".why");
+  el.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
+    const k = +b.dataset.k, ok = k === q.a;
+    el.querySelectorAll(".opts button").forEach(x => x.classList.remove("ok", "no"));
+    b.classList.add(ok ? "ok" : "no");
+    if (ok) el.querySelectorAll(".opts button")[q.a].classList.add("ok");
+    why.className = "why show " + (ok ? "ok" : "no");
+    why.innerHTML = (ok ? "⭕ 정답! " : "❌ 다시 생각해 봐요. ") + esc(q.why);
+  });
+}
+
+/* ---------- 평면도형 이동 ---------- */
+const M = { I: [1,0,0,1], flipH: [-1,0,0,1], flipV: [1,0,0,-1], r90: [0,1,-1,0], r180: [-1,0,0,-1], r270: [0,-1,1,0] };
+const mul = (P, Q) => [P[0]*Q[0] + P[2]*Q[1], P[1]*Q[0] + P[3]*Q[1], P[0]*Q[2] + P[2]*Q[3], P[1]*Q[2] + P[3]*Q[3]];
+const CELLS = [[0,0],[1,0],[2,0],[0,1],[0,2],[1,2]], MARK = [2,0];
+function shapeCells(s, fill = "var(--c)", markFill = "#ffd43b", stroke = "#1f2a44") {
+  return CELLS.map(([x, y]) => {
+    const m = x === MARK[0] && y === MARK[1];
+    return `<rect x="${(x - 1.5) * s}" y="${(y - 1.5) * s}" width="${s}" height="${s}" fill="${m ? markFill : fill}" stroke="${stroke}" stroke-width="${s / 14}"/>`;
+  }).join("") + `<circle cx="${(MARK[0] - 1) * s}" cy="${(MARK[1] - 1) * s}" r="${s * .14}" fill="#1f2a44"/>`;
+}
+function shapeSVG(m, plain) {
+  const s = 20, g = [];
+  for (let k = -2; k <= 2; k++) g.push(`<line x1="${k*s - 0}" y1="${-2*s}" x2="${k*s}" y2="${2*s}" stroke="#e3e7f0"/><line x1="${-2*s}" y1="${k*s}" x2="${2*s}" y2="${k*s}" stroke="#e3e7f0"/>`);
+  return `<svg viewBox="${-2.1*s} ${-2.1*s} ${4.2*s} ${4.2*s}" xmlns="http://www.w3.org/2000/svg">${g.join("")}
+    <g transform="matrix(${m.join(",")},0,0)">${shapeCells(s)}</g></svg>`;
+}
+function widgetLab(el, mode) {
+  const s = 30, W = 10, H = 7;
+  const start = { x: 3, y: 2 };
+  let pos = { ...start }, m = M.I.slice(), log = [];
+  const grid = [];
+  for (let x = 0; x <= W; x++) grid.push(`<line x1="${x*s}" y1="0" x2="${x*s}" y2="${H*s}" stroke="#e1e6f0"/>`);
+  for (let y = 0; y <= H; y++) grid.push(`<line x1="0" y1="${y*s}" x2="${W*s}" y2="${y*s}" stroke="#e1e6f0"/>`);
+  const btns = {
+    slide: [["←", "L"], ["↑", "U"], ["↓", "D"], ["→", "R"]],
+    flipV: [["⬆ 위쪽으로 뒤집기", "fv"], ["⬇ 아래쪽으로 뒤집기", "fv"]],
+    flip: [["⬅ 왼쪽으로 뒤집기", "fh"], ["➡ 오른쪽으로 뒤집기", "fh"]],
+    rotate: [["↻ 시계 90°", "cw"], ["↺ 시계 반대 90°", "ccw"], ["↻ 180°", "180"]],
+    all: [["⬆ 위로 뒤집기", "fv"], ["➡ 오른쪽 뒤집기", "fh"], ["↻ 시계 90°", "cw"], ["↺ 반대 90°", "ccw"]]
+  }[mode];
+  el.innerHTML = `<div class="wtitle">🧩 직접 해 보기 — 노란 칸이 어디로 가는지 보세요</div>
+    <div class="lab"><svg viewBox="-2 -2 ${W*s + 4} ${H*s + 4}">
+      ${grid.join("")}
+      <g transform="translate(${(start.x + 1.5) * s} ${(start.y + 1.5) * s})" opacity=".35">${shapeCells(s, "none", "none", "#7a869f").replace(/stroke-width="[^"]+"/g, 'stroke-width="2" stroke-dasharray="5 4"')}</g>
+      <g class="mover" id="mv"><g>${shapeCells(s)}</g></g>
+    </svg></div>
+    <div class="btnrow">${btns.map(([t, a]) => `<button data-a="${a}">${t}</button>`).join("")}<button class="reset" data-a="reset">처음으로</button></div>
+    <div class="pairs" id="lg">버튼을 눌러 보세요</div>`;
+  const mv = el.querySelector("#mv"), lg = el.querySelector("#lg");
+  const draw = () => {
+    mv.style.transform = `translate(${(pos.x + 1.5) * s}px, ${(pos.y + 1.5) * s}px) matrix(${m.join(",")},0,0)`;
+    lg.textContent = log.length ? log.slice(-4).join(" → ") : "버튼을 눌러 보세요";
+  };
+  const names = { L: "왼쪽으로 밀기", R: "오른쪽으로 밀기", U: "위로 밀기", D: "아래로 밀기", fv: "위·아래 뒤집기", fh: "왼·오른쪽 뒤집기", cw: "시계 90°", ccw: "시계 반대 90°", "180": "180° 돌리기" };
+  el.querySelectorAll(".btnrow button").forEach(b => b.onclick = () => {
+    const a = b.dataset.a;
+    if (a === "reset") { pos = { ...start }; m = M.I.slice(); log = []; return draw(); }
+    if (a === "L") pos.x = Math.max(0, pos.x - 1);
+    if (a === "R") pos.x = Math.min(W - 3, pos.x + 1);
+    if (a === "U") pos.y = Math.max(0, pos.y - 1);
+    if (a === "D") pos.y = Math.min(H - 3, pos.y + 1);
+    if (a === "fv") m = mul(M.flipV, m);
+    if (a === "fh") m = mul(M.flipH, m);
+    if (a === "cw") m = mul(M.r90, m);
+    if (a === "ccw") m = mul(M.r270, m);
+    if (a === "180") m = mul(M.r180, m);
+    log.push(b.textContent.replace(/^[^가-힣0-9]+/, "").trim() || names[a]);
+    draw();
+  });
+  draw();
+}
+
+/* ---------- 약수와 배수 ---------- */
+const divs = n => { const r = []; for (let k = 1; k <= n; k++) if (n % k === 0) r.push(k); return r; };
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function numInput(id, v, max) { return `<input type="number" inputmode="numeric" id="${id}" value="${v}" min="1" max="${max}">`; }
+function widgetDivisors(el, n0) {
+  el.innerHTML = `<div class="wtitle">🔍 약수 찾기 기계</div>
+    <div class="numin">${numInput("n", n0, 100)} 의 약수는?</div>
+    <div class="pairs" id="pr"></div><div class="chips" id="ch"></div>`;
+  const upd = () => {
+    let n = Math.max(1, Math.min(100, parseInt(el.querySelector("#n").value) || 1));
+    const d = divs(n), pr = [];
+    for (const k of d) { if (k * k > n) break; pr.push(`${n} = ${k} × ${n / k}`); }
+    el.querySelector("#pr").innerHTML = pr.join("<br>");
+    el.querySelector("#ch").innerHTML = d.map(k => `<span class="chip c">${k}</span>`).join("") + `<div style="width:100%;font-size:14px;color:var(--muted);margin-top:4px">${n}의 약수: ${d.length}개</div>`;
+  };
+  el.querySelector("#n").oninput = upd; upd();
+}
+function widgetBoard(el, a0, b0) {
+  const two = b0 > 0;
+  el.innerHTML = `<div class="wtitle">🎯 배수 판 (1~60)</div>
+    <div class="numin">${numInput("a", a0, 30)} ${two ? `와(과) ${numInput("b", b0, 30)}` : ""} 의 배수</div>
+    <div class="board" id="bd"></div>
+    <div class="legend">${two ? `<span><i style="background:#cfe0ff"></i>앞의 수의 배수</span><span><i style="background:#ffe1b8"></i>뒤의 수의 배수</span><span><i style="background:var(--c)"></i>공배수</span><span><i style="outline:2px solid var(--red);background:#fff"></i>최소공배수</span>` : `<span><i style="background:var(--c)"></i>배수</span>`}</div>
+    <div class="result" id="rs"></div>`;
+  const upd = () => {
+    const a = Math.max(1, Math.min(30, parseInt(el.querySelector("#a").value) || 1));
+    const b = two ? Math.max(1, Math.min(30, parseInt(el.querySelector("#b").value) || 1)) : 0;
+    const l = two ? a * b / gcd(a, b) : 0;
+    let h = "";
+    for (let k = 1; k <= 60; k++) {
+      const A = k % a === 0, B = two && k % b === 0;
+      let c = two ? (A && B ? "ab" : A ? "a" : B ? "b" : "") : (A ? "ab" : "");
+      if (two && k === l) c += " lcm";
+      h += `<div class="${c}">${k}</div>`;
+    }
+    el.querySelector("#bd").innerHTML = h;
+    const com = []; if (two) for (let k = l; k <= 60; k += l) com.push(k);
+    el.querySelector("#rs").innerHTML = two
+      ? `공배수: ${com.length ? com.join(", ") + " …" : "60 안에는 없어요"}<br>최소공배수: <b>${l}</b>`
+      : `${a}의 배수: ${[1,2,3,4,5].map(k => a * k).join(", ")} … <b>끝없이!</b>`;
+  };
+  el.querySelectorAll("input").forEach(i => i.oninput = upd); upd();
+}
+function widgetCommon(el, a0, b0) {
+  el.innerHTML = `<div class="wtitle">🤝 공약수 찾기</div>
+    <div class="numin">${numInput("a", a0, 100)} 와(과) ${numInput("b", b0, 100)}</div><div id="o"></div>`;
+  const upd = () => {
+    const a = Math.max(1, Math.min(100, parseInt(el.querySelector("#a").value) || 1));
+    const b = Math.max(1, Math.min(100, parseInt(el.querySelector("#b").value) || 1));
+    const da = divs(a), db = divs(b), g = gcd(a, b);
+    const row = (n, d, other) => `<div style="margin-top:10px;font-size:14.5px;text-align:center">${n}의 약수</div><div class="chips" style="margin-top:4px">${d.map(k => `<span class="chip ${other.includes(k) ? "c" : ""} ${k === g ? "max" : ""}">${k}</span>`).join("")}</div>`;
+    el.querySelector("#o").innerHTML = row(a, da, db) + row(b, db, da) +
+      `<div class="result">공약수: ${divs(g).join(", ")}<br>최대공약수: <b>${g}</b> &nbsp;(빨간 테두리)</div>`;
+  };
+  el.querySelectorAll("input").forEach(i => i.oninput = upd); upd();
+}
+function widgetLadder(el, a0, b0, focus) {
+  el.innerHTML = `<div class="wtitle">🪜 나눗셈으로 구하기</div>
+    <div class="numin">${numInput("a", a0, 200)} 와(과) ${numInput("b", b0, 200)}</div><div id="o"></div>`;
+  const upd = () => {
+    let a = Math.max(1, Math.min(200, parseInt(el.querySelector("#a").value) || 1));
+    let b = Math.max(1, Math.min(200, parseInt(el.querySelector("#b").value) || 1));
+    const A = a, B = b, steps = [];
+    while (true) {
+      let p = 0;
+      for (let k = 2; k <= Math.min(a, b); k++) if (a % k === 0 && b % k === 0) { p = k; break; }
+      if (!p) break;
+      steps.push([p, a, b]); a /= p; b /= p;
+    }
+    const g = steps.reduce((x, s) => x * s[0], 1), l = g * a * b;
+    let h = `<div class="ladder">` + steps.map(s => `<div class="row"><div class="dv">${s[0]} )</div><div class="nums"><span>${s[1]}</span><span>${s[2]}</span></div></div>`).join("") +
+      `<div class="row last"><div class="dv"></div><div class="nums"><span>${a}</span><span>${b}</span></div></div></div>`;
+    const gs = steps.length ? steps.map(s => s[0]).join(" × ") : "1";
+    h += `<div class="result">${steps.length ? "" : "1 말고 공통으로 나눌 수 있는 수가 없어요.<br>"}
+      ${focus === "g" ? "▶ " : ""}최대공약수 = ${gs}${steps.length > 1 ? " = " + g : ""} → <b>${g}</b><br>
+      ${focus === "l" ? "▶ " : ""}최소공배수 = ${steps.length ? gs + " × " : ""}${a} × ${b} = <b>${l}</b></div>`;
+    el.querySelector("#o").innerHTML = h;
+  };
+  el.querySelectorAll("input").forEach(i => i.oninput = upd); upd();
+}
+
+/* ---------- 둘레와 넓이 ---------- */
+const T = (x, y, t, o = "") => `<text x="${x}" y="${y}" font-size="14" text-anchor="middle" fill="#1f2a44" font-family="Gowun Dodum" ${o}>${t}</text>`;
+const FIGS = {
+  regular: () => ({ svg: `<svg viewBox="0 0 340 170">
+      <polygon points="70,30 120,60 120,120 70,150 20,120 20,60" fill="color-mix(in srgb,var(--c) 22%,#fff)" stroke="#1f2a44" stroke-width="2"/>
+      ${T(70, 168, "정육각형: 변 6개")}
+      <polygon points="250,25 310,75 287,145 213,145 190,75" fill="color-mix(in srgb,var(--c) 22%,#fff)" stroke="#1f2a44" stroke-width="2"/>
+      ${T(250, 168, "정오각형: 변 5개")}
+      ${T(140, 95, "5cm", 'font-size="13" fill="#e2231a"')}${T(320, 118, "4cm", 'font-size="13" fill="#e2231a"')}
+    </svg>` }),
+  rect: () => ({ svg: `<svg viewBox="0 0 340 160"><rect x="70" y="25" width="200" height="100" fill="color-mix(in srgb,var(--c) 22%,#fff)" stroke="#1f2a44" stroke-width="2"/>
+      ${T(170, 18, "가로")}${T(170, 145, "가로")}${T(45, 80, "세로")}${T(295, 80, "세로")}</svg>` }),
+  paraP: () => ({ svg: `<svg viewBox="0 0 340 160"><polygon points="50,125 230,125 290,30 110,30" fill="color-mix(in srgb,var(--c) 22%,#fff)" stroke="#1f2a44" stroke-width="2"/>
+      ${T(140, 148, "한 변")}${T(200, 22, "한 변")}${T(60, 75, "다른 한 변")}${T(290, 85, "다른 한 변")}</svg>` }),
+  rhombusP: () => ({ svg: `<svg viewBox="0 0 340 170"><polygon points="170,15 260,85 170,155 80,85" fill="color-mix(in srgb,var(--c) 22%,#fff)" stroke="#1f2a44" stroke-width="2"/>
+      ${T(105, 45, "한 변")}${T(240, 45, "한 변")}${T(105, 135, "한 변")}${T(240, 135, "한 변")}</svg>` }),
+  units: () => ({ svg: `<svg viewBox="0 0 340 170">
+      <rect x="20" y="20" width="120" height="120" fill="color-mix(in srgb,var(--c) 18%,#fff)" stroke="#1f2a44" stroke-width="2"/>
+      ${Array.from({length: 9}, (_, k) => `<line x1="${32 + k*12}" y1="20" x2="${32 + k*12}" y2="140" stroke="#c9cfdc" stroke-width=".8"/><line x1="20" y1="${32 + k*12}" x2="140" y2="${32 + k*12}" stroke="#c9cfdc" stroke-width=".8"/>`).join("")}
+      ${T(80, 160, "1m = 100cm")}${T(80, 85, "1m²", 'font-size="20"')}
+      <text x="240" y="62" font-size="15" text-anchor="middle" font-family="Gowun Dodum">100 × 100</text>
+      <text x="240" y="88" font-size="18" text-anchor="middle" font-family="Jua" fill="#e2231a">= 10000cm²</text>
+      <text x="240" y="122" font-size="15" text-anchor="middle" font-family="Gowun Dodum">1000 × 1000</text>
+      <text x="240" y="148" font-size="18" text-anchor="middle" font-family="Jua" fill="#e2231a">= 1000000m²</text></svg>` }),
+  paraCut: () => ({ btn: "✂ 잘라서 옮기기", svg: `<svg viewBox="0 0 340 175">
+      <polygon points="100,140 220,140 260,40 100,40" fill="color-mix(in srgb,var(--c) 22%,#fff)" stroke="#1f2a44" stroke-width="2"/>
+      <g class="piece" data-to="translate(160px,0)"><polygon points="60,140 100,140 100,40" fill="#ffd9a0" stroke="#1f2a44" stroke-width="2"/></g>
+      <line x1="100" y1="40" x2="100" y2="140" stroke="#e2231a" stroke-width="2" stroke-dasharray="6 4"/>
+      ${T(85, 95, "높이", 'fill="#e2231a"')}${T(160, 160, "밑변")}</svg>`, after: "직사각형이 되었어요! 가로 = 밑변, 세로 = 높이" }),
+  triDouble: () => ({ btn: "➕ 똑같은 삼각형 붙이기", svg: `<svg viewBox="0 0 340 175">
+      <g class="piece" data-to="" style="opacity:0"><polygon points="250,40 110,40 200,140" fill="#ffd9a0" stroke="#1f2a44" stroke-width="2" stroke-dasharray="6 4"/></g>
+      <polygon points="60,140 200,140 110,40" fill="color-mix(in srgb,var(--c) 22%,#fff)" stroke="#1f2a44" stroke-width="2"/>
+      <line x1="110" y1="40" x2="110" y2="140" stroke="#e2231a" stroke-width="2" stroke-dasharray="6 4"/>
+      ${T(130, 100, "높이", 'fill="#e2231a"')}${T(130, 160, "밑변")}</svg>`, after: "평행사변형(밑변 × 높이)의 반쪽이 삼각형이에요 → ÷ 2" }),
+  rhombus: () => ({ btn: "▭ 직사각형으로 둘러싸기", svg: `<svg viewBox="0 0 340 175">
+      <g class="piece" data-to="" style="opacity:0"><rect x="70" y="25" width="200" height="130" fill="#ffd9a0" stroke="#1f2a44" stroke-width="2" stroke-dasharray="6 4"/></g>
+      <polygon points="170,25 270,90 170,155 70,90" fill="color-mix(in srgb,var(--c) 30%,#fff)" stroke="#1f2a44" stroke-width="2"/>
+      <line x1="70" y1="90" x2="270" y2="90" stroke="#e2231a" stroke-width="2" stroke-dasharray="6 4"/>
+      <line x1="170" y1="25" x2="170" y2="155" stroke="#2350c8" stroke-width="2" stroke-dasharray="6 4"/>
+      ${T(225, 84, "한 대각선", 'fill="#e2231a" font-size="13"')}${T(205, 140, "다른 대각선", 'fill="#2350c8" font-size="13"')}</svg>`, after: "직사각형 = 한 대각선 × 다른 대각선. 마름모는 그 반!" }),
+  trap: () => ({ btn: "➕ 똑같은 사다리꼴 붙이기", svg: `<svg viewBox="0 0 340 175">
+      <g class="piece" data-to="" style="opacity:0"><polygon points="310,40 150,40 200,140 280,140" fill="#ffd9a0" stroke="#1f2a44" stroke-width="2" stroke-dasharray="6 4"/></g>
+      <polygon points="40,140 200,140 150,40 70,40" fill="color-mix(in srgb,var(--c) 22%,#fff)" stroke="#1f2a44" stroke-width="2"/>
+      <line x1="70" y1="40" x2="70" y2="140" stroke="#e2231a" stroke-width="2" stroke-dasharray="6 4"/>
+      ${T(110, 32, "윗변")}${T(120, 160, "아랫변")}${T(52, 95, "높이", 'fill="#e2231a" font-size="13"')}</svg>`, after: "평행사변형의 밑변 = 윗변 + 아랫변 → 넓이의 반이 사다리꼴!" })
+};
+function widgetFig(el, key) {
+  const f = FIGS[key]();
+  el.innerHTML = `<div class="fig">${f.svg}</div>${f.btn ? `<div class="btnrow"><button id="fb">${f.btn}</button></div><div class="pairs" id="fa"></div>` : ""}`;
+  if (!f.btn) return;
+  let on = false;
+  el.querySelector("#fb").onclick = () => {
+    on = !on;
+    el.querySelectorAll(".piece").forEach(p => { p.style.transform = on && p.dataset.to ? p.dataset.to : ""; if (!p.dataset.to) p.style.opacity = on ? 1 : 0; });
+    el.querySelector("#fa").textContent = on ? f.after : "";
+    el.querySelector("#fb").textContent = on ? "↩ 되돌리기" : f.btn;
+  };
+}
+function widgetGrid(el) {
+  el.innerHTML = `<div class="wtitle">⬛ 1cm² 를 세어 보기</div>
+    <div class="slider">가로 <input type="range" min="1" max="9" value="3" id="gx"><b id="vx">3</b>cm</div>
+    <div class="slider">세로 <input type="range" min="1" max="6" value="2" id="gy"><b id="vy">2</b>cm</div>
+    <div class="fig" id="gs"></div><div class="result" id="gr"></div>`;
+  const upd = () => {
+    const x = +el.querySelector("#gx").value, y = +el.querySelector("#gy").value, s = 32;
+    el.querySelector("#vx").textContent = x; el.querySelector("#vy").textContent = y;
+    let r = "";
+    for (let i = 0; i < x; i++) for (let j = 0; j < y; j++) r += `<rect x="${10 + i*s}" y="${10 + j*s}" width="${s}" height="${s}" fill="color-mix(in srgb,var(--c) ${((i + j) % 2) ? 22 : 34}%,#fff)" stroke="#1f2a44" stroke-width="1.2"/>`;
+    el.querySelector("#gs").innerHTML = `<svg viewBox="0 0 ${20 + 9*s} ${20 + 6*s}">${r}</svg>`;
+    el.querySelector("#gr").innerHTML = `1cm² 가 ${x} × ${y} = ${x*y}개 → 넓이 <b>${x*y}cm²</b>${x === y ? " (정사각형!)" : ""}`;
+  };
+  el.querySelectorAll("input").forEach(i => i.oninput = upd); upd();
+}
+/* ---------- 3-1 평면도형 · 4-2 사각형과 다각형 ---------- */
+const PT = (x, y, l, dx = 0, dy = -10) => `<circle cx="${x}" cy="${y}" r="3.6" fill="#1f2a44"/><text x="${x + dx}" y="${y + dy}" font-size="14" text-anchor="middle" font-family="Gowun Dodum" fill="#1f2a44">${l}</text>`;
+const LN = (x1, y1, x2, y2, o = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1f2a44" stroke-width="2.4" stroke-linecap="round" ${o}/>`;
+const PICS = {
+  seg: () => `<svg viewBox="0 0 160 70">${LN(30, 42, 130, 42)}${PT(30, 42, "ㄱ")}${PT(130, 42, "ㄴ")}</svg>`,
+  ray: () => `<svg viewBox="0 0 160 70">${LN(30, 42, 160, 42)}${PT(30, 42, "ㄱ")}${PT(95, 42, "ㄴ")}</svg>`,
+  rayBA: () => `<svg viewBox="0 0 160 70">${LN(0, 42, 130, 42)}${PT(65, 42, "ㄱ")}${PT(130, 42, "ㄴ")}</svg>`,
+  line: () => `<svg viewBox="0 0 160 70">${LN(0, 42, 160, 42)}${PT(55, 42, "ㄱ")}${PT(105, 42, "ㄴ")}</svg>`,
+  curve: () => `<svg viewBox="0 0 160 70"><path d="M30 50 Q80 5 130 50" fill="none" stroke="#1f2a44" stroke-width="2.4"/>${PT(30, 50, "ㄱ", 0, 16)}${PT(130, 50, "ㄴ", 0, 16)}</svg>`,
+  ang1: () => `<svg viewBox="0 0 160 70">${LN(35, 60, 150, 60)}${LN(35, 60, 115, 8)}${PT(35, 60, "")}</svg>`,
+  ang2: () => `<svg viewBox="0 0 160 70">${LN(80, 64, 20, 12)}${LN(80, 64, 150, 22)}${PT(80, 64, "")}</svg>`,
+  ang3: () => `<svg viewBox="0 0 160 70">${LN(30, 12, 150, 16)}${LN(30, 12, 70, 66)}${PT(30, 12, "")}</svg>`,
+  angCurve: () => `<svg viewBox="0 0 160 70">${LN(35, 60, 150, 60)}<path d="M35 60 Q60 10 120 10" fill="none" stroke="#1f2a44" stroke-width="2.4"/>${PT(35, 60, "")}</svg>`
+};
+function widgetLines(el, mode) {
+  const rows = { seg: ["seg"], ray: ["seg", "ray"], all: ["seg", "ray", "line"] }[mode];
+  const ext = (x1, x2, y) => `<line class="ext" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--c)" stroke-width="3" stroke-linecap="round" style="stroke-dasharray:${Math.abs(x2 - x1)};stroke-dashoffset:${Math.abs(x2 - x1)};transition:stroke-dashoffset 1s ease"/>`;
+  const R = {
+    seg: y => `${LN(70, y, 250, y)}${PT(70, y, "ㄱ")}${PT(250, y, "ㄴ")}<text x="160" y="${y + 24}" font-size="13" text-anchor="middle" font-family="Gowun Dodum" fill="#6b7591">선분 ㄱㄴ — 양쪽 끝이 있어요</text>`,
+    ray: y => `${LN(70, y, 170, y)}${ext(170, 318, y)}${PT(70, y, "ㄱ")}${PT(170, y, "ㄴ")}<text x="160" y="${y + 24}" font-size="13" text-anchor="middle" font-family="Gowun Dodum" fill="#6b7591">반직선 ㄱㄴ — ㄱ에서 시작해 ㄴ 쪽으로 끝없이</text>`,
+    line: y => `${LN(110, y, 210, y)}${ext(110, 2, y)}${ext(210, 318, y)}${PT(110, y, "ㄱ")}${PT(210, y, "ㄴ")}<text x="160" y="${y + 24}" font-size="13" text-anchor="middle" font-family="Gowun Dodum" fill="#6b7591">직선 ㄱㄴ — 양쪽으로 끝없이</text>`
+  };
+  const h = rows.length * 62 + 10;
+  el.innerHTML = `<div class="wtitle">📏 곧은 선 비교하기</div><div class="fig"><svg viewBox="0 0 320 ${h}">${rows.map((r, k) => R[r](32 + k * 62)).join("")}</svg></div>
+    ${mode === "seg" ? "" : `<div class="btnrow"><button id="lx">↔ 끝없이 늘여 보기</button></div>`}`;
+  const b = el.querySelector("#lx"); if (!b) return;
+  let on = false;
+  b.onclick = () => { on = !on; el.querySelectorAll(".ext").forEach(e => e.style.strokeDashoffset = on ? 0 : e.style.strokeDasharray); b.textContent = on ? "↩ 되돌리기" : "↔ 끝없이 늘여 보기"; };
+}
+function widgetAngle(el) {
+  el.innerHTML = `<div class="wtitle">📐 각을 벌려 직각 만들기</div>
+    <div class="slider">벌리기 <input type="range" min="15" max="165" value="55" id="ag"></div>
+    <div class="fig" id="af"></div><div class="result" id="ar"></div>`;
+  const upd = () => {
+    let t = +el.querySelector("#ag").value; if (Math.abs(t - 90) <= 3) t = 90;
+    const vx = 80, vy = 170, L = 150, r = t * Math.PI / 180;
+    const gx = vx + L * Math.cos(r), gy = vy - L * Math.sin(r);
+    const mark = t === 90 ? `<path d="M${vx + 22} ${vy} L${vx + 22} ${vy - 22} L${vx} ${vy - 22}" fill="none" stroke="#e2231a" stroke-width="2.5"/>`
+      : `<path d="M${vx + 28} ${vy} A28 28 0 0 0 ${vx + 28 * Math.cos(r)} ${vy - 28 * Math.sin(r)}" fill="none" stroke="var(--c)" stroke-width="2.5"/>`;
+    el.querySelector("#af").innerHTML = `<svg viewBox="0 0 320 195">${LN(vx, vy, 300, vy)}${LN(vx, vy, gx, gy)}${mark}
+      ${PT(vx, vy, "ㄴ", -14, 6)}${PT(300, vy, "ㄷ", 0, 18)}${PT(gx, gy, "ㄱ", gx < vx ? -12 : 12, -4)}</svg>`;
+    el.querySelector("#ar").innerHTML = t === 90 ? `<b>직각이에요!</b> 각 ㄱㄴㄷ에 ㄴ 표시를 해요.` : t < 90 ? "직각보다 작은 각이에요" : "직각보다 큰 각이에요";
+  };
+  el.querySelector("#ag").oninput = upd; upd();
+}
+function widgetDiag(el) {
+  el.innerHTML = `<div class="wtitle">✏️ 대각선 그어 보기</div>
+    <div class="slider">꼭짓점 수 <input type="range" min="3" max="8" value="5" id="dn"><b id="dv">5</b>개</div>
+    <div class="fig" id="df"></div><div class="result" id="dr"></div>`;
+  const nm = ["", "", "", "삼", "사", "오", "육", "칠", "팔"];
+  const upd = () => {
+    const n = +el.querySelector("#dn").value; el.querySelector("#dv").textContent = n;
+    const P = Array.from({ length: n }, (_, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / n; return [160 + 85 * Math.cos(a), 105 + 85 * Math.sin(a)]; });
+    let d = "";
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) { if (i === 0 && j === n - 1) continue;
+      d += `<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[j][0]}" y2="${P[j][1]}" stroke="#e2231a" stroke-width="${i === 0 ? 2.6 : 1.4}" ${i === 0 ? "" : 'stroke-dasharray="5 4" opacity=".6"'}/>`; }
+    el.querySelector("#df").innerHTML = `<svg viewBox="0 0 320 205"><polygon points="${P.map(p => p.join(",")).join(" ")}" fill="color-mix(in srgb,var(--c) 15%,#fff)" stroke="#1f2a44" stroke-width="2.4"/>${d}${P.map((p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="${k === 0 ? 6 : 4}" fill="${k === 0 ? "#e2231a" : "#1f2a44"}"/>`).join("")}</svg>`;
+    el.querySelector("#dr").innerHTML = n === 3 ? `삼각형은 모든 꼭짓점이 이웃해서 대각선이 <b>없어요</b>.`
+      : `${nm[n]}각형: 빨간 점에서 그을 수 있는 대각선 ${n - 3}개<br>모든 대각선 = ${n} × ${n - 3} ÷ 2 = <b>${n * (n - 3) / 2}개</b>`;
+  };
+  el.querySelector("#dn").oninput = upd; upd();
+}
+const CAP = (x, y, t, c = "#1f2a44") => `<text x="${x}" y="${y}" font-size="13" text-anchor="middle" font-family="Gowun Dodum" fill="${c}">${t}</text>`;
+const FILL = `fill="color-mix(in srgb,var(--c) 20%,#fff)" stroke="#1f2a44" stroke-width="2.2"`;
+const RA = (x, y, sx, sy, s = 12) => `<path d="M${x + sx * s} ${y} L${x + sx * s} ${y + sy * s} L${x} ${y + sy * s}" fill="none" stroke="#e2231a" stroke-width="2"/>`;
+Object.assign(FIGS, {
+  angleParts: () => ({ svg: `<svg viewBox="0 0 340 175">${LN(80, 140, 310, 140)}${LN(80, 140, 230, 30)}
+      ${PT(80, 140, "ㄴ", -12, 6)}${PT(310, 140, "ㄷ", 0, 18)}${PT(230, 30, "ㄱ", 12, 0)}
+      <path d="M110 140 A30 30 0 0 0 104 122" fill="none" stroke="var(--c)" stroke-width="2.5"/>
+      ${CAP(80, 165, "꼭짓점", "#e2231a")}${CAP(225, 160, "변 ㄴㄷ", "#2350c8")}${CAP(130, 75, "변 ㄴㄱ", "#2350c8")}</svg>` }),
+  rightTri: () => ({ svg: `<svg viewBox="0 0 340 150">
+      <polygon points="20,120 100,120 20,30" ${FILL}/>${RA(20, 120, 1, -1)}${CAP(55, 143, "직각삼각형 ⭕", "#22a35a")}
+      <polygon points="130,120 220,120 185,35" ${FILL}/>${CAP(175, 143, "직각 없음 ❌", "#e2231a")}
+      <polygon points="240,120 330,120 255,70" ${FILL}/>${CAP(285, 143, "직각 없음 ❌", "#e2231a")}</svg>` }),
+  rectSq: () => ({ svg: `<svg viewBox="0 0 340 160">
+      <rect x="15" y="30" width="160" height="90" ${FILL}/>${RA(15, 30, 1, 1)}${RA(175, 30, -1, 1)}${RA(15, 120, 1, -1)}${RA(175, 120, -1, -1)}${CAP(95, 145, "직사각형: 네 각이 직각")}
+      <rect x="215" y="30" width="90" height="90" ${FILL}/>${RA(215, 30, 1, 1)}${RA(305, 30, -1, 1)}${RA(215, 120, 1, -1)}${RA(305, 120, -1, -1)}
+      ${[[260, 30, 0], [260, 120, 0], [215, 75, 1], [305, 75, 1]].map(([x, y, v]) => v ? `<line x1="${x - 6}" y1="${y}" x2="${x + 6}" y2="${y}" stroke="#2350c8" stroke-width="2.5"/>` : `<line x1="${x}" y1="${y - 6}" x2="${x}" y2="${y + 6}" stroke="#2350c8" stroke-width="2.5"/>`).join("")}
+      ${CAP(260, 145, "정사각형: + 네 변이 같다")}</svg>` }),
+  trapK: () => ({ svg: `<svg viewBox="0 0 340 160"><polygon points="40,120 300,120 230,35 110,35" ${FILL}/>
+      <line x1="110" y1="35" x2="230" y2="35" stroke="#e2231a" stroke-width="5"/><line x1="40" y1="120" x2="300" y2="120" stroke="#e2231a" stroke-width="5"/>
+      ${CAP(170, 25, "평행", "#e2231a")}${CAP(170, 145, "평행한 변이 한 쌍 → 사다리꼴")}</svg>` }),
+  paraK: () => ({ svg: `<svg viewBox="0 0 340 160"><polygon points="40,120 230,120 300,35 110,35" ${FILL}/>
+      <line x1="110" y1="35" x2="300" y2="35" stroke="#e2231a" stroke-width="5"/><line x1="40" y1="120" x2="230" y2="120" stroke="#e2231a" stroke-width="5"/>
+      <line x1="40" y1="120" x2="110" y2="35" stroke="#2350c8" stroke-width="5"/><line x1="230" y1="120" x2="300" y2="35" stroke="#2350c8" stroke-width="5"/>
+      ${CAP(70, 112, "●")}${CAP(268, 50, "●")}${CAP(212, 112, "▲")}${CAP(128, 50, "▲")}
+      ${CAP(170, 148, "같은 색끼리 평행 · ● 끼리, ▲ 끼리 크기가 같아요")}</svg>` }),
+  rhombK: () => ({ svg: `<svg viewBox="0 0 340 165"><polygon points="170,15 270,80 170,145 70,80" ${FILL}/>
+      <line x1="70" y1="80" x2="270" y2="80" stroke="#e2231a" stroke-width="2" stroke-dasharray="5 4"/><line x1="170" y1="15" x2="170" y2="145" stroke="#e2231a" stroke-width="2" stroke-dasharray="5 4"/>
+      ${RA(170, 80, 1, -1, 11)}
+      ${[[120, 47], [220, 47], [120, 113], [220, 113]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#2350c8"/>`).join("")}
+      ${CAP(170, 162, "네 변의 길이가 모두 같아요 (파란 점)")}</svg>` }),
+  quadFamily: () => ({ svg: `<svg viewBox="0 0 340 215">
+      <rect x="5" y="5" width="330" height="205" rx="16" fill="#fdf2f8" stroke="#1f2a44" stroke-width="1.6"/>${CAP(65, 26, "사다리꼴")}
+      <rect x="25" y="38" width="290" height="160" rx="14" fill="#fce7f3" stroke="#1f2a44" stroke-width="1.6"/>${CAP(90, 58, "평행사변형")}
+      <ellipse cx="135" cy="128" rx="95" ry="55" fill="rgba(59,130,246,.18)" stroke="#2350c8" stroke-width="1.8"/>${CAP(85, 128, "직사각형", "#2350c8")}
+      <ellipse cx="205" cy="128" rx="95" ry="55" fill="rgba(236,72,153,.18)" stroke="#be185d" stroke-width="1.8"/>${CAP(258, 128, "마름모", "#be185d")}
+      <text x="170" y="133" font-size="15" text-anchor="middle" font-family="Jua" fill="#e2231a">정사각형</text></svg>` }),
+  polys: () => ({ svg: `<svg viewBox="0 0 340 190">
+      <polygon points="40,70 70,15 100,70" ${FILL}/>${CAP(70, 88, "삼각형")}
+      <polygon points="125,20 195,20 205,70 115,70" ${FILL}/>${CAP(160, 88, "사각형")}
+      <polygon points="270,12 305,38 292,75 248,75 235,38" ${FILL}/>${CAP(270, 92, "오각형")}
+      <polygon points="70,105 100,122 100,155 70,172 40,155 40,122" ${FILL}/>${CAP(70, 187, "육각형")}
+      <circle cx="170" cy="138" r="32" fill="#f3f4f6" stroke="#1f2a44" stroke-width="2"/>${CAP(170, 187, "❌ 굽은 선", "#e2231a")}
+      <polyline points="240,165 240,110 300,110 300,165 265,165" fill="none" stroke="#1f2a44" stroke-width="2.2"/>${CAP(270, 187, "❌ 열려 있음", "#e2231a")}</svg>` })
+});
+
+const WIDGETS = { lines: widgetLines, angle: widgetAngle, diag: widgetDiag, lab: widgetLab, divisors: widgetDivisors, board: widgetBoard, common: widgetCommon, ladder: widgetLadder, fig: widgetFig, grid: widgetGrid };
+
+/* ---------- ② 핵심 정리 ---------- */
+function renderSummary(body, u) {
+  const hide = store.get("hide", false);
+  body.innerHTML = `
+    <div class="sumtools"><p>꼭 외워야 할 낱말은 <b>굵게</b> 표시했어요.</p>
+      <button class="toggle ${hide ? "on" : ""}" id="hd">${hide ? "🙈 가리는 중" : "🙈 가리고 외우기"}</button></div>
+    <div class="boxes ${hide ? "hide" : ""}" id="bx">${u.summary.map(s => `<div class="box"><h3>${s.h}</h3><div class="t">${s.t}</div></div>`).join("")}</div>
+    ${hide ? `<p style="font-size:13.5px;color:var(--muted);text-align:center">노란 칸을 누르면 답이 보여요</p>` : ""}
+    <div class="nav"><button id="tt">백지 테스트</button><button class="pri" id="tl">개념 배우기 →</button></div>`;
+  document.getElementById("hd").onclick = () => { store.set("hide", !hide); render(); };
+  body.querySelectorAll("b.k").forEach(k => k.onclick = () => k.classList.toggle("shown"));
+  document.getElementById("tl").onclick = () => { state.tab = "learn"; render(); window.scrollTo(0, 0); };
+  document.getElementById("tt").onclick = () => { state.tab = "test"; render(); window.scrollTo(0, 0); };
+}
+
+/* ---------- ③ 백지 테스트 ---------- */
+function renderTest(body, u) {
+  body.innerHTML = `
+    <div class="panel">
+      <h3>📝 백지 테스트 문제 (${u.test.length}문항)</h3>
+      <ol class="steps">
+        <li>공책이나 백지 테스트지에 <b>문제 번호</b>와 답을 외워서 써요.</li>
+        <li>다 쓴 다음 '정답 보기'를 눌러 빨간 글씨와 비교해요.</li>
+        <li>틀리거나 빠진 낱말은 <span style="color:var(--red)">빨간 펜</span>으로 고쳐 쓰고, 선생님께 보여 드려요.</li>
+      </ol>
+      <a class="ghost" href="blank-test.pdf" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;color:inherit;margin:10px 0 4px">🖨 백지 테스트지 PDF 받기</a>
+      <ol class="qlist" id="ql">${u.test.map(t => `<li>${esc(t.q)}<div class="ans">${esc(t.a)}</div></li>`).join("")}</ol>
+      <button class="bigbtn" id="sa" style="background:var(--c);box-shadow:none">정답 보기</button>
+    </div>`;
+  const ql = document.getElementById("ql");
+  document.getElementById("sa").onclick = e => { ql.classList.toggle("showans"); e.target.textContent = ql.classList.contains("showans") ? "정답 가리기" : "정답 보기"; if (ql.classList.contains("showans")) ql.scrollIntoView({ behavior: "smooth", block: "start" }); };
+}
+/* ---------- start ---------- */
+const h0 = location.hash.slice(1);
+if (UNITS.some(u => u.id === h0)) go(h0); else render();
+})();
+</script>
+</body>
+</html>

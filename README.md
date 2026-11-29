@@ -6,6 +6,7 @@
 기록은 원장님 구글 계정의 Apps Script(구글 시트·드라이브)에 저장되고, 입력하는 즉시 반영됩니다.
 
 - 노래방: https://oh8299-art.github.io/app/songs/ — 노래로 외우는 수학 개념 (새 노래는 `songs/audio`에 mp3, `songs/songs.js`에 목록 추가)
+- 개념노트: https://oh8299-art.github.io/app/concept/ — 교과서 개념 핵심 정리·개념 배우기·백지 테스트 (3-1 평면도형, 4-1 평면도형의 이동, 4-2 사각형과 다각형, 5-1 약수와 배수, 5-1 다각형의 둘레와 넓이)
 
 - `config.js` — 구글 서버 주소
 - `t/` — 숙제체크 앱
