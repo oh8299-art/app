@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="숙제체크"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-06g">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-06i">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-06g"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-06i"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개 숙제체크</title>
@@ -533,7 +533,7 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
         <h3>학생 추가</h3>
         <div class="frow">
           <input id="newName" placeholder="이름 (예: 김민건)" autocomplete="off" required>
-          <input id="newGrade" placeholder="학년 (예: 4학년)" autocomplete="off"><select id="newClassSel" aria-label="반"></select>
+          <select id="newGrade" aria-label="학년"><option value="">학년 고르기</option><option value="5세">5세</option><option value="6세">6세</option><option value="7세">7세</option><option value="1학년">1학년</option><option value="2학년">2학년</option><option value="3학년">3학년</option><option value="4학년">4학년</option><option value="5학년">5학년</option><option value="6학년">6학년</option></select><select id="newClassSel" aria-label="반"></select>
         </div>
         <div><p class="hint" style="margin-bottom:6px">숙제 받는 요일</p><div class="days" id="newDays"></div></div>
         <button class="act" type="submit">추가하기</button>
@@ -1070,10 +1070,12 @@ function _renderStudents(){
       ${openEdit===s.id?editPanel(s):""}${openTests===s.id?testPanel(s):""}${openMats===s.id?matPanel(s):""}${openWrong===s.id?wrongPanel(s):""}${openFees===s.id?feePanel(s):""}
     </div>`) : `<div class="empty">${!loaded?"불러오는 중…":findActive()&&students.some(inScope)?findEmpty():"등록된 학생이 없어요. 위에서 추가해 주세요."}</div>`;
 }
+const GRADES=["5세","6세","7세","1학년","2학년","3학년","4학년","5학년","6학년"];
+function gradeOpts(cur){ cur=cur||""; const l=GRADES.slice(); if(cur&&!l.includes(cur)) l.push(cur); return `<option value="">학년 고르기</option>`+l.map(g=>`<option value="${esc(g)}" ${g===cur?"selected":""}>${esc(g)}</option>`).join(""); }
 function editPanel(s){
   return `<div class="tpanel"><form class="tform" data-eform="${s.id}" novalidate>
     <label class="w2" style="font-size:12px;color:var(--muted)">이름<input id="en-${s.id}" value="${esc(s.name||"")}" autocomplete="off" style="width:100%"></label>
-    <label class="w2" style="font-size:12px;color:var(--muted)">학년<input id="eg-${s.id}" value="${esc(s.grade||"")}" placeholder="예: 4학년" autocomplete="off" style="width:100%"></label>
+    <label class="w2" style="font-size:12px;color:var(--muted)">학년<select id="eg-${s.id}" style="width:100%">${gradeOpts(s.grade)}</select></label>
     <label class="w4" style="font-size:12px;color:var(--muted)">학생 코드 (숫자 4자리 · 바꾸면 학생에게 새 코드를 알려 주세요)<input id="ec-${s.id}" value="${esc(s.code||"")}" inputmode="numeric" maxlength="4" autocomplete="off" style="width:100%"></label>
     <button class="act w2" type="submit">저장</button><button class="ghost w2" type="button" data-edit="${s.id}">닫기</button>
     <p class="fmsg w4" id="fs-e-${s.id}"></p></form></div>`; }
