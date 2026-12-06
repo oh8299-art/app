@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="숙제체크"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-11-30a">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-06c">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-11-26e"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-06c"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개 숙제체크</title>
@@ -132,7 +132,7 @@ body:has(#upq:not([hidden])){padding-bottom:90px}
 .tpanel{width:100%;border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
 .tform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tform input{min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px;font:14px var(--f-body)}
-.tform .w2{grid-column:span 2}.tform .w4{grid-column:1/-1}
+.tform .w2{grid-column:span 2}.tform .w4{grid-column:1/-1}.tform .w3{grid-column:span 3}.tform .w1{grid-column:span 1}
 .tform select{min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px;font:14px var(--f-body)}
 .wcause{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);margin-right:4px}
 body.exonly #scope{display:none!important}
@@ -175,6 +175,12 @@ body.exonly #scope{display:none!important}
 .stars button.on{color:#f5b301}
 .stars.sm button{font-size:20px;padding:2px}
 .attcard{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:6px}
+.tsrow{display:grid;grid-template-columns:minmax(0,1fr) 78px minmax(0,1.3fr);gap:6px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.tsrow:first-child{border-top:0}
+.tsrow .nm{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tsrow .nm small{color:var(--muted);font-weight:400;margin-left:4px}
+.tsrow input{width:100%;min-width:0}.tsrow input[data-tsc]{text-align:center;font-weight:700;font-size:16px}
+.tsrow.had .nm::after{content:" ✓";color:var(--s-done)}
+.tshead{display:grid;grid-template-columns:minmax(0,1fr) 78px minmax(0,1.3fr);gap:6px;font-size:12px;color:var(--muted);padding:0 0 4px}
 .findbar{position:sticky;top:0;z-index:15;background:var(--bg);padding:8px 0;display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
 .findbar .fq{position:relative}
 .findbar input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:11px 40px 11px 14px;font:16px var(--f-body)}
@@ -319,6 +325,18 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
           <input class="w4" id="cmMemo" placeholder="한 줄 설명 (선택 · 학생에게 보여요)" aria-label="설명">
           <label class="file">📷 사진 찍기 / 사진·PDF 고르기 (여러 개 가능)<br><input id="cmFile" type="file" accept="image/*,application/pdf" multiple></label><b id="pf-cmFile" style="color:var(--s-done);grid-column:1/-1"></b>
           <button class="act w4" type="submit">올리기 (뒤에서 올라가요)</button><p class="fmsg w4" id="fs-cmFile"></p>
+        </form>
+      </details>
+      <details class="form" id="tsBox">
+        <summary style="cursor:pointer;font:700 15px var(--f-body);list-style:none;display:flex;align-items:center;gap:8px"><span>📝 테스트 점수 한 번에 넣기<br><small class="hint" style="font-weight:400">반이나 학년을 고르고 점수만 쭉 쓰면 돼요</small></span><span style="margin-left:auto" class="hint">▾</span></summary>
+        <form class="tform" id="tsForm" novalidate style="margin-top:10px">
+          <select class="w2 tsel" id="tsWho" aria-label="반 또는 학년" style="max-width:none"></select>
+          <input class="w2" id="tsDate" type="date" aria-label="날짜">
+          <input class="w3" id="tsTitle" list="tsTitles" placeholder="시험 이름 (예: 3-2 단원평가 1회)" aria-label="시험 이름" autocomplete="off"><datalist id="tsTitles"></datalist>
+          <input class="w1" id="tsTotal" type="number" inputmode="numeric" min="1" placeholder="만점" aria-label="만점" value="100">
+          <div class="w4" id="tsRows"></div>
+          <button class="act w4" type="submit">점수 저장</button><p class="fmsg w4" id="fs-ts"></p>
+          <p class="hint w4" style="margin:0">점수를 비워 둔 학생(결석 등)은 저장하지 않아요. 같은 날·같은 시험 이름으로 이미 넣은 점수는 칸에 미리 채워지고, 고치면 그대로 바뀌어요. <b>시험 이름을 똑같이</b> 써야 학생 앱에서 학년 통계로 묶여요 (예전에 쓴 이름은 칸을 누르면 골라 쓸 수 있어요).</p>
         </form>
       </details>
       <div class="summary">
@@ -843,6 +861,63 @@ const UQ=(()=>{
 
 /* ---------- 수업 자료 (반 전체에 한 번에) ---------- */
 let cmPick=null; // 고른 학생 id 들
+
+/* ---------- 테스트 점수 한 번에 넣기 ---------- */
+const gKey=g=>{ g=String(g||""); const m=g.match(/\(\s*(중|고)?\s*(\d)\s*학년\s*수업\s*\)/)||g.match(/(중|고)\s*(\d)/)||g.match(/()(\d)\s*학년/); return m?(m[1]||"")+m[2]+(m[1]?"":"학년"):g.trim(); };
+function renderTS(){
+  if(!$("tsWho")) return;
+  const cur=$("tsWho").value, base=scoped();
+  const grades=[...new Set(base.map(x=>gKey(x.grade)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko",{numeric:true}));
+  const cls=myClasses().filter(c=>base.some(x=>x.classId===c.id));
+  $("tsWho").innerHTML=`<option value="">반 또는 학년 고르기</option>`+(cls.length?`<optgroup label="반">${cls.map(c=>`<option value="c:${c.id}">${esc(c.name)}</option>`).join("")}</optgroup>`:"")
+    +(grades.length?`<optgroup label="학년 전체">${grades.map(g=>`<option value="g:${esc(g)}">${esc(g)} 전체</option>`).join("")}</optgroup>`:"");
+  let want=cur; if(!want){ try{ want=localStorage.getItem("hc-tswho")||""; }catch(e){} }
+  if(want&&[...$("tsWho").options].some(o=>o.value===want)) $("tsWho").value=want;
+  if(!$("tsDate").value) $("tsDate").value=day||TODAY;
+  const titles=[...new Set(tests.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(t=>t.title).filter(Boolean))].slice(0,40);
+  $("tsTitles").innerHTML=titles.map(t=>`<option value="${esc(t)}"></option>`).join("");
+  renderTSRows();
+}
+function tsKids(){ const v=$("tsWho").value; if(!v) return []; const base=scoped();
+  return sortByClass(v.startsWith("c:")?base.filter(x=>x.classId===v.slice(2)):base.filter(x=>gKey(x.grade)===v.slice(2))); }
+function tsExisting(sid){ const d=$("tsDate").value, t=$("tsTitle").value.trim(); if(!t) return null; return tests.find(x=>x.sid===sid&&x.date===d&&String(x.title||"").trim()===t)||null; }
+function renderTSRows(){
+  const kids=tsKids(), keep={};
+  document.querySelectorAll("#tsRows [data-tsc]").forEach(i=>keep[i.dataset.tsc]={s:i.value,m:(document.querySelector(`[data-tsm="${i.dataset.tsc}"]`)||{}).value||"",dirty:i.dataset.dirty});
+  if(!kids.length){ $("tsRows").innerHTML=`<p class="hint" style="margin:4px 0">${$("tsWho").value?"학생이 없어요.":"반이나 학년을 고르면 학생 이름이 나와요."}</p>`; return; }
+  $("tsRows").innerHTML=`<div class="tshead"><span>이름 (${kids.length}명)</span><span style="text-align:center">점수</span><span>한 줄 코멘트 (선택)</span></div>`+kids.map(k=>{ const ex=tsExisting(k.id), kp=keep[k.id];
+    const sv=kp&&kp.dirty?kp.s:(ex?String(ex.score??""):(kp?kp.s:"")), mv=kp&&kp.dirty?kp.m:(ex?ex.memo||"":(kp?kp.m:""));
+    return `<div class="tsrow ${ex?"had":""}"><span class="nm">${esc(k.name)}${$("tsWho").value.startsWith("g:")&&className(k.classId)?`<small>${esc(className(k.classId))}</small>`:""}</span><input data-tsc="${k.id}" inputmode="decimal" value="${esc(sv)}" aria-label="${esc(k.name)} 점수" ${kp&&kp.dirty?'data-dirty="1"':""}><input data-tsm="${k.id}" value="${esc(mv)}" placeholder="" aria-label="${esc(k.name)} 코멘트"></div>`; }).join("");
+}
+$("tsWho").addEventListener("change",()=>{ try{ localStorage.setItem("hc-tswho",$("tsWho").value); }catch(e){} $("tsRows").innerHTML=""; renderTSRows(); setFS("ts","",""); });
+function refreshTSVals(){ // 날짜·시험 이름이 바뀌면 칸은 그대로 두고 값만 다시 채우기
+  document.querySelectorAll("#tsRows [data-tsc]").forEach(i=>{ if(i.dataset.dirty) return; const id=i.dataset.tsc, ex=tsExisting(id), m=document.querySelector(`[data-tsm="${id}"]`);
+    i.value=ex?String(ex.score??""):""; if(m) m.value=ex?ex.memo||"":""; i.closest(".tsrow").classList.toggle("had",!!ex); }); }
+["tsDate","tsTitle"].forEach(id=>{ $(id).addEventListener("change",refreshTSVals); $(id).addEventListener("input",refreshTSVals); });
+$("tsRows").addEventListener("input",e=>{ const i=e.target.closest("[data-tsc],[data-tsm]"); if(!i) return; const id=i.dataset.tsc||i.dataset.tsm; const sc=document.querySelector(`[data-tsc="${id}"]`); if(sc) sc.dataset.dirty="1"; });
+$("tsRows").addEventListener("keydown",e=>{ if(e.key!=="Enter") return; const i=e.target.closest("[data-tsc]"); if(!i) return; e.preventDefault(); const all=[...document.querySelectorAll("#tsRows [data-tsc]")]; const n=all[all.indexOf(i)+1]; if(n) n.focus(); else $("tsForm").querySelector("button[type=submit]").focus(); });
+$("tsForm").addEventListener("submit",async e=>{ e.preventDefault(); if(!db||!canWrite) return toast("보기 전용이에요");
+  const title=$("tsTitle").value.trim(), date=$("tsDate").value||TODAY, total=Number($("tsTotal").value)||0;
+  if(!$("tsWho").value) return setFS("ts","반이나 학년을 골라 주세요.","bad");
+  if(!title){ $("tsTitle").focus(); return setFS("ts","시험 이름을 써 주세요.","bad"); }
+  const rows=[...document.querySelectorAll("#tsRows [data-tsc]")].map(i=>({sid:i.dataset.tsc,sc:i.value.trim(),memo:((document.querySelector(`[data-tsm="${i.dataset.tsc}"]`)||{}).value||"").trim()})).filter(r=>r.sc!=="");
+  if(!rows.length) return setFS("ts","점수를 한 명 이상 써 주세요.","bad");
+  const bad=rows.find(r=>isNaN(Number(r.sc))); if(bad){ const nm=(students.find(x=>x.id===bad.sid)||{}).name||""; return setFS("ts",`${nm} 점수가 숫자가 아니에요.`,"bad"); }
+  const over=total&&rows.find(r=>Number(r.sc)>total); if(over){ const nm=(students.find(x=>x.id===over.sid)||{}).name||""; return setFS("ts",`${nm} 점수가 만점(${total})보다 커요.`,"bad"); }
+  const btn=$("tsForm").querySelector("button[type=submit]"); btn.disabled=true; setFS("ts","저장하는 중…","run");
+  try{
+    const adds=[], ups=[]; const now=Date.now();
+    rows.forEach((r,i)=>{ const ex=tsExisting(r.sid); const sc=Number(r.sc);
+      if(ex){ if(Number(ex.score)!==sc||(ex.memo||"")!==r.memo||Number(ex.total)!==total) ups.push([ex.id,{score:sc,memo:r.memo,total}]); }
+      else { const d={sid:r.sid,date,title,score:sc,total,memo:r.memo,photos:[],createdAt:now+i}; if(me) d.by=me; adds.push(d); } });
+    if(adds.length) await db.collection("tests").addMany(adds);
+    for(const [id,ch] of ups) await db.collection("tests").doc(id).update(ch);
+    setFS("ts",`✅ ${adds.length?`${adds.length}명 저장`:""}${adds.length&&ups.length?" · ":""}${ups.length?`${ups.length}명 수정`:""}${!adds.length&&!ups.length?"바뀐 점수가 없어요":""} · 학생 앱 '테스트 기록'에 바로 보여요.`,"ok");
+    toast("테스트 점수를 저장했어요");
+    document.querySelectorAll("#tsRows [data-dirty]").forEach(x=>delete x.dataset.dirty); refreshTSVals();
+  }catch(err){ setFS("ts",(err.serverMessage||err.message||"저장하지 못했어요")+" · 다시 눌러 주세요.","bad"); }
+  finally{ btn.disabled=false; }
+});
 function renderCM(){
   if(!$("cmClass")) return;
   const cls=myClasses(); const cur=$("cmClass").value;
@@ -1081,7 +1156,7 @@ function testPanel(s){
 
 /* ---------- render / tabs ---------- */
 let view="day";
-function render(){ renderFindbar(); if(view==="day"){ renderDay(); if(!(document.activeElement&&document.activeElement.closest("#cmForm"))) renderCM(); } else if(view==="week") renderWeek(); else if(view==="rank") renderRank(); else if(view==="notice") renderNotices(); else if(view==="exam") renderExam(); else renderStudents(); }
+function render(){ renderFindbar(); if(view==="day"){ renderDay(); if(!(document.activeElement&&document.activeElement.closest("#cmForm"))) renderCM(); if(!(document.activeElement&&document.activeElement.closest("#tsForm"))) renderTS(); } else if(view==="week") renderWeek(); else if(view==="rank") renderRank(); else if(view==="notice") renderNotices(); else if(view==="exam") renderExam(); else renderStudents(); }
 function show(v){
   if(EXAM_ONLY) v="exam";
   view=v; ["day","week","rank","notice","students","exam"].forEach(k=>{ $("v-"+k).hidden=k!==v; $("tab-"+k).setAttribute("aria-selected",k===v); });
@@ -1519,7 +1594,7 @@ async function connect(){
   db.collection("exams").onSnapshot(snap=>{ exams=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="exam"&&!(document.activeElement&&document.activeElement.closest("#v-exam")&&document.activeElement.matches("input,select"))) renderExam(); openExamFromUrl(); });
   db.collection("exam_res").onSnapshot(snap=>{ examRes=snap.docs.map(d=>Object.assign({id:d.id},d.data())); });
   $("sync").textContent="불러오는 중…";
-  await db.refresh(); loaded=true; banks=null; render(); renderCM(); UQ.resume(); openExamFromUrl(); if(view==="exam") loadBanks(true);
+  await db.refresh(); loaded=true; banks=null; render(); renderCM(); renderTS(); UQ.resume(); openExamFromUrl(); if(view==="exam") loadBanks(true);
 }
 $("importFile").addEventListener("change",async e=>{
   const f=e.target.files[0]; if(!f||!isOwner) return;
