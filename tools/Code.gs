@@ -368,10 +368,18 @@ function studentPayload_(store, sid) {
     extra[c] = asList_(store.getAll(c)).filter(function (d) { return d.sid === sid; }).sort(byDate).slice(0, 100)
       .map(function (d) { var o = {}; for (var k in d) if (k !== "by" && k !== "sid") o[k] = d[k]; return o; }); });
   var wrong = asList_(store.getAll("s_wrong")).filter(function (d) { return d.sid === sid && (wrongQ_(d).length || String(d.text || "").trim()) && (String(d.answer || "").trim() || d.self); }).sort(byDate).slice(0, 800).map(wrongOut_);
+  // 달력용 지난 기록 (약 7달)
+  var hFrom = kstDay_(-210);
+  var history = {
+    homework: asList_(store.getAll("records")).filter(function (r) { return r.sid === sid && r.date && r.date >= hFrom && r.date <= today && ((r.status && r.status !== "skip") || r.att || r.memo); })
+      .map(function (r) { return { date: r.date, status: r.status === "skip" ? "" : r.status, memo: r.memo || "", att: Number(r.att) || 0 }; }),
+    notices: asList_(store.getAll("notices")).filter(function (n) { return n.date && n.date >= hFrom && n.date <= kstDay_(7) && (n.text || n.lesson) && (n.classId === "all" || (s.classId && n.classId === s.classId)); })
+      .map(function (n) { return { date: n.date, text: n.text || "", lesson: n.lesson || "", cls: n.classId === "all" ? "전체" : className(n.classId) }; })
+  };
   var t = kstNow_().toISOString();
   return { month: month, week: week, updated: t.slice(0, 10) + " " + t.slice(11, 16), top: M.top, topWeek: W.top,
     me: { name: s.name || "", grade: s.grade || "", className: className(s.classId), points: m.points, done: m.done, rank: m.rank,
-      weekPoints: w.points, weekRank: w.rank, notices: notices, homework: homework, tests: tests, materials: mats, wrong: wrong, extra: extra, fees: extra.s_fees || [] } };
+      weekPoints: w.points, weekRank: w.rank, notices: notices, homework: homework, tests: tests, materials: mats, wrong: wrong, history: history, extra: extra, fees: extra.s_fees || [] } };
 }
 
 /* ===== 구글 시트·드라이브 연결 부분 ===== */
