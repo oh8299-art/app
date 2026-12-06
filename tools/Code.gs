@@ -316,6 +316,9 @@ function numOf_(t) { t = String(t).replace(/,/g, ""); return /^-?\d+(\.\d+)?$/.t
 function ansMatch_(got, ans) { var g = normAns_(got); if (!g) return false;
   return String(ans).split(/\s*\|\s*|\s*\/\/\s*/).some(function (a) { var n = normAns_(a); if (!n) return false; if (n === g) return true;
     var x = numOf_(n), y = numOf_(g); return !isNaN(x) && !isNaN(y) && Math.abs(x - y) < 1e-9; }); }
+function gradeKey_(g) { // "4학년", "1학년 (2학년 수업)" → 수업 듣는 학년, "중2" → 중2
+  g = String(g || ""); var m = g.match(/\(\s*(중|고)?\s*(\d)\s*학년\s*수업\s*\)/) || g.match(/(중|고)\s*(\d)/) || g.match(/()(\d)\s*학년/);
+  return m ? (m[1] || "") + m[2] + (m[1] ? "" : "학년") : g.trim(); }
 function studentOwnsFile_(store, sid, fid) {
   if (store.fileDesc && store.fileDesc(fid) === "sid:" + sid) return true;
   var w = store.getAll("s_wrong"); for (var c in w) { var x = w[c]; if (x.sid !== sid) continue;
@@ -354,8 +357,23 @@ function studentPayload_(store, sid) {
   var className = function (id) { return classes[id] ? classes[id].name || "" : ""; };
   var notices = asList_(store.getAll("notices")).filter(function (n) { return n.date && n.date >= kstDay_(-14) && n.date <= kstDay_(7) && (n.text || n.lesson) && (n.classId === "all" || (s.classId && n.classId === s.classId)); })
     .sort(byDate).slice(0, 10).map(function (n) { return { date: n.date, text: n.text, lesson: n.lesson || "", cls: n.classId === "all" ? "전체" : className(n.classId) }; });
-  var tests = asList_(store.getAll("tests")).filter(function (t) { return t.sid === sid && t.date; }).sort(byDate).slice(0, 300)
-    .map(function (t) { return { date: t.date, title: t.title || "", score: t.score == null ? "" : t.score, total: Number(t.total) || 0, memo: t.memo || "",
+  var allStu = store.getAll("students"), allTests = asList_(store.getAll("tests"));
+  var myG = gradeKey_(s.grade), groups = {};
+  allTests.forEach(function (x) { var st = allStu[x.sid]; if (!st || !x.date || x.score === "" || x.score == null || isNaN(Number(x.score))) return;
+    var k = String(x.title || "") + "|" + x.date + "|" + gradeKey_(st.grade); (groups[k] = groups[k] || []).push(x); });
+  var statOf = function (t) { // 같은 날·같은 시험·같은 학년 결과 (1등과 나만 이름, 나머지는 ㅇㅇㅇ)
+    var g = groups[String(t.title || "") + "|" + t.date + "|" + myG]; if (!g || g.length < 2 || !myG) return null;
+    var pc = function (x) { var tt = Number(x.total) || 0; return tt > 0 ? Number(x.score) / tt * 100 : Number(x.score); };
+    var arr = g.slice().sort(function (a, b) { return pc(b) - pc(a); }), top = pc(arr[0]), sum = 0, rank = null, list = [];
+    for (var i = 0; i < arr.length; i++) { var x = arr[i], r = 1; for (var j = 0; j < i; j++) if (pc(arr[j]) > pc(x)) r++;
+      var me = x.sid === sid, first = pc(x) === top; if (me && rank === null) rank = r; sum += pc(x);
+      if (i < 80 || me) list.push({ nm: (me || first) ? ((allStu[x.sid] || {}).name || "") : "ㅇㅇㅇ", sc: Number(x.score), tot: Number(x.total) || 0, r: r, me: me, top: first }); }
+    var tot0 = Number(arr[0].total) || 0, same = arr.every(function (x) { return (Number(x.total) || 0) === tot0; });
+    var avgP = sum / arr.length;
+    return { g: myG, n: arr.length, rank: rank, avg: same && tot0 ? Math.round(avgP * tot0 / 100 * 10) / 10 : Math.round(avgP * 10) / 10, max: same ? Number(arr[0].score) : Math.round(top * 10) / 10, tot: same ? tot0 : 100, list: list };
+  };
+  var tests = allTests.filter(function (t) { return t.sid === sid && t.date; }).sort(byDate).slice(0, 300)
+    .map(function (t) { return { date: t.date, title: t.title || "", score: t.score == null ? "" : t.score, total: Number(t.total) || 0, memo: t.memo || "", stat: statOf(t),
       photos: (t.photos || []).filter(function (x) { return typeof x === "string"; }).map(function (x) { return { id: x, t: "image/jpeg" }; }) }; });
   var mats = asList_(store.getAll("materials")).filter(function (x) { return x.sid === sid && x.date; }).sort(byDate).slice(0, 600)
     .map(function (x) { return { date: x.date, title: x.title || "", memo: x.memo || "",

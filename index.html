@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="config.js"></script><meta name="sn-ver" content="2026-12-06a">
+<script src="config.js"></script><meta name="sn-ver" content="2026-12-06b">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-06a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-06b"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>나의 수학날개</title>
@@ -254,6 +254,19 @@ section{display:flex;flex-direction:column;gap:10px}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tag.t{background:#24324a;color:#b7c9e6}:root:not([data-theme="light"]) .tag.m{background:#3a3020;color:#e6cf9c}:root:not([data-theme="light"]) .tag.w{background:#3e2622;color:#efb6aa}}
 .dsec .lk{border:0;background:transparent;color:var(--accent);font:600 13px var(--f-body);cursor:pointer;padding:4px 0}
 .dempty{color:var(--muted);font-size:14px;padding:14px 0 16px;border-top:1px solid var(--line)}
+.stbtn,.stbox{grid-column:1/-1}
+.stbtn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-top:10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:12px;padding:9px 12px;font:13px var(--f-body);cursor:pointer;text-align:left}
+.stbtn b{color:var(--accent);font-size:15px}.stbtn span+span{color:var(--muted);white-space:nowrap}
+.stbox{margin-top:8px;display:flex;flex-direction:column;gap:2px}
+.sthd{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;background:var(--sunk);border-radius:12px;padding:8px 4px;margin-bottom:6px}
+.sthd small{display:block;font-size:11px;color:var(--muted)}.sthd b{font-family:var(--f-serif);font-size:20px}.sthd b small{display:inline;font-family:var(--f-body);font-size:12px}
+.strow{display:grid;grid-template-columns:22px minmax(0,96px) 1fr auto;align-items:center;gap:8px;padding:5px 8px;border-radius:10px;font-size:14px}
+.strow .r{color:var(--muted);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.strow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.strow .bar{height:8px;background:var(--sunk);border-radius:4px;overflow:hidden}.strow .bar i{display:block;height:100%;background:var(--line)}
+.strow .ss{font-weight:700;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}.strow .ss small{color:var(--muted);font-weight:500;font-size:11px}
+.strow.istop .nm{color:var(--ink);font-weight:700}.strow.istop .bar i{background:var(--sun)}
+.strow.isme{background:var(--mint)}.strow.isme .nm{color:var(--mint-ink);font-weight:800}.strow.isme .bar i{background:var(--accent)}.strow.isme .r,.strow.isme .ss{color:var(--mint-ink)}
 footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 </style>
 
@@ -423,10 +436,10 @@ function renderMain(p){
   let lastD=null;
   $("tests").innerHTML = tests.length ? trendSvg(tests)+tests.map((t,ti)=>{const d=fmtD(t.date); const has=t.total>0; const pc=has?Math.round(t.score/t.total*100):null; const ph=(t.photos||[]);
       const hdr = t.date!==lastD ? `<div class="dgrp">${d.md.replace("/","월 ")}일 (${d.dow})</div>` : ""; lastD=t.date;
-      return hdr+`<div class="test ${ph.length?"has-photo":""}" data-ti="${ti}" ${ph.length?`role="button" tabindex="0" aria-expanded="false"`:""}><div class="tt">${esc(t.title||"테스트")}</div><div class="sc">${esc(t.score??"")}${has?`<small>/${esc(t.total)}</small>`:""}</div><div class="dt">${d.md}(${d.dow})</div>${has?`<div class="meter"><i style="width:${pc}%"></i></div>`:""}${t.memo?`<div class="cm">${esc(t.memo)}</div>`:""}${ph.length?`<div class="ph">시험지 사진 ${ph.length}장 보기 ▾</div><div class="photos" hidden></div>`:""}</div>`}).join("")
+      return hdr+`<div class="test ${ph.length?"has-photo":""}" data-ti="${ti}" ${ph.length?`role="button" tabindex="0" aria-expanded="false"`:""}><div class="tt">${esc(t.title||"테스트")}</div><div class="sc">${esc(t.score??"")}${has?`<small>/${esc(t.total)}</small>`:""}</div><div class="dt">${d.md}(${d.dow})</div>${has?`<div class="meter"><i style="width:${pc}%"></i></div>`:""}${t.memo?`<div class="cm">${esc(t.memo)}</div>`:""}${statHtml(t,ti)}${ph.length?`<div class="ph">시험지 사진 ${ph.length}장 보기 ▾</div><div class="photos" hidden></div>`:""}</div>`}).join("")
     : `<div class="empty">아직 테스트 기록이 없어요.<br>선생님이 결과를 올리면 여기에 쌓여요.</div>`;
   $("rank2").innerHTML=rankHtml(p);
-  $("tests").onclick=e=>{ const el=e.target.closest(".test.has-photo"); if(!el) return; const t=tests[+el.dataset.ti]; const box=el.querySelector(".photos"); const open=box.hidden;
+  $("tests").onclick=e=>{ if(e.target.closest("[data-stat]")){ e.stopPropagation(); return toggleStat(e.target.closest("[data-stat]")); } if(e.target.closest(".stbox")) return; const el=e.target.closest(".test.has-photo"); if(!el) return; const t=tests[+el.dataset.ti]; const box=el.querySelector(".photos"); const open=box.hidden;
     if(open&&!box.childElementCount){ box.innerHTML=`<p class="sub">사진 여는 중…</p>`;
       Promise.all((t.photos||[]).map(ph=>photoUrl(ph).catch(()=>null))).then(urls=>{ box.innerHTML=urls.map((u,i)=>u?`<img src="${u}" alt="${esc(t.title)} 시험지 ${i+1}">`:`<p class="sub">사진 ${i+1}을 열 수 없어요.</p>`).join(""); }); }
     box.hidden=!open; el.setAttribute("aria-expanded",open); el.querySelector(".ph").textContent=`시험지 사진 ${t.photos.length}장 ${open?"접기 ▴":"보기 ▾"}`; };
@@ -477,6 +490,17 @@ let HW=[], upKind="hw", upList=[];
 const kday=n=>{ const d=new Date(Date.now()+9*3600e3+n*864e5); return d.toISOString().slice(0,10); };
 
 
+
+/* ---------- 학년별 테스트 통계 (1등과 나만 이름, 나머지 ㅇㅇㅇ) ---------- */
+function statHtml(t,ti){ const st=t.stat; if(!st||!st.rank) return "";
+  return `<button type="button" class="stbtn" data-stat="${ti}" aria-expanded="false"><span>📊 ${esc(st.g)} ${st.n}명 중 <b>${st.rank}등</b></span><span>평균 ${st.avg} · 최고 ${st.max} ▾</span></button><div class="stbox" hidden></div>`; }
+function toggleStat(b){ const box=b.nextElementSibling, open=box.hidden, t=(ME.tests||[])[+b.dataset.stat]; if(!t||!t.stat) return;
+  if(open&&!box.childElementCount){ const st=t.stat, mx=Math.max(1,...st.list.map(x=>x.tot||st.tot||100));
+    box.innerHTML=`<div class="sthd"><div><small>응시</small><b>${st.n}<small>명</small></b></div><div><small>평균</small><b>${st.avg}</b></div><div><small>최고</small><b>${st.max}</b></div><div><small>내 등수</small><b>${st.rank}<small>등</small></b></div></div>`
+      + st.list.map(x=>{ const tot=x.tot||st.tot||100, w=Math.max(3,Math.round(x.sc/tot*100));
+        return `<div class="strow ${x.me?"isme":""} ${x.top?"istop":""}"><span class="r">${x.r}</span><span class="nm">${x.top?"👑 ":""}${esc(x.nm)}${x.me&&!x.top?" (나)":x.me?" (나)":""}</span><span class="bar"><i style="width:${w}%"></i></span><span class="ss">${esc(x.sc)}${x.tot?`<small>/${esc(x.tot)}</small>`:""}</span></div>`; }).join("")
+      + `<p class="sub" style="margin:8px 2px 0;font-size:12px">같은 날 같은 시험을 본 ${esc(st.g)} 친구들 결과예요. 1등과 내 이름만 보여요.</p>`; }
+  box.hidden=!open; b.setAttribute("aria-expanded",open); b.lastElementChild.textContent=`평균 ${t.stat.avg} · 최고 ${t.stat.max} ${open?"▴":"▾"}`; }
 /* ---------- 맨 위: 학원 공지 · 이달 수업 · 달력 · 그날 카드 ---------- */
 let CAL={m:"",sel:"",noteOpen:true};
 const pad2=n=>String(n).padStart(2,"0");
@@ -540,7 +564,7 @@ function drawDay(p,M){
   if(hwN.length||r){ any=true; const s=r?(ST[r.status]||ST.none):null;
     h+=`<div class="dsec"><div class="dh">📝 숙제</div>${hwN.length?`<div class="tx">${hwN.map(n=>esc(n.text)).join("\n")}</div>`:""}
       ${r?`<div class="row" style="flex-wrap:wrap">${r.status?`<span class="pill" style="color:var(${s[1]});background:var(${s[2]})">${s[0]}</span>`:""}${r.att?`<span class="att" aria-label="수업 태도 별 ${r.att}개"><small>수업 태도</small>${"★".repeat(r.att)}<i>${"★".repeat(5-r.att)}</i></span>`:""}</div>${r.memo?`<div class="tx" style="color:var(--muted)">💬 ${esc(r.memo)}</div>`:""}`:""}</div>`; }
-  if(x.ts.length){ any=true; h+=`<div class="dsec"><div class="dh">📄 테스트</div>${x.ts.map(t=>`<div class="row"><span class="tag t">시험</span><span class="n">${esc(t.title||"테스트")}${t.memo?`<br><small style="color:var(--muted)">${esc(t.memo)}</small>`:""}</span><span class="s">${esc(t.score??"")}${t.total>0?`<small>/${esc(t.total)}</small>`:""}</span></div>`).join("")}</div>`; }
+  if(x.ts.length){ any=true; h+=`<div class="dsec"><div class="dh">📄 테스트</div>${x.ts.map(t=>`<div class="row"><span class="tag t">시험</span><span class="n">${esc(t.title||"테스트")}${t.memo?`<br><small style="color:var(--muted)">${esc(t.memo)}</small>`:""}${t.stat&&t.stat.rank?`<br><small style="color:var(--accent);font-weight:700">📊 ${esc(t.stat.g)} ${t.stat.n}명 중 ${t.stat.rank}등 · 평균 ${t.stat.avg}점</small>`:""}</span><span class="s">${esc(t.score??"")}${t.total>0?`<small>/${esc(t.total)}</small>`:""}</span></div>`).join("")}</div>`; }
   if(x.mt.length){ any=true; h+=`<div class="dsec"><div class="dh">📎 받은 자료</div>${x.mt.map(m=>`<div class="row"><span class="tag m">자료</span><span class="n">${esc(m.title||"자료")}</span><button type="button" class="lk" data-gomat="${esc(m.title||"")}" data-gomon="${ds.slice(0,7)}">열기 ›</button></div>`).join("")}</div>`; }
   if(x.wr.length){ any=true; h+=`<div class="dsec"><div class="dh">📒 오답 노트에 들어간 문제</div>${x.wr.map(w=>`<div class="row"><span class="tag w">${w.cleared?"클리어":"오답"}</span><span class="n">${esc(w.title||"오답")}</span>${w.cleared?"":`<button type="button" class="lk" data-gowr="${esc(w.id)}">풀기 ›</button>`}</div>`).join("")}</div>`; }
   if(!any) h+=`<div class="dempty">이날은 따로 남긴 기록이 없어요.</div>`;
