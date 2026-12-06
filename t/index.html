@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="숙제체크"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-06e">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-06f">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-06e"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-06f"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개 숙제체크</title>
@@ -185,6 +185,38 @@ body.exonly #scope{display:none!important}
 .lgrow .nm{font-weight:600;font-size:14px;white-space:nowrap}.lgrow input{width:100%;min-width:0}
 .lgrow.saved input[data-lgp]{border-color:var(--s-done)}
 @media (max-width:560px){.lgrow{grid-template-columns:1fr auto}.lgrow input[data-lgp]{grid-column:1/-1;grid-row:2}}
+.pgbooks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pgbooks button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 14px var(--f-body);cursor:pointer}
+.pgbooks button small{color:var(--muted);font-weight:500;margin-left:4px}
+.pgbooks button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pgbooks button[aria-pressed="true"] small{color:inherit;opacity:.75}
+.pghead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 10px}
+.pghead h3{margin:0;font-size:18px}.pghead .hint{font-size:13px}
+.pghead button{border:0;background:var(--sunk);color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px var(--f-body);cursor:pointer}
+.pghead input[type=date]{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:6px 8px;font:14px var(--f-body)}
+.pgpanel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.pgpanel input,.pgpanel textarea,.pgpanel select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 8px;font:14px var(--f-body);min-width:0}
+.tocrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.8fr) auto;gap:4px;align-items:center}
+.tocrow button{border:0;background:transparent;color:var(--muted);font-size:15px;padding:4px 6px;cursor:pointer}
+.pgwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table.pg{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
+table.pg th,table.pg td{border-bottom:1px solid var(--line);padding:4px;text-align:center;white-space:nowrap}
+table.pg th{font-weight:600;color:var(--muted);background:var(--surface)}
+table.pg th.u{color:var(--ink);font-weight:800;border-left:2px solid var(--line)}
+table.pg th.it{font-size:12px;line-height:1.3;min-width:86px}table.pg th.it b{display:block;color:var(--ink);font-size:13px}
+table.pg td.first,table.pg th.first{position:sticky;left:0;background:var(--surface);z-index:1;text-align:left;padding:6px 10px;border-right:1px solid var(--line)}
+table.pg td.first b{display:block;font-size:14px}table.pg td.first small{color:var(--muted)}
+table.pg td.c{padding:3px}
+.pgc{display:block;width:100%;min-width:78px;border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:5px 4px;font:600 12px var(--f-body);cursor:pointer;margin:2px 0}
+.pgc.s.on{background:#e3f0ea;border:1px solid #e3f0ea;color:#1f5a46}
+.pgc.w.on{background:#22332b;border:1px solid #22332b;color:#fff}
+.msgnew{display:inline-block;background:#e5484d;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+.mth{border-top:1px solid var(--line);padding:8px 0}
+.mth>button{display:flex;width:100%;gap:8px;align-items:center;border:0;background:transparent;color:var(--ink);font:15px var(--f-body);text-align:left;cursor:pointer;padding:4px 0}
+.mth>button b{flex:none}.mth>button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:13px}
+.mth .bub{max-width:85%;border-radius:14px;padding:8px 12px;margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.mth .bub small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.mth .bub.st{background:var(--sunk)}.mth .bub.tc{background:var(--accent);color:var(--accent-ink);margin-left:auto}
+.mth textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px;font:14px var(--f-body);min-height:56px}
 .findbar{position:sticky;top:0;z-index:15;background:var(--bg);padding:8px 0;display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
 .findbar .fq{position:relative}
 .findbar input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:11px 40px 11px 14px;font:16px var(--f-body)}
@@ -339,6 +371,10 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
           <button class="act w4" type="submit">올리기 (뒤에서 올라가요)</button><p class="fmsg w4" id="fs-cmFile"></p>
         </form>
       </details>
+      <details class="form" id="msgBox">
+        <summary style="cursor:pointer;font:700 15px var(--f-body);list-style:none;display:flex;align-items:center;gap:8px"><span>💬 학생 메모 <b id="msgNew" class="msgnew" hidden></b><br><small class="hint" style="font-weight:400">학생이 선생님께 쓴 이야기·질문에 답해요</small></span><span style="margin-left:auto" class="hint">▾</span></summary>
+        <div id="msgList" style="margin-top:8px"></div>
+      </details>
       <details class="form" id="tsBox">
         <summary style="cursor:pointer;font:700 15px var(--f-body);list-style:none;display:flex;align-items:center;gap:8px"><span>📝 테스트 점수 한 번에 넣기<br><small class="hint" style="font-weight:400">반이나 학년을 고르고 점수만 쭉 쓰면 돼요</small></span><span style="margin-left:auto" class="hint">▾</span></summary>
         <form class="tform" id="tsForm" novalidate style="margin-top:10px">
@@ -392,6 +428,11 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   </section>
 
   <section id="v-log" hidden>
+    <div class="seg" id="lgSeg" style="margin-bottom:10px"><button type="button" data-lgv="log" aria-pressed="true">📝 수업일지</button><button type="button" data-lgv="pg" aria-pressed="false">📚 교재 진도표</button></div>
+    <div id="pgView" hidden>
+      <div class="pgbooks" id="pgBooks"></div>
+      <div id="pgMain"></div>
+    </div>
     <form class="form" id="lgForm" novalidate>
       <h3>수업일지 · 수업 내용 · 진도 · 수업 태도</h3>
       <div class="frow"><select id="lgClass" aria-label="반"></select><input id="lgDate" type="date" aria-label="날짜"></div>
@@ -1191,10 +1232,10 @@ function testPanel(s){
 
 /* ---------- render / tabs ---------- */
 let view="day";
-function render(){ renderFindbar(); if(view==="day"){ renderDay(); if(!(document.activeElement&&document.activeElement.closest("#cmForm"))) renderCM(); if(!(document.activeElement&&document.activeElement.closest("#tsForm"))) renderTS(); } else if(view==="week") renderWeek(); else if(view==="rank") renderRank(); else if(view==="log"){ if(!(document.activeElement&&document.activeElement.matches("#lgForm input,#lgForm textarea"))) renderLog(); } else if(view==="notice"){ renderNotices(); if(!(document.activeElement&&document.activeElement.closest("#snForm"))) renderSN(); } else if(view==="exam") renderExam(); else renderStudents(); }
+function render(){ renderFindbar(); if(view==="day"){ renderDay(); if(!(document.activeElement&&document.activeElement.closest("#cmForm"))) renderCM(); if(!(document.activeElement&&document.activeElement.closest("#tsForm"))) renderTS(); } else if(view==="week") renderWeek(); else if(view==="rank") renderRank(); else if(view==="log"){ if(lgv==="pg"){ if(!(document.activeElement&&document.activeElement.closest("#tocPanel"))) renderPG(); } else if(!(document.activeElement&&document.activeElement.matches("#lgForm input,#lgForm textarea"))) renderLog(); } else if(view==="notice"){ renderNotices(); if(!(document.activeElement&&document.activeElement.closest("#snForm"))) renderSN(); } else if(view==="exam") renderExam(); else renderStudents(); }
 function show(v){
   if(EXAM_ONLY) v="exam";
-  if(v==="rank") v="log";
+  if(v==="rank") v="log"; if(v==="log") setTimeout(()=>applyLgv(),0);
   view=v; ["day","week","rank","log","notice","students","exam"].forEach(k=>{ $("v-"+k).hidden=k!==v; $("tab-"+k).setAttribute("aria-selected",k===v); });
   if(!EXAM_ONLY) try{ localStorage.setItem("hw-tab",v); }catch(e){}
   render();
@@ -1252,6 +1293,125 @@ $("nClass").addEventListener("change",()=>{ try{ localStorage.setItem("hc-nclass
 $("nDate").addEventListener("change",renderAttBox);
 
 
+
+/* ---------- 교재 진도표 ---------- */
+let books=[], progs=[], pgSel=null, pgPanel="", pgDate=null, lgv="log";
+const tid=()=>"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-lgv]"); if(!b) return; lgv=b.dataset.lgv; try{ localStorage.setItem("hc-lgv",lgv); }catch(_){} applyLgv(); });
+function applyLgv(){ document.querySelectorAll("[data-lgv]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.lgv===lgv)); $("pgView").hidden=lgv!=="pg"; $("lgForm").hidden=lgv==="pg"; if(lgv==="pg") renderPG(); else renderLog(); }
+try{ lgv=localStorage.getItem("hc-lgv")||"log"; }catch(_){}
+const myBooks=()=>books.slice().sort((a,b)=>(a.order||0)-(b.order||0));
+const progOf=(bid,sid)=>progs.find(g=>g.bookId===bid&&g.sid===sid);
+function renderPG(){
+  if(!$("pgBooks")) return;
+  const bl=myBooks(); if(pgSel&&!bl.some(b=>b.id===pgSel)) pgSel=null; if(!pgSel&&bl.length){ try{ pgSel=localStorage.getItem("hc-pgsel"); }catch(_){} if(!bl.some(b=>b.id===pgSel)) pgSel=bl[0].id; }
+  $("pgBooks").innerHTML=bl.map(b=>`<button type="button" data-pgb="${b.id}" aria-pressed="${b.id===pgSel}">${esc(b.name||"교재")}<small>${progs.filter(g=>g.bookId===b.id&&students.some(x=>x.id===g.sid&&inScope(x))).length}명</small></button>`).join("")+`<button type="button" data-pgnew style="border-style:dashed">＋ 새 교재</button>`;
+  if(!pgDate) pgDate=TODAY;
+  const b=bl.find(x=>x.id===pgSel);
+  if(!b){ $("pgMain").innerHTML=`<p class="hint">＋ 새 교재를 눌러 교재 이름과 목차를 넣으면, 학생별로 풀기·오답 날짜를 체크할 수 있어요.</p>`; return; }
+  const toc=b.toc||[], kids=sortByClass(progs.filter(g=>g.bookId===b.id).map(g=>students.find(x=>x.id===g.sid)).filter(x=>x&&inScope(x)));
+  let h=`<div class="pghead"><h3>${esc(b.name)}</h3><span class="hint">${kids.length}명 · 목차 ${toc.length}줄</span>
+    <button type="button" data-pgp="kids">＋ 학생 넣기·빼기</button><button type="button" data-pgp="toc">목차 넣기·고치기</button>
+    <label class="hint" style="margin-left:auto">체크 날짜 <input type="date" id="pgDate" value="${pgDate}"></label></div>`;
+  if(pgPanel==="toc") h+=tocPanel(b); else if(pgPanel==="kids") h+=kidsPanel(b);
+  if(!toc.length) h+=`<p class="hint">목차가 아직 없어요. '목차 넣기·고치기'를 눌러 넣어 주세요.</p>`;
+  else if(!kids.length) h+=`<p class="hint">이 교재를 푸는 학생이 없어요. '＋ 학생 넣기·빼기'를 눌러 넣어 주세요.</p>`;
+  else {
+    const groups=[]; toc.forEach(t=>{ const g=groups[groups.length-1]; if(g&&g.u===t.u) g.n++; else groups.push({u:t.u,n:1}); });
+    h+=`<div class="pgwrap"><table class="pg"><thead><tr><th class="first" rowspan="2">학생</th>${groups.map(g=>`<th class="u" colspan="${g.n}">${esc(g.u||"")}</th>`).join("")}</tr>
+      <tr>${toc.map((t,i)=>`<th class="it" ${i===0||toc[i-1].u!==t.u?'style="border-left:2px solid var(--line)"':""}><b>${esc(t.n||"")}</b>${esc(t.p||"")}</th>`).join("")}</tr></thead><tbody>`;
+    kids.forEach(k=>{ const g=progOf(b.id,k.id)||{}, m=g.marks||{}, done=toc.filter(t=>m[t.id]&&m[t.id].w).length;
+      h+=`<tr><td class="first"><b>${esc(k.name)}</b><small>${toc.length?Math.round(done/toc.length*100):0}%</small></td>`+toc.map((t,i)=>{ const x=m[t.id]||{};
+        return `<td class="c" ${i===0||toc[i-1].u!==t.u?'style="border-left:2px solid var(--line)"':""}><button type="button" class="pgc s ${x.s?"on":""}" data-pgk="${k.id}" data-pgt="${t.id}" data-pgf="s">${x.s?md(x.s):"풀기"}</button><button type="button" class="pgc w ${x.w?"on":""}" data-pgk="${k.id}" data-pgt="${t.id}" data-pgf="w">${x.w?md(x.w):"오답"}</button></td>`; }).join("")+`</tr>`; });
+    h+=`</tbody></table></div><p class="hint" style="margin-top:6px">빈칸을 누르면 체크 날짜(${md(pgDate)})가 찍히고, 찍힌 칸을 다시 누르면 지워져요. 오답은 풀기를 먼저 체크해야 해요. 오답까지 찍힌 목차가 '마친 목차'로 세어져요.</p>`;
+  }
+  $("pgMain").innerHTML=h;
+}
+const md=d=>d?(+d.slice(5,7))+"/"+(+d.slice(8,10)):"";
+function tocPanel(b){
+  const rows=(pgDraft&&pgDraft.id===b.id?pgDraft.toc:(b.toc||[]));
+  return `<div class="pgpanel" id="tocPanel"><label class="hint">교재 이름 <input id="pgName" value="${esc(pgDraft&&pgDraft.id===b.id?pgDraft.name:b.name)}" style="width:100%"></label>
+    <div class="tocrow hint" style="font-size:12px"><span>단원</span><span>목차 (예: step1.개념)</span><span>쪽수</span><span></span></div>
+    ${rows.map((t,i)=>`<div class="tocrow"><input data-tu="${i}" value="${esc(t.u)}" placeholder="05 들이와 무게"><input data-tn="${i}" value="${esc(t.n)}" placeholder="step1.개념"><input data-tp="${i}" value="${esc(t.p)}" placeholder="p.134~137"><span style="white-space:nowrap"><button type="button" data-tup="${i}" aria-label="위로">↑</button><button type="button" data-tdn="${i}" aria-label="아래로">↓</button><button type="button" data-tdel="${i}" aria-label="지우기" style="color:#c2413b">✕</button></span></div>`).join("")}
+    <button type="button" class="ghost" data-tadd>＋ 한 줄 더하기</button>
+    <details><summary class="hint" style="cursor:pointer">여러 줄 한 번에 붙여 넣기</summary>
+      <textarea id="tocPaste" rows="5" style="width:100%;margin-top:6px" placeholder="한 줄에 하나씩: 단원 | 목차 | 쪽수&#10;05 들이와 무게 | step6.M.M. Lv.2 | p.130~132&#10;06 그림그래프 | step1.개념 | p.134~137&#10;(엑셀에서 세 칸을 복사해 붙여 넣어도 돼요)"></textarea>
+      <button type="button" class="ghost" data-tpaste style="margin-top:6px">붙여 넣은 줄 아래에 더하기</button></details>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="act" data-tsave style="flex:1">목차 저장</button><button type="button" class="ghost" data-tclose>닫기</button><button type="button" class="danger" data-bdel>교재 지우기</button></div>
+    <p class="fmsg" id="fs-toc"></p><p class="hint" style="margin:0">목차를 지우면 그 목차의 체크 기록도 학생 앱에서 안 보여요. 순서는 ↑↓로 바꿔요.</p></div>`;
+}
+let pgDraft=null;
+function readDraft(b){ const d=pgDraft&&pgDraft.id===b.id?pgDraft:{id:b.id,name:b.name,toc:(b.toc||[]).map(t=>Object.assign({},t))};
+  document.querySelectorAll("#tocPanel [data-tu]").forEach(i=>{ const k=+i.dataset.tu; if(d.toc[k]) d.toc[k].u=i.value; });
+  document.querySelectorAll("#tocPanel [data-tn]").forEach(i=>{ const k=+i.dataset.tn; if(d.toc[k]) d.toc[k].n=i.value; });
+  document.querySelectorAll("#tocPanel [data-tp]").forEach(i=>{ const k=+i.dataset.tp; if(d.toc[k]) d.toc[k].p=i.value; });
+  const nm=$("pgName"); if(nm) d.name=nm.value; pgDraft=d; return d; }
+function kidsPanel(b){
+  const cls=myClasses(); const sel=pgKidsCls||(cls[0]||{}).id||"";
+  const list=sortByClass(sel==="__all"?scoped():students.filter(x=>x.active!==false&&x.classId===sel));
+  return `<div class="pgpanel"><div style="display:flex;gap:6px;align-items:center"><select id="pgKidsCls">${cls.map(c=>`<option value="${c.id}" ${c.id===sel?"selected":""}>${esc(c.name)}</option>`).join("")}<option value="__all" ${sel==="__all"?"selected":""}>내 학생 전체</option></select><span class="hint">누르면 이 교재에 넣거나 빼요</span><button type="button" class="ghost" data-pgp="" style="margin-left:auto">닫기</button></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${list.map(x=>{ const on=!!progOf(b.id,x.id); return `<button type="button" class="ghost" data-pgkid="${x.id}" aria-pressed="${on}" style="padding:5px 10px;${on?"background:var(--accent);color:var(--accent-ink);border-color:var(--accent)":""}">${on?"✓ ":""}${esc(x.name)}</button>`; }).join("")||`<span class="hint">학생이 없어요.</span>`}</div></div>`;
+}
+let pgKidsCls="";
+$("pgView").addEventListener("change",e=>{ if(e.target.id==="pgDate"){ pgDate=e.target.value||TODAY; renderPG(); } if(e.target.id==="pgKidsCls"){ pgKidsCls=e.target.value; renderPG(); } });
+$("pgView").addEventListener("click",async e=>{
+  const t=e.target;
+  const bb=t.closest("[data-pgb]"); if(bb){ pgSel=bb.dataset.pgb; pgPanel=""; pgDraft=null; try{ localStorage.setItem("hc-pgsel",pgSel); }catch(_){} return renderPG(); }
+  if(t.closest("[data-pgnew]")){ if(!db||!canWrite) return toast("보기 전용이에요"); const name=(prompt("새 교재 이름 (예: 최상위S 3-2)")||"").trim(); if(!name) return;
+    try{ const ref=await db.collection("books").add({name,toc:[],n:0,order:Date.now(),createdAt:Date.now(),by:me}); pgSel=ref.id; pgPanel="toc"; pgDraft=null; renderPG(); toast("교재를 만들었어요 · 목차를 넣어 주세요"); }catch(err){ handleWriteErr(err); } return; }
+  const pp=t.closest("[data-pgp]"); if(pp){ pgPanel=pgPanel===pp.dataset.pgp?"":pp.dataset.pgp; pgDraft=null; return renderPG(); }
+  const b=books.find(x=>x.id===pgSel); if(!b) return;
+  if(t.closest("[data-tclose]")){ pgPanel=""; pgDraft=null; return renderPG(); }
+  if(t.closest("[data-tadd]")){ const d=readDraft(b); const last=d.toc[d.toc.length-1]; d.toc.push({id:tid(),u:last?last.u:"",n:"",p:""}); renderPG(); const ins=document.querySelectorAll("#tocPanel [data-tn]"); if(ins.length) ins[ins.length-1].focus(); return; }
+  const td=t.closest("[data-tdel]"); if(td){ const d=readDraft(b); d.toc.splice(+td.dataset.tdel,1); return renderPG(); }
+  const tu=t.closest("[data-tup]"); if(tu){ const d=readDraft(b), i=+tu.dataset.tup; if(i>0){ [d.toc[i-1],d.toc[i]]=[d.toc[i],d.toc[i-1]]; } return renderPG(); }
+  const tn=t.closest("[data-tdn]"); if(tn){ const d=readDraft(b), i=+tn.dataset.tdn; if(i<d.toc.length-1){ [d.toc[i+1],d.toc[i]]=[d.toc[i],d.toc[i+1]]; } return renderPG(); }
+  if(t.closest("[data-tpaste]")){ const d=readDraft(b); const lines=($("tocPaste").value||"").split(/\n/).map(x=>x.trim()).filter(Boolean); let lastU=(d.toc[d.toc.length-1]||{}).u||"";
+    lines.forEach(l=>{ const c=l.split(/\s*[|\t]\s*/); let u,n,p; if(c.length>=3){ [u,n,p]=c; } else if(c.length===2){ if(/^(p\.?\s*)?\d+(\s*[~\-]\s*\d+)?\s*쪽?$/i.test(c[1])){ u=lastU; [n,p]=c; } else { [u,n]=c; p=""; } } else { u=lastU; n=c[0]; p=""; } if(!u) u=lastU; lastU=u; d.toc.push({id:tid(),u:u||"",n:n||"",p:p||""}); });
+    renderPG(); toast(`${lines.length}줄을 더했어요 · 목차 저장을 눌러 주세요`); return; }
+  if(t.closest("[data-tsave]")){ if(!db||!canWrite) return toast("보기 전용이에요"); const d=readDraft(b); const toc=d.toc.filter(x=>(x.u||x.n||x.p).trim()).map(x=>({id:x.id||tid(),u:x.u.trim(),n:x.n.trim(),p:x.p.trim()}));
+    try{ await db.collection("books").doc(b.id).update({name:(d.name||"").trim()||b.name,toc,n:toc.length}); pgDraft=null; pgPanel=""; toast("목차를 저장했어요"); renderPG(); }catch(err){ handleWriteErr(err); } return; }
+  if(t.closest("[data-bdel]")){ if(!db||!canWrite) return toast("보기 전용이에요"); const cnt=progs.filter(g=>g.bookId===b.id).length;
+    if(!confirm(`'${b.name}' 교재를 지울까요?${cnt?` 학생 ${cnt}명의 체크 기록도 함께 지워져요.`:""} 되돌릴 수 없어요.`)) return;
+    try{ for(const g of progs.filter(g=>g.bookId===b.id)) await db.collection("s_prog").doc(g.id).delete(); await db.collection("books").doc(b.id).delete(); pgSel=null; pgPanel=""; toast("교재를 지웠어요"); renderPG(); }catch(err){ handleWriteErr(err); } return; }
+  const kb=t.closest("[data-pgkid]"); if(kb){ if(!db||!canWrite) return toast("보기 전용이에요"); const sid=kb.dataset.pgkid, g=progOf(b.id,sid);
+    try{ if(g){ const n=Object.keys(g.marks||{}).length; if(n&&!confirm(`${(students.find(x=>x.id===sid)||{}).name} 학생을 이 교재에서 뺄까요? 체크한 기록 ${n}칸도 지워져요.`)) return; await db.collection("s_prog").doc(g.id).delete(); }
+      else await db.collection("s_prog").doc(b.id+"_"+sid).set({bookId:b.id,sid,marks:{},done:0,date:TODAY,createdAt:Date.now()});
+      renderPG(); }catch(err){ handleWriteErr(err); } return; }
+  const c=t.closest("[data-pgk]"); if(c){ if(!db||!canWrite) return toast("보기 전용이에요"); const sid=c.dataset.pgk, item=c.dataset.pgt, f=c.dataset.pgf, g=progOf(b.id,sid); if(!g) return;
+    const marks=JSON.parse(JSON.stringify(g.marks||{})), x=marks[item]||{};
+    if(x[f]){ if(f==="s"&&x.w) return toast("오답 날짜를 먼저 지워 주세요"); delete x[f]; }
+    else { if(f==="w"&&!x.s) return toast("풀기를 먼저 체크해 주세요"); x[f]=pgDate||TODAY; }
+    if(x.s||x.w) marks[item]=x; else delete marks[item];
+    const done=(b.toc||[]).filter(tt=>marks[tt.id]&&marks[tt.id].w).length;
+    g.marks=marks; g.done=done; renderPG();
+    try{ await db.collection("s_prog").doc(g.id).update({marks,done,date:pgDate||TODAY}); }catch(err){ handleWriteErr(err); } return; }
+});
+
+/* ---------- 학생 메모 (학생 ↔ 선생님) ---------- */
+let msgs=[], msgOpen=null;
+const myLabel=()=>me==="owner"?"원장님":(((teachers.find(t=>t.id===me)||{}).name||"")+" 선생님").trim();
+function renderMsgs(){
+  if(!$("msgList")) return;
+  const vis=msgs.filter(m=>{ const st=students.find(x=>x.id===m.sid); return st&&inScope(st); });
+  const by={}; vis.forEach(m=>(by[m.sid]=by[m.sid]||[]).push(m));
+  const threads=Object.keys(by).map(sid=>{ const l=by[sid].sort((a,b)=>(a.at||a.createdAt||0)-(b.at||b.createdAt||0)); return {sid,l,last:l[l.length-1],unread:l.filter(m=>m.from==="student"&&!m.read).length}; })
+    .sort((a,b)=>(b.unread>0)-(a.unread>0)||((b.last.at||0)-(a.last.at||0)));
+  const nNew=threads.reduce((a,t)=>a+t.unread,0); $("msgNew").hidden=!nNew; $("msgNew").textContent=`새 글 ${nNew}`;
+  const tb=$("tab-day"); if(tb) tb.textContent=nNew?`오늘 💬${nNew}`:"오늘";
+  if(!threads.length){ $("msgList").innerHTML=`<p class="hint">아직 학생이 쓴 메모가 없어요. 학생 앱 '선생님께 메모'에서 쓴 글이 여기로 와요.</p>`; return; }
+  const keep=msgOpen&&$("mr-"+msgOpen)?$("mr-"+msgOpen).value:"";
+  $("msgList").innerHTML=threads.slice(0,40).map(t=>{ const st=students.find(x=>x.id===t.sid)||{}, open=msgOpen===t.sid;
+    return `<div class="mth"><button type="button" data-mth="${t.sid}" aria-expanded="${open}"><b>${esc(st.name||"")}</b>${t.unread?`<b class="msgnew">${t.unread}</b>`:""}<span>${esc((t.last.from==="teacher"?"↳ ":"")+(t.last.text||""))}</span><small class="hint">${md(t.last.date)}</small></button>
+      ${open?`<div>${t.l.slice(-30).map(m=>{ const dt=new Date(m.at||m.createdAt||0); return `<div class="bub ${m.from==="teacher"?"tc":"st"}">${esc(m.text)}<small>${m.from==="teacher"?esc(m.byName||"선생님")+" · ":""}${dt.getMonth()+1}/${dt.getDate()} ${dt.getHours()}:${String(dt.getMinutes()).padStart(2,"0")}</small></div>`; }).join("")}
+        <textarea id="mr-${t.sid}" placeholder="${esc(st.name||"")}에게 답장 쓰기">${esc(open?keep:"")}</textarea><div style="display:flex;gap:6px;margin-top:4px"><button type="button" class="act" data-msend="${t.sid}" style="flex:1">답장 보내기</button></div></div>`:""}</div>`; }).join("");
+}
+$("msgList").addEventListener("click",async e=>{
+  const th=e.target.closest("[data-mth]"); if(th){ const sid=th.dataset.mth; msgOpen=msgOpen===sid?null:sid; renderMsgs();
+    if(msgOpen&&db&&canWrite){ for(const m of msgs.filter(m=>m.sid===sid&&m.from==="student"&&!m.read)){ m.read=true; db.collection("s_msg").doc(m.id).update({read:true}).catch(()=>{}); } renderMsgs(); } return; }
+  const sb=e.target.closest("[data-msend]"); if(sb){ if(!db||!canWrite) return toast("보기 전용이에요"); const sid=sb.dataset.msend, ta=$("mr-"+sid), text=(ta.value||"").trim(); if(!text) return ta.focus();
+    sb.disabled=true; try{ const now=Date.now(); await db.collection("s_msg").add({sid,from:"teacher",text,byName:myLabel(),by:me,date:TODAY,at:now,createdAt:now,read:false}); ta.value=""; toast("답장을 보냈어요 · 학생 앱에 보여요"); renderMsgs(); }catch(err){ handleWriteErr(err); } finally{ sb.disabled=false; } }
+});
 /* ---------- 수업일지: 수업 내용(반) · 진도(학생) · 태도 별 ---------- */
 function lgKids(){ const c=$("lgClass").value; return c?sortByClass(students.filter(x=>x.active!==false&&x.classId===c)):[]; }
 function lgNotice(){ const c=$("lgClass").value, d=$("lgDate").value||TODAY; return notices.filter(n=>n.classId===c&&n.date===d).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0]||null; }
@@ -1710,6 +1870,9 @@ async function connect(){
   db.collection("classes").onSnapshot(snap=>{ classes=snap.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.order||0)-(b.order||0)); if(!(document.activeElement&&document.activeElement.matches("input,textarea,select"))) render(); });
   db.collection("notices").where("date",">=",addDays(TODAY,-60)).onSnapshot(snap=>{ notices=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="notice") renderNotices(); if(view==="log"&&!(document.activeElement&&document.activeElement.matches("#lgForm input,#lgForm textarea"))) renderLog(); });
   db.collection("s_wrong").onSnapshot(snap=>{ wrongs=snap.docs.map(d=>Object.assign({id:d.id},d.data())); const ae=document.activeElement; if(view==="students"&&!(ae&&ae.matches("input:not([type=file]),textarea,select")&&ae.closest(".tform,.tpanel"))) renderStudents(); });
+  db.collection("books").onSnapshot(snap=>{ books=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="log"&&lgv==="pg"&&!(document.activeElement&&document.activeElement.closest("#tocPanel"))) renderPG(); });
+  db.collection("s_prog").onSnapshot(snap=>{ progs=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="log"&&lgv==="pg"&&!(document.activeElement&&document.activeElement.closest("#tocPanel"))) renderPG(); });
+  db.collection("s_msg").onSnapshot(snap=>{ msgs=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(!(document.activeElement&&document.activeElement.closest("#msgList"))) renderMsgs(); });
   db.collection("s_notice").onSnapshot(snap=>{ snotes=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="notice") renderSNList(); });
   db.collection("s_fees").onSnapshot(snap=>{ fees=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="students"&&!(document.activeElement&&document.activeElement.closest(".tform,#feeClassForm"))) renderStudents(); });
   db.collection("materials").onSnapshot(snap=>{ materials=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="students"&&!(document.activeElement&&document.activeElement.closest(".tform"))) renderStudents(); });

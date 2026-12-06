@@ -9,7 +9,7 @@
 var OWNER_CODE = "0000";
 
 /* ===== 수학날개 서버 핵심 로직 (구글 Apps Script / 테스트 서버 공용) ===== */
-var COLS = ["students", "records", "classes", "notices", "tests", "materials", "teachers", "s_fees", "s_wrong"];
+var COLS = ["students", "records", "classes", "notices", "tests", "materials", "teachers", "s_fees", "s_wrong", "books", "s_prog", "s_msg"];
 var OWNER_ONLY = { teachers: 1 };
 /* 새 기능은 이름만 정하면 따로 서버를 고치지 않아도 저장돼요. 's_' 로 시작하는 곳은 학생 앱에도 보여요. */
 function validCol_(c) { return /^[a-z][a-z0-9_]{1,30}$/.test(String(c || "")); }
@@ -86,6 +86,21 @@ function handle(store, req) {
     catch (err) { var em = String(err && err.message || err);
       if (em.indexOf("NO_DRIVE") >= 0) return { error: "need_drive", message: "Apps Script에 'Drive API' 서비스를 추가해 주세요." };
       return { error: "ocr_fail", message: "글씨를 읽지 못했어요: " + em.slice(0, 120) }; }
+  }
+
+  /* ---- 선생님께 메모 (학생이 쓰기) ---- */
+  if (op === "msg_send") {
+    if (who.role !== "student") return { error: "forbidden", message: "학생 코드로 써 주세요." };
+    var mt = String(req.text || "").trim();
+    if (!mt) return { error: "empty", message: "내용을 써 주세요." };
+    if (mt.length > 1000) return { error: "too_long", message: "1000자까지 쓸 수 있어요." };
+    return store.withLock(function () {
+      var mine = asList_(store.getAll("s_msg")).filter(function (m) { return m.sid === who.id && m.from === "student" && m.date === kstDay_(0); });
+      if (mine.length >= 30) return { error: "too_many", message: "오늘은 메모를 너무 많이 보냈어요. 내일 다시 써 주세요." };
+      var md = { sid: who.id, date: kstDay_(0), at: Date.now(), createdAt: Date.now(), from: "student", text: mt, read: false, updatedAt: Date.now() };
+      var mid = newId_(); store.put("s_msg", mid, md);
+      return { ok: true, item: { id: mid, date: md.date, at: md.at, createdAt: md.createdAt, from: "student", text: mt, read: false } };
+    });
   }
 
   /* ---- 오답 노트 (학생은 풀기만, 넣기는 선생님) ---- */
@@ -382,7 +397,11 @@ function studentPayload_(store, sid) {
     .sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (r) { return { date: r.date, status: r.status, memo: r.memo || "", att: Number(r.att) || 0, prog: r.prog || "",
       subs: (r.subs || []).map(function (x) { return { at: x.at, kind: x.kind, files: x.files || [], note: x.note || "" }; }) }; });
   var extra = {};
-  allCols_(store).forEach(function (c) { if (c.indexOf("s_") !== 0 || c === "s_wrong") return;
+  // 교재 진도 (목차 + 내 체크)
+  var bookAll = store.getAll("books"), books = asList_(store.getAll("s_prog")).filter(function (g) { return g.sid === sid && g.bookId && bookAll[g.bookId]; })
+    .map(function (g) { var b = bookAll[g.bookId]; return { id: g.bookId, name: b.name || "", toc: (b.toc || []).map(function (t) { return { id: t.id, u: t.u || "", n: t.n || "", p: t.p || "" }; }), marks: g.marks || {}, order: b.order || 0 }; })
+    .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+  allCols_(store).forEach(function (c) { if (c.indexOf("s_") !== 0 || c === "s_wrong" || c === "s_prog") return;
     extra[c] = asList_(store.getAll(c)).filter(function (d) { return d.sid === sid; }).sort(byDate).slice(0, 100)
       .map(function (d) { var o = {}; for (var k in d) if (k !== "by" && k !== "sid") o[k] = d[k]; return o; }); });
   var wrong = asList_(store.getAll("s_wrong")).filter(function (d) { return d.sid === sid && (wrongQ_(d).length || String(d.text || "").trim()) && (String(d.answer || "").trim() || d.self); }).sort(byDate).slice(0, 800).map(wrongOut_);
@@ -397,7 +416,7 @@ function studentPayload_(store, sid) {
   var t = kstNow_().toISOString();
   return { month: month, week: week, updated: t.slice(0, 10) + " " + t.slice(11, 16), top: M.top, topWeek: W.top,
     me: { name: s.name || "", grade: s.grade || "", className: className(s.classId), points: m.points, done: m.done, rank: m.rank,
-      weekPoints: w.points, weekRank: w.rank, notices: notices, homework: homework, tests: tests, materials: mats, wrong: wrong, history: history, extra: extra, fees: extra.s_fees || [] } };
+      weekPoints: w.points, weekRank: w.rank, notices: notices, homework: homework, tests: tests, materials: mats, wrong: wrong, history: history, books: books, extra: extra, fees: extra.s_fees || [] } };
 }
 
 /* ===== 구글 시트·드라이브 연결 부분 ===== */
@@ -413,9 +432,12 @@ var VIEW_COLS = {
   qbank: [["book", "교재"], ["unit", "단원"], ["uname", "단원 이름"], ["n", "문제 수"]],
   exams: [["date", "날짜"], ["code", "시험지 코드"], ["title", "제목"], ["book", "교재"], ["n", "문제 수"]],
   exam_res: [["date", "날짜"], ["code", "시험지 코드"], ["sid", "학생ID"], ["total", "문제 수"], ["wrong", "틀린 번호"], ["causes", "원인"]],
+  books: [["name", "교재"], ["n", "목차 수"]],
+  s_prog: [["bookId", "교재ID"], ["sid", "학생ID"], ["done", "마친 목차"]],
+  s_msg: [["date", "날짜"], ["sid", "학생ID"], ["from", "보낸 사람"], ["text", "내용"], ["read", "읽음"]],
   s_fees: [["date", "안내일"], ["sid", "학생ID"], ["title", "항목"], ["amount", "금액"], ["paid", "완납"], ["paidAt", "완납일"], ["memo", "메모"]]
 };
-var SHEET_NAMES = { students: "학생", records: "숙제기록", classes: "반", notices: "숙제공지", tests: "테스트", materials: "자료", teachers: "선생님", s_fees: "교재비", s_wrong: "오답노트", qbank: "문제창고", exams: "시험지", exam_res: "시험결과" };
+var SHEET_NAMES = { students: "학생", records: "숙제기록", classes: "반", notices: "숙제공지", tests: "테스트", materials: "자료", teachers: "선생님", s_fees: "교재비", s_wrong: "오답노트", qbank: "문제창고", exams: "시험지", exam_res: "시험결과", books: "교재목차", s_prog: "교재진도", s_msg: "학생메모" };
 function viewCols_(col) { return VIEW_COLS[col] || [["date", "날짜"], ["sid", "학생ID"], ["title", "제목"], ["memo", "메모"]]; }
 function hasStudentName_(col) { return col === "records" || col === "tests" || col === "materials" || col === "exam_res" || col.indexOf("s_") === 0; }
 var STATUS_KO = { none: "미제출", sub: "제출(피드백 대기)", fix: "오답 정리 중", fixed: "확인 대기", done: "완료", skip: "숙제 없음" };
