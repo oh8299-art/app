@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="숙제체크"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-06i">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-06j">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-06i"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-06j"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개 숙제체크</title>
@@ -579,7 +579,7 @@ function fmtTime(ts){ if(!ts) return ""; const d=new Date(ts); return (d.getMont
 function cssv(n){ return "var("+n+")"; }
 
 /* ---------- teachers & scope ---------- */
-let me=null, isOwner=false, teachers=[], scope="all", teachersLoaded=false;
+let me=null, isOwner=false, teachers=[], scope="all", teachersLoaded=false, scopeLoaded=false;
 function normT(id){ return !id ? "none" : String(id).startsWith("u_") ? "owner" : id; }
 function tKey(s){ return normT(s.teacherId); }
 function tName(id){ if(id==="none") return "미배정"; const base = id==="owner" ? "원장님" : ((teachers.find(t=>t.id===id)||{}).name || "삭제된 선생님"); return id===me ? base+"(나)" : base; }
@@ -589,7 +589,10 @@ let classes=[], notices=[], assetsApi=null;
 function sortByClass(list){ const ord={}; classes.forEach((c,i)=>ord[c.id]=i); return list.slice().sort((a,b)=>((a.classId in ord?ord[a.classId]:999)-(b.classId in ord?ord[b.classId]:999))||((a.order||0)-(b.order||0))); }
 function scoped(){ return sortByClass(students.filter(inScope)); }
 function className(id){ const c=classes.find(c=>c.id===id); return c?c.name:""; }
-function myClasses(){ return classes.filter(c=> isOwner || !c.teacherId || normT(c.teacherId)===me || students.some(s=>s.classId===c.id&&tKey(s)===me)); }
+function myClasses(){ return classes.filter(c=>{
+  if(!isOwner) return !c.teacherId || normT(c.teacherId)===me || students.some(s=>s.classId===c.id&&tKey(s)===me);
+  if(scope==="all") return true; // 원장님: 위에서 고른 선생님(나)의 반만
+  return normT(c.teacherId)===scope || students.some(s=>s.classId===c.id&&s.active!==false&&tKey(s)===scope); }); }
 function withHeaders(list,fn){ const key=s=>s.classId&&className(s.classId)?s.classId:"_"; const cnt={}; list.forEach(s=>cnt[key(s)]=(cnt[key(s)]||0)+1);
   let last=null, out=""; list.forEach(s=>{ const k=key(s); if(k!==last&&classes.length){ out+=`<div class="ghdr">${esc(k==="_"?"반 미정":className(k))}<small>${cnt[k]}명</small></div>`; last=k; } out+=fn(s); }); return out; }
 /* ---------- 학생 찾기 (이름·초성 검색 + 반 고르기) ---------- */
@@ -641,9 +644,11 @@ function renderScope(){
     el.innerHTML=[[me,"내 학생"],["all","전체 학생"]].map(([k,l])=>`<button data-sc="${k}" aria-pressed="${scope===k}">${l}</button>`).join("");
     return;
   }
-  el.innerHTML=[["all","전체"]].concat(teacherIds().map(id=>[id,tName(id)])).map(([k,l])=>`<button data-sc="${k}" aria-pressed="${scope===k}">${esc(l)}</button>`).join("");
+  if(!scopeLoaded){ scopeLoaded=true; try{ const v=localStorage.getItem("hc-scope"); if(v) scope=v; }catch(_){} }
+  if(scope!=="all"&&!teacherIds().includes(scope)) scope="all";
+  el.innerHTML=[["all","전체"]].concat(teacherIds().map(id=>[id,id===me?"내 수업만":tName(id)])).map(([k,l])=>`<button data-sc="${k}" aria-pressed="${scope===k}">${esc(l)}</button>`).join("");
 }
-$("scope").addEventListener("click",e=>{ const b=e.target.closest("[data-sc]"); if(!b) return; scope=b.dataset.sc; filter="all"; renderScope(); render(); });
+$("scope").addEventListener("click",e=>{ const b=e.target.closest("[data-sc]"); if(!b) return; scope=b.dataset.sc; filter="all"; if(isOwner) try{ localStorage.setItem("hc-scope",scope); }catch(_){} renderScope(); render(); if(typeof renderCM==="function") renderCM(); if(typeof renderTS==="function") renderTS(); });
 
 /* ---------- 숙제왕 points (this month) ---------- */
 let rankPeriod="month", rankScope="all";
