@@ -379,7 +379,7 @@ function studentPayload_(store, sid) {
     .map(function (x) { return { date: x.date, title: x.title || "", memo: x.memo || "",
       files: (x.files || []).filter(function (f) { return f && f.id; }).map(function (f) { return { id: f.id, t: f.type === "application/pdf" ? "application/pdf" : "image/jpeg", n: f.name || "" }; }) }; });
   var homework = records.filter(function (r) { return r.sid === sid && r.date >= from && ((r.status && r.status !== "skip") || r.att); })
-    .sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (r) { return { date: r.date, status: r.status, memo: r.memo || "", att: Number(r.att) || 0,
+    .sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (r) { return { date: r.date, status: r.status, memo: r.memo || "", att: Number(r.att) || 0, prog: r.prog || "",
       subs: (r.subs || []).map(function (x) { return { at: x.at, kind: x.kind, files: x.files || [], note: x.note || "" }; }) }; });
   var extra = {};
   allCols_(store).forEach(function (c) { if (c.indexOf("s_") !== 0 || c === "s_wrong") return;
@@ -389,8 +389,8 @@ function studentPayload_(store, sid) {
   // 달력용 지난 기록 (약 7달)
   var hFrom = kstDay_(-210);
   var history = {
-    homework: asList_(store.getAll("records")).filter(function (r) { return r.sid === sid && r.date && r.date >= hFrom && r.date <= today && ((r.status && r.status !== "skip") || r.att || r.memo); })
-      .map(function (r) { return { date: r.date, status: r.status === "skip" ? "" : r.status, memo: r.memo || "", att: Number(r.att) || 0 }; }),
+    homework: asList_(store.getAll("records")).filter(function (r) { return r.sid === sid && r.date && r.date >= hFrom && r.date <= today && ((r.status && r.status !== "skip") || r.att || r.memo || r.prog); })
+      .map(function (r) { return { date: r.date, status: r.status === "skip" || r.status === "none" && !r.stamps ? "" : r.status, memo: r.memo || "", att: Number(r.att) || 0, prog: r.prog || "" }; }),
     notices: asList_(store.getAll("notices")).filter(function (n) { return n.date && n.date >= hFrom && n.date <= kstDay_(7) && (n.text || n.lesson) && (n.classId === "all" || (s.classId && n.classId === s.classId)); })
       .map(function (n) { return { date: n.date, text: n.text || "", lesson: n.lesson || "", cls: n.classId === "all" ? "전체" : className(n.classId) }; })
   };
@@ -403,7 +403,7 @@ function studentPayload_(store, sid) {
 /* ===== 구글 시트·드라이브 연결 부분 ===== */
 var VIEW_COLS = {
   students: [["name", "이름"], ["grade", "학년"], ["classId", "반ID"], ["code", "코드"], ["active", "사용"]],
-  records: [["date", "날짜"], ["sid", "학생ID"], ["status", "상태"], ["memo", "피드백"], ["att", "수업태도(별)"]],
+  records: [["date", "날짜"], ["sid", "학생ID"], ["status", "상태"], ["memo", "피드백"], ["att", "수업태도(별)"], ["prog", "진도"]],
   classes: [["name", "반 이름"], ["teacherId", "담당"]],
   notices: [["date", "날짜"], ["classId", "반ID"], ["text", "공지"], ["lesson", "학습내용"]],
   tests: [["date", "날짜"], ["sid", "학생ID"], ["title", "시험"], ["score", "점수"], ["total", "만점"], ["memo", "코멘트"]],

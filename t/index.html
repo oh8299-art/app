@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="숙제체크"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-06c">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-06d">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-06c"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-06d"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개 숙제체크</title>
@@ -181,6 +181,10 @@ body.exonly #scope{display:none!important}
 .tsrow input{width:100%;min-width:0}.tsrow input[data-tsc]{text-align:center;font-weight:700;font-size:16px}
 .tsrow.had .nm::after{content:" ✓";color:var(--s-done)}
 .tshead{display:grid;grid-template-columns:minmax(0,1fr) 78px minmax(0,1.3fr);gap:6px;font-size:12px;color:var(--muted);padding:0 0 4px}
+.lgrow{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.lgrow .nm{font-weight:600;font-size:14px;white-space:nowrap}.lgrow input{width:100%;min-width:0}
+.lgrow.saved input[data-lgp]{border-color:var(--s-done)}
+@media (max-width:560px){.lgrow{grid-template-columns:1fr auto}.lgrow input[data-lgp]{grid-column:1/-1;grid-row:2}}
 .findbar{position:sticky;top:0;z-index:15;background:var(--bg);padding:8px 0;display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
 .findbar .fq{position:relative}
 .findbar input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:11px 40px 11px 14px;font:16px var(--f-body)}
@@ -195,6 +199,9 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
 .form textarea,.form select,.frow select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:10px;font:15px var(--f-body);min-width:0}
 .form textarea{width:100%;min-height:90px;resize:vertical}
+#lgForm input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:9px 10px;font:15px var(--f-body);min-width:0}
+#lgForm input:focus,#lgForm textarea:focus{outline:2px solid var(--accent);outline-offset:0}
+#lgForm .act{flex:none;align-self:stretch;height:auto;padding:13px}
 .nitem{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .nitem .nh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .nitem .cls{font-size:12px;font-weight:700;background:var(--s-sub-bg);color:var(--s-sub);border-radius:999px;padding:2px 9px}
@@ -284,7 +291,8 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
     <div class="tabs" role="tablist" style="grid-template-columns:repeat(6,1fr)">
       <button role="tab" id="tab-day" aria-selected="true">오늘</button>
       <button role="tab" id="tab-week" aria-selected="false">주간</button>
-      <button role="tab" id="tab-rank" aria-selected="false">숙제왕</button>
+      <button role="tab" id="tab-log" aria-selected="false">수업일지</button>
+      <button role="tab" id="tab-rank" aria-selected="false" hidden>숙제왕</button>
       <button role="tab" id="tab-notice" aria-selected="false">숙제 공지</button>
       <button role="tab" id="tab-students" aria-selected="false">반·학생</button>
       <button role="tab" id="tab-exam" aria-selected="false">시험지</button>
@@ -377,6 +385,20 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
       <p class="hint">칸을 누르면 그날 체크 화면으로 이동해요. 완료율 = 완료 ÷ 숙제 있는 날 (이번 주).</p>
       </div>
     </div>
+  </section>
+
+  <section id="v-log" hidden>
+    <form class="form" id="lgForm" novalidate>
+      <h3>수업일지 · 수업 내용 · 진도 · 수업 태도</h3>
+      <div class="frow"><select id="lgClass" aria-label="반"></select><input id="lgDate" type="date" aria-label="날짜"></div>
+      <div class="books" id="lgBooks"></div>
+      <label class="nlab" for="lgLesson">📖 오늘 수업 내용 <small>반 전체 · 학생 앱 그날 카드에 보여요</small></label>
+      <textarea id="lgLesson" placeholder="예: 08 닮음의 활용 – 평행선과 선분의 길이의 비" aria-label="수업 내용" style="min-height:64px"></textarea>
+      <div class="nlab" style="margin-top:6px">🚩 학생별 진도 · ⭐ 수업 태도 <small>진도는 학생마다 달라도 돼요 · 별은 누르면 바로 저장</small></div>
+      <div style="display:flex;gap:6px"><input id="lgAll" placeholder="모든 학생 진도를 같게 (예: 쎈 08 B.대표 확인)" aria-label="모두 같은 진도" style="flex:1;min-width:0"><button type="button" class="ghost" id="lgAllBtn" style="white-space:nowrap">모두 넣기</button></div>
+      <div id="lgRows"></div>
+      <button class="act" type="submit">수업일지 저장</button><p class="fmsg" id="fs-lg"></p>
+    </form>
   </section>
 
   <section id="v-rank" hidden>
@@ -1156,14 +1178,15 @@ function testPanel(s){
 
 /* ---------- render / tabs ---------- */
 let view="day";
-function render(){ renderFindbar(); if(view==="day"){ renderDay(); if(!(document.activeElement&&document.activeElement.closest("#cmForm"))) renderCM(); if(!(document.activeElement&&document.activeElement.closest("#tsForm"))) renderTS(); } else if(view==="week") renderWeek(); else if(view==="rank") renderRank(); else if(view==="notice") renderNotices(); else if(view==="exam") renderExam(); else renderStudents(); }
+function render(){ renderFindbar(); if(view==="day"){ renderDay(); if(!(document.activeElement&&document.activeElement.closest("#cmForm"))) renderCM(); if(!(document.activeElement&&document.activeElement.closest("#tsForm"))) renderTS(); } else if(view==="week") renderWeek(); else if(view==="rank") renderRank(); else if(view==="log"){ if(!(document.activeElement&&document.activeElement.matches("#lgForm input,#lgForm textarea"))) renderLog(); } else if(view==="notice") renderNotices(); else if(view==="exam") renderExam(); else renderStudents(); }
 function show(v){
   if(EXAM_ONLY) v="exam";
-  view=v; ["day","week","rank","notice","students","exam"].forEach(k=>{ $("v-"+k).hidden=k!==v; $("tab-"+k).setAttribute("aria-selected",k===v); });
+  if(v==="rank") v="log";
+  view=v; ["day","week","rank","log","notice","students","exam"].forEach(k=>{ $("v-"+k).hidden=k!==v; $("tab-"+k).setAttribute("aria-selected",k===v); });
   if(!EXAM_ONLY) try{ localStorage.setItem("hw-tab",v); }catch(e){}
   render();
 }
-$("tab-day").onclick=()=>show("day"); $("tab-week").onclick=()=>show("week"); $("tab-students").onclick=()=>show("students"); $("tab-rank").onclick=()=>show("rank"); $("tab-notice").onclick=()=>show("notice"); $("tab-exam").onclick=()=>show("exam");
+$("tab-day").onclick=()=>show("day"); $("tab-week").onclick=()=>show("week"); $("tab-students").onclick=()=>show("students"); $("tab-rank").onclick=()=>show("log"); $("tab-log").onclick=()=>show("log"); $("tab-notice").onclick=()=>show("notice"); $("tab-exam").onclick=()=>show("exam");
 $("rankScope").addEventListener("click",e=>{ const b=e.target.closest("[data-rs]"); if(!b) return; rankScope=b.dataset.rs; renderRank(); });
 $("rankSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-rp]"); if(!b) return; rankPeriod=b.dataset.rp; renderRank(); });
 
@@ -1215,6 +1238,51 @@ function renderAttBox(){
 $("nClass").addEventListener("change",()=>{ try{ localStorage.setItem("hc-nclass",$("nClass").value); }catch(_){} renderAttBox(); });
 $("nDate").addEventListener("change",renderAttBox);
 
+
+/* ---------- 수업일지: 수업 내용(반) · 진도(학생) · 태도 별 ---------- */
+function lgKids(){ const c=$("lgClass").value; return c?sortByClass(students.filter(x=>x.active!==false&&x.classId===c)):[]; }
+function lgNotice(){ const c=$("lgClass").value, d=$("lgDate").value||TODAY; return notices.filter(n=>n.classId===c&&n.date===d).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0]||null; }
+function renderLog(){
+  const cls=myClasses(); const cur=$("lgClass").value;
+  $("lgClass").innerHTML=cls.length?cls.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(""):`<option value="">반이 없어요</option>`;
+  let want=cur; if(!want){ try{ want=localStorage.getItem("hc-lgclass")||localStorage.getItem("hc-nclass")||""; }catch(_){} }
+  if(want&&[...$("lgClass").options].some(o=>o.value===want)) $("lgClass").value=want;
+  if(!$("lgDate").value) $("lgDate").value=TODAY;
+  const n=lgNotice(); if(!$("lgLesson").dataset.dirty) $("lgLesson").value=n?n.lesson||"":"";
+  $("lgBooks").innerHTML=BOOKS.map(([g,bs])=>`<div class="bg"><span>${g}</span>${bs.map(b=>`<button type="button" data-lgbook="${esc(b)}">${esc(b)}</button>`).join("")}</div>`).join("");
+  renderLogRows();
+}
+function renderLogRows(){
+  const d=$("lgDate").value||TODAY, kids=lgKids(), keep={};
+  document.querySelectorAll("#lgRows [data-lgp]").forEach(i=>{ if(i.dataset.dirty) keep[i.dataset.lgp]=i.value; });
+  $("lgRows").innerHTML=kids.length?kids.map(k=>{ const r=recs[rid(d,k.id)]||{}; const v=k.id in keep?keep[k.id]:(r.prog||"");
+    return `<div class="lgrow ${r.prog?"saved":""}"><span class="nm">${esc(k.name)}</span><input data-lgp="${k.id}" value="${esc(v)}" placeholder="진도 (예: 쎈 08 닮음의 활용 B.대표 확인)" aria-label="${esc(k.name)} 진도" ${k.id in keep?'data-dirty="1"':""}>${starsHtml(k.id,d,Number(r.att)||0,true)}</div>`; }).join("")
+    :`<p class="hint">${$("lgClass").value?"이 반에 학생이 없어요.":"반을 골라 주세요."}</p>`;
+}
+$("lgClass").addEventListener("change",()=>{ try{ localStorage.setItem("hc-lgclass",$("lgClass").value); }catch(_){} delete $("lgLesson").dataset.dirty; $("lgRows").innerHTML=""; renderLog(); setFS("lg","",""); });
+$("lgDate").addEventListener("change",()=>{ delete $("lgLesson").dataset.dirty; $("lgRows").innerHTML=""; renderLog(); setFS("lg","",""); });
+$("lgLesson").addEventListener("input",()=>$("lgLesson").dataset.dirty="1");
+$("lgRows").addEventListener("input",e=>{ const i=e.target.closest("[data-lgp]"); if(i) i.dataset.dirty="1"; });
+$("lgRows").addEventListener("keydown",e=>{ if(e.key!=="Enter") return; const i=e.target.closest("[data-lgp]"); if(!i) return; e.preventDefault(); const all=[...document.querySelectorAll("#lgRows [data-lgp]")]; const n=all[all.indexOf(i)+1]; if(n) n.focus(); });
+$("lgAllBtn").addEventListener("click",()=>{ const v=$("lgAll").value.trim(); if(!v) return $("lgAll").focus(); document.querySelectorAll("#lgRows [data-lgp]").forEach(i=>{ i.value=v; i.dataset.dirty="1"; }); toast("모든 학생 진도칸에 넣었어요 · 저장을 눌러 주세요"); });
+$("lgBooks").addEventListener("click",e=>{ const b=e.target.closest("[data-lgbook]"); if(!b) return; const ta=$("lgLesson"); ta.value=(ta.value.replace(/\s+$/,"")?ta.value.replace(/\s+$/,"")+"\n":"")+b.dataset.lgbook+" "; ta.dataset.dirty="1"; ta.focus(); try{ ta.setSelectionRange(ta.value.length,ta.value.length); }catch(_){} });
+$("lgForm").addEventListener("submit",async e=>{ e.preventDefault(); if(!db||!canWrite) return toast("보기 전용이에요");
+  const c=$("lgClass").value, d=$("lgDate").value||TODAY; if(!c) return setFS("lg","반을 골라 주세요.","bad");
+  const btn=$("lgForm").querySelector("button[type=submit]"); btn.disabled=true; setFS("lg","저장하는 중…","run");
+  try{
+    let nL=0, nP=0;
+    if($("lgLesson").dataset.dirty){ const lesson=$("lgLesson").value.trim(), n=lgNotice();
+      if(n){ if((n.lesson||"")!==lesson){ await db.collection("notices").doc(n.id).update({lesson}); nL=1; } }
+      else if(lesson){ const data={classId:c,date:d,text:"",lesson,createdAt:Date.now()}; if(me) data.by=me; await db.collection("notices").add(data); nL=1; }
+      delete $("lgLesson").dataset.dirty; }
+    for(const i of [...document.querySelectorAll("#lgRows [data-lgp][data-dirty]")]){ const sid=i.dataset.lgp, key=rid(d,sid), prev=recs[key]||{date:d,sid,status:"none",memo:"",stamps:{}};
+      const prog=i.value.trim(); if((prev.prog||"")===prog){ delete i.dataset.dirty; continue; }
+      const data=Object.assign({},prev,{prog,updatedAt:Date.now()}); recs[key]=data; await db.collection("records").doc(key).set(data); delete i.dataset.dirty; nP++; }
+    setFS("lg",nL||nP?`✅ ${nL?"수업 내용":""}${nL&&nP?" · ":""}${nP?`진도 ${nP}명`:""} 저장했어요. 학생 앱 그날 카드에 보여요.`:"바뀐 내용이 없어요.","ok");
+    renderLogRows();
+  }catch(err){ setFS("lg",(err.serverMessage||err.message||"저장하지 못했어요")+" · 다시 눌러 주세요.","bad"); }
+  finally{ btn.disabled=false; }
+});
 function renderNotices(){
   const cls=myClasses();
   const cur=$("nClass").value;
@@ -1586,7 +1654,7 @@ async function connect(){
   db.collection("students").onSnapshot(snap=>{ students=snap.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.order||0)-(b.order||0)); renderScope(); if(!(document.activeElement&&document.activeElement.matches("input,textarea,select"))) render(); });
   subscribeRecs();
   db.collection("classes").onSnapshot(snap=>{ classes=snap.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.order||0)-(b.order||0)); if(!(document.activeElement&&document.activeElement.matches("input,textarea,select"))) render(); });
-  db.collection("notices").where("date",">=",addDays(TODAY,-60)).onSnapshot(snap=>{ notices=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="notice") renderNotices(); });
+  db.collection("notices").where("date",">=",addDays(TODAY,-60)).onSnapshot(snap=>{ notices=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="notice") renderNotices(); if(view==="log"&&!(document.activeElement&&document.activeElement.matches("#lgForm input,#lgForm textarea"))) renderLog(); });
   db.collection("s_wrong").onSnapshot(snap=>{ wrongs=snap.docs.map(d=>Object.assign({id:d.id},d.data())); const ae=document.activeElement; if(view==="students"&&!(ae&&ae.matches("input:not([type=file]),textarea,select")&&ae.closest(".tform,.tpanel"))) renderStudents(); });
   db.collection("s_fees").onSnapshot(snap=>{ fees=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="students"&&!(document.activeElement&&document.activeElement.closest(".tform,#feeClassForm"))) renderStudents(); });
   db.collection("materials").onSnapshot(snap=>{ materials=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="students"&&!(document.activeElement&&document.activeElement.closest(".tform"))) renderStudents(); });
