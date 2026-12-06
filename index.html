@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="config.js"></script><meta name="sn-ver" content="2026-12-06d">
+<script src="config.js"></script><meta name="sn-ver" content="2026-12-06e">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-06d"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-06e"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>나의 수학날개</title>
@@ -502,7 +502,7 @@ function toggleStat(b){ const box=b.nextElementSibling, open=box.hidden, t=(ME.t
       + `<p class="sub" style="margin:8px 2px 0;font-size:12px">같은 날 같은 시험을 본 ${esc(st.g)} 친구들 결과예요. 1등과 내 이름만 보여요.</p>`; }
   box.hidden=!open; b.setAttribute("aria-expanded",open); b.lastElementChild.textContent=`평균 ${t.stat.avg} · 최고 ${t.stat.max} ${open?"▴":"▾"}`; }
 /* ---------- 맨 위: 학원 공지 · 이달 수업 · 달력 · 그날 카드 ---------- */
-let CAL={m:"",sel:"",noteOpen:true};
+let CAL={m:"",sel:"",noteOpen:true,cnOpen:{}};
 const pad2=n=>String(n).padStart(2,"0");
 const kDay=()=>{ const d=new Date(Date.now()+9*3600e3); return d.toISOString().slice(0,10); };
 const DOWL=["일","월","화","수","목","금","토"];
@@ -527,8 +527,13 @@ function renderTop(p){
   const all=Object.keys(M).sort().reverse().flatMap(d=>M[d].nt.filter(n=>n.cls==="전체").map(n=>n)).filter(n=>n.date>=fmtShift(today,-21));
   const an=all[0];
   const lastD=last?new Date(last+"T00:00:00"):null;
+  const cn=((p.extra&&p.extra.s_notice)||[]).filter(n=>(n.until||n.date||"")>=today&&(n.title||n.text)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0)).slice(0,3);
+  const cnHtml=cn.length?`<div class="hlab">📢 수업 공지</div>`+cn.map((n,i)=>{ const dd=new Date(n.date+"T00:00:00"), open=CAL.cnOpen[i]!==false;
+      return `<div class="hnote"><div class="t"><b>${esc(n.title||(n.text||"").split("\n")[0])}</b>${n.text&&n.title?`<button type="button" data-cn="${i}">${open?"접기 ▴":"펼치기 ▾"}</button>`:""}</div>
+        <div class="m">${dd.getMonth()+1}월 ${dd.getDate()}일 (${DOWL[dd.getDay()]}) · 선생님 공지</div>${n.text&&n.title?`<div class="x" ${open?"":"hidden"}>${esc(n.text)}</div>`:""}</div>`; }).join(""):"";
   $("hero").innerHTML=`<div><div class="hi">${esc(first)}의 수학날개</div><div class="gr">${esc(p.name)}${p.grade?" · "+esc(p.grade):""}${p.className?" · "+esc(p.className):""}</div></div>
     <div class="hbox">
+      ${cnHtml}
       ${an?`<div class="hlab">학원 공지</div><div class="hnote"><div class="t"><b>${esc((an.text||an.lesson||"").split("\n")[0])}</b><button type="button" id="hnT">${CAL.noteOpen?"접기 ▴":"펼치기 ▾"}</button></div>
         <div class="m">학원 전체 · ${+an.date.slice(5,7)}월 ${+an.date.slice(8)}일 (${DOWL[new Date(an.date+"T00:00:00").getDay()]})</div>
         <div class="x" ${CAL.noteOpen?"":"hidden"}>${esc([(an.text||"").split("\n").slice(1).join("\n"),an.lesson||""].filter(Boolean).join("\n").trim()||(an.text||""))}</div></div>`:""}
@@ -536,6 +541,7 @@ function renderTop(p){
         <div><small>최근 수업</small><b class="d">${lastD?`${lastD.getMonth()+1}월 ${lastD.getDate()}일 (${DOWL[lastD.getDay()]})`:"아직 없어요"}</b></div></div>
     </div>`;
   const hb=$("hnT"); if(hb) hb.onclick=()=>{ CAL.noteOpen=!CAL.noteOpen; renderTop(p); };
+  $("hero").querySelectorAll("[data-cn]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.cn; CAL.cnOpen[i]=CAL.cnOpen[i]===false; renderTop(p); });
   drawCal(p,M,days,today); drawDay(p,M);
 }
 function fmtShift(d,n){ const x=new Date(d+"T00:00:00"); x.setDate(x.getDate()+n); return x.getFullYear()+"-"+pad2(x.getMonth()+1)+"-"+pad2(x.getDate()); }
