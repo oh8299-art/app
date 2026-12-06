@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="숙제체크"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-06f">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-06g">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-06f"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-06g"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개 숙제체크</title>
@@ -324,14 +324,14 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 <div class="wrap locked">
   <header>
     <div class="brand"><h1>수학날개 <span>숙제체크</span></h1><div class="who-bar"><span id="whoName"></span><button id="logoutT" hidden>나가기</button><span class="sync" id="sync">불러오는 중…</span></div></div>
-    <div class="tabs" role="tablist" style="grid-template-columns:repeat(6,1fr)">
+    <div class="tabs" role="tablist" style="grid-template-columns:repeat(4,1fr)">
       <button role="tab" id="tab-day" aria-selected="true">오늘</button>
-      <button role="tab" id="tab-week" aria-selected="false">주간</button>
+      <button role="tab" id="tab-week" aria-selected="false" hidden>주간</button>
       <button role="tab" id="tab-log" aria-selected="false">수업일지</button>
       <button role="tab" id="tab-rank" aria-selected="false" hidden>숙제왕</button>
       <button role="tab" id="tab-notice" aria-selected="false">숙제 공지</button>
       <button role="tab" id="tab-students" aria-selected="false">반·학생</button>
-      <button role="tab" id="tab-exam" aria-selected="false">시험지</button>
+      <button role="tab" id="tab-exam" aria-selected="false" hidden>시험지</button>
     </div>
     <div class="scope" id="scope" aria-label="보는 범위"></div>
   </header>
@@ -359,6 +359,18 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
         <button class="iconbtn" id="nextDay" aria-label="다음 날">›</button>
         <button class="todaybtn" id="goToday">오늘</button>
       </div>
+      <details class="form" id="tsBox" open>
+        <summary style="cursor:pointer;font:700 15px var(--f-body);list-style:none;display:flex;align-items:center;gap:8px"><span>📝 테스트 점수 한 번에 넣기<br><small class="hint" style="font-weight:400">반이나 학년을 고르고 점수만 쭉 쓰면 돼요</small></span><span style="margin-left:auto" class="hint">▾</span></summary>
+        <form class="tform" id="tsForm" novalidate style="margin-top:10px">
+          <select class="w2 tsel" id="tsWho" aria-label="반 또는 학년" style="max-width:none"></select>
+          <input class="w2" id="tsDate" type="date" aria-label="날짜">
+          <input class="w3" id="tsTitle" list="tsTitles" placeholder="시험 이름 (예: 3-2 단원평가 1회)" aria-label="시험 이름" autocomplete="off"><datalist id="tsTitles"></datalist>
+          <input class="w1" id="tsTotal" type="number" inputmode="numeric" min="1" placeholder="만점" aria-label="만점" value="100">
+          <div class="w4" id="tsRows"></div>
+          <button class="act w4" type="submit">점수 저장</button><p class="fmsg w4" id="fs-ts"></p>
+          <p class="hint w4" style="margin:0">점수를 비워 둔 학생(결석 등)은 저장하지 않아요. 같은 날·같은 시험 이름으로 이미 넣은 점수는 칸에 미리 채워지고, 고치면 그대로 바뀌어요. <b>시험 이름을 똑같이</b> 써야 학생 앱에서 학년 통계로 묶여요 (예전에 쓴 이름은 칸을 누르면 골라 쓸 수 있어요).</p>
+        </form>
+      </details>
       <details class="form" id="cmBox">
         <summary style="cursor:pointer;font:700 15px var(--f-body);list-style:none;display:flex;align-items:center;gap:8px"><span>📚 수업 자료 올리기<br><small class="hint" style="font-weight:400">수업 끝나고 사진·PDF를 반 학생 모두에게 한 번에</small></span><span style="margin-left:auto" class="hint">▾</span></summary>
         <form class="tform" id="cmForm" novalidate style="margin-top:10px">
@@ -375,18 +387,7 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
         <summary style="cursor:pointer;font:700 15px var(--f-body);list-style:none;display:flex;align-items:center;gap:8px"><span>💬 학생 메모 <b id="msgNew" class="msgnew" hidden></b><br><small class="hint" style="font-weight:400">학생이 선생님께 쓴 이야기·질문에 답해요</small></span><span style="margin-left:auto" class="hint">▾</span></summary>
         <div id="msgList" style="margin-top:8px"></div>
       </details>
-      <details class="form" id="tsBox">
-        <summary style="cursor:pointer;font:700 15px var(--f-body);list-style:none;display:flex;align-items:center;gap:8px"><span>📝 테스트 점수 한 번에 넣기<br><small class="hint" style="font-weight:400">반이나 학년을 고르고 점수만 쭉 쓰면 돼요</small></span><span style="margin-left:auto" class="hint">▾</span></summary>
-        <form class="tform" id="tsForm" novalidate style="margin-top:10px">
-          <select class="w2 tsel" id="tsWho" aria-label="반 또는 학년" style="max-width:none"></select>
-          <input class="w2" id="tsDate" type="date" aria-label="날짜">
-          <input class="w3" id="tsTitle" list="tsTitles" placeholder="시험 이름 (예: 3-2 단원평가 1회)" aria-label="시험 이름" autocomplete="off"><datalist id="tsTitles"></datalist>
-          <input class="w1" id="tsTotal" type="number" inputmode="numeric" min="1" placeholder="만점" aria-label="만점" value="100">
-          <div class="w4" id="tsRows"></div>
-          <button class="act w4" type="submit">점수 저장</button><p class="fmsg w4" id="fs-ts"></p>
-          <p class="hint w4" style="margin:0">점수를 비워 둔 학생(결석 등)은 저장하지 않아요. 같은 날·같은 시험 이름으로 이미 넣은 점수는 칸에 미리 채워지고, 고치면 그대로 바뀌어요. <b>시험 이름을 똑같이</b> 써야 학생 앱에서 학년 통계로 묶여요 (예전에 쓴 이름은 칸을 누르면 골라 쓸 수 있어요).</p>
-        </form>
-      </details>
+      <div hidden id="hwOff"><!-- 숙제체크(제출·피드백 단계)는 쓰지 않아요 -->
       <div class="summary">
         <div class="bar" id="bar"></div>
         <div class="chips" id="chips"></div>
@@ -398,6 +399,7 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
       <div class="tsum" id="tsum" hidden></div>
       <div class="backlog" id="backlog" hidden></div>
       <div class="list" id="list"></div>
+      </div>
     </div>
   </section>
 
@@ -600,7 +602,7 @@ function findFilter(list){ return list.filter(s=> nameHit(s.name) && (findCls===
 function hlName(name){ const q=findQ.trim(); const n=esc(name||""); if(!q||/^[ㄱ-ㅎ]+$/.test(q)) return n; const i=String(name).indexOf(q); return i<0?n:esc(name.slice(0,i))+`<mark class="hl">${esc(q)}</mark>`+esc(name.slice(i+q.length)); }
 function renderFindbar(){
   const fb=$("findbar"); if(!fb) return;
-  fb.hidden=!["day","week","students"].includes(view);
+  fb.hidden=view!=="students";
   const base=students.filter(inScope);
   const cls=classes.filter(c=>base.some(s=>s.classId===c.id));
   const none=base.filter(s=>!(s.classId&&className(s.classId))).length;
@@ -1235,7 +1237,7 @@ let view="day";
 function render(){ renderFindbar(); if(view==="day"){ renderDay(); if(!(document.activeElement&&document.activeElement.closest("#cmForm"))) renderCM(); if(!(document.activeElement&&document.activeElement.closest("#tsForm"))) renderTS(); } else if(view==="week") renderWeek(); else if(view==="rank") renderRank(); else if(view==="log"){ if(lgv==="pg"){ if(!(document.activeElement&&document.activeElement.closest("#tocPanel"))) renderPG(); } else if(!(document.activeElement&&document.activeElement.matches("#lgForm input,#lgForm textarea"))) renderLog(); } else if(view==="notice"){ renderNotices(); if(!(document.activeElement&&document.activeElement.closest("#snForm"))) renderSN(); } else if(view==="exam") renderExam(); else renderStudents(); }
 function show(v){
   if(EXAM_ONLY) v="exam";
-  if(v==="rank") v="log"; if(v==="log") setTimeout(()=>applyLgv(),0);
+  if(v==="rank") v="log"; if(!EXAM_ONLY&&(v==="week"||v==="exam")) v="day"; if(v==="log") setTimeout(()=>applyLgv(),0);
   view=v; ["day","week","rank","log","notice","students","exam"].forEach(k=>{ $("v-"+k).hidden=k!==v; $("tab-"+k).setAttribute("aria-selected",k===v); });
   if(!EXAM_ONLY) try{ localStorage.setItem("hw-tab",v); }catch(e){}
   render();
