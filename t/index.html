@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="숙제체크"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-06j">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-07b">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-06j"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-07b"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개 숙제체크</title>
@@ -217,6 +217,19 @@ table.pg td.c{padding:3px}
 .mth .bub small{display:block;font-size:11px;opacity:.7;margin-top:2px}
 .mth .bub.st{background:var(--sunk)}.mth .bub.tc{background:var(--accent);color:var(--accent-ink);margin-left:auto}
 .mth textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px;font:14px var(--f-body);min-height:56px}
+.redate{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:3px 6px;font:13px var(--f-body);margin:0 4px}
+.tt{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.tth{display:flex;align-items:center;gap:8px;margin-bottom:10px}.tth h3{margin:0;font-size:17px;flex:1}.tth button{border:0;background:var(--sunk);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--f-body);cursor:pointer}
+.ttg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.ttd{background:var(--sunk);border-radius:12px;padding:6px;min-height:70px;display:flex;flex-direction:column;gap:4px}
+.ttd>b{text-align:center;font-size:13px;color:var(--muted)}.ttd.today{background:var(--accent);}.ttd.today>b{color:var(--accent-ink)}
+.tts{background:var(--surface);border-radius:8px;padding:5px 6px;font-size:12px;line-height:1.3}.tts small{display:block;color:var(--muted);font-variant-numeric:tabular-nums}
+.ttd.today .tts{background:rgba(255,255,255,.92);color:#16213e}
+.ttnow{font-size:14px;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:var(--sunk)}.ttnow b{color:var(--accent)}
+@media (max-width:620px){.ttg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ttedit{display:flex;flex-direction:column;gap:8px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.ttedit input,.ttedit select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 8px;font:14px var(--f-body);min-width:0}
+.ttrow{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}.ttrow span{flex:1}
 .findbar{position:sticky;top:0;z-index:15;background:var(--bg);padding:8px 0;display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
 .findbar .fq{position:relative}
 .findbar input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:11px 40px 11px 14px;font:16px var(--f-body)}
@@ -355,6 +368,7 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 
   <section id="v-day">
     <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="tt" id="ttBox"></div>
       <div class="datebar">
         <button class="iconbtn" id="prevDay" aria-label="이전 날">‹</button>
         <div class="d" id="dayLabel"></div>
@@ -463,15 +477,6 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 
   <section id="v-notice" hidden>
     <div style="display:flex;flex-direction:column;gap:12px">
-      <form class="form" id="snForm" novalidate>
-        <h3>📢 수업 공지 보내기 <small class="hint" style="font-weight:400">고른 학생의 앱 맨 위(달력 위)에 떠요</small></h3>
-        <div class="frow"><select id="snClass" aria-label="반"></select><select id="snDays" aria-label="보여 줄 기간"><option value="3">3일 동안</option><option value="7" selected>7일 동안</option><option value="14">14일 동안</option><option value="30">30일 동안</option></select></div>
-        <div id="snKids" style="display:flex;flex-wrap:wrap;gap:6px"></div>
-        <input id="snTitle" placeholder="제목 (예: 다음 주 화요일 보강 안내)" aria-label="공지 제목" autocomplete="off">
-        <textarea id="snText" placeholder="내용 (예: 12월 15일 화요일은 휴강이고, 16일 수요일 4시에 보강합니다.)" aria-label="공지 내용" style="min-height:70px"></textarea>
-        <button class="act" type="submit">공지 보내기</button><p class="fmsg" id="fs-sn"></p>
-        <div id="snList"></div>
-      </form>
       <form class="form" id="noticeForm">
         <h3>반별 숙제 공지 · 수업 일지</h3>
         <div class="frow"><select id="nClass" aria-label="반"></select><input id="nDate" type="date" aria-label="날짜"></div>
@@ -485,6 +490,15 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
         <p class="hint">올린 공지는 그 반 학생들의 '나의 수학날개' 앱 맨 위에 바로 보여요.</p>
       </form>
       <div class="list" id="nlist"></div>
+      <form class="form" id="snForm" novalidate>
+        <h3>📢 수업 공지 보내기 <small class="hint" style="font-weight:400">고른 학생의 앱 맨 위(달력 위)에 떠요</small></h3>
+        <div class="frow"><select id="snClass" aria-label="반"></select><select id="snDays" aria-label="보여 줄 기간"><option value="3">3일 동안</option><option value="7" selected>7일 동안</option><option value="14">14일 동안</option><option value="30">30일 동안</option></select></div>
+        <div id="snKids" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        <input id="snTitle" placeholder="제목 (예: 다음 주 화요일 보강 안내)" aria-label="공지 제목" autocomplete="off">
+        <textarea id="snText" placeholder="내용 (예: 12월 15일 화요일은 휴강이고, 16일 수요일 4시에 보강합니다.)" aria-label="공지 내용" style="min-height:70px"></textarea>
+        <button class="act" type="submit">공지 보내기</button><p class="fmsg" id="fs-sn"></p>
+        <div id="snList"></div>
+      </form>
     </div>
   </section>
 
@@ -650,7 +664,7 @@ function renderScope(){
   if(scope!=="all"&&!teacherIds().includes(scope)) scope="all";
   el.innerHTML=[["all","전체"]].concat(teacherIds().map(id=>[id,id===me?"내 수업만":tName(id)])).map(([k,l])=>`<button data-sc="${k}" aria-pressed="${scope===k}">${esc(l)}</button>`).join("");
 }
-$("scope").addEventListener("click",e=>{ const b=e.target.closest("[data-sc]"); if(!b) return; scope=b.dataset.sc; filter="all"; if(isOwner) try{ localStorage.setItem("hc-scope",scope); }catch(_){} renderScope(); render(); if(typeof renderCM==="function") renderCM(); if(typeof renderTS==="function") renderTS(); });
+$("scope").addEventListener("click",e=>{ const b=e.target.closest("[data-sc]"); if(!b) return; scope=b.dataset.sc; filter="all"; if(isOwner) try{ localStorage.setItem("hc-scope",scope); }catch(_){} renderScope(); render(); renderTT(); if(typeof renderCM==="function") renderCM(); if(typeof renderTS==="function") renderTS(); });
 
 /* ---------- 숙제왕 points (this month) ---------- */
 let rankPeriod="month", rankScope="all";
@@ -1219,7 +1233,7 @@ function matPanel(s){
       <label class="file">PDF·사진 파일 ${assetsApi?"(여러 개 선택 가능, 파일당 10MB까지)":"(이 계정은 파일을 올릴 수 없어요)"}<br><input id="mf-${s.id}" type="file" accept="application/pdf,image/*" multiple ${assetsApi?"":"disabled"}></label><b id="pf-mf-${s.id}" style="color:var(--s-done);grid-column:1/-1"></b>
       <button class="act w4" type="submit">자료 올리기</button><p class="fmsg w4" id="fs-mf-${s.id}"></p>
     </form>
-    ${list.length?list.map(m=>`<div class="titem"><div>${esc(m.title)} <small>${esc(m.date.slice(5).replace("-","/"))}${m.memo?" · "+esc(m.memo):""}</small></div><span></span><button class="danger" data-mdel="${m.id}">삭제</button>${(m.files||[]).length?`<div class="thumbs">${m.files.map(f=>fileTile(f,m.title)).join("")}</div>`:""}</div>`).join(""):`<p class="hint">아직 올린 자료가 없어요. 분석표 PDF나 사진을 올리면 그 학생 앱 '자료'에 보여요.</p>`}
+    ${list.length?list.map(m=>`<div class="titem"><div>${esc(m.title)} <input type="date" class="redate" data-redate="materials" data-rid="${m.id}" value="${esc(m.date)}" aria-label="날짜 고치기"><small>${m.memo?esc(m.memo):""}</small></div><span></span><button class="danger" data-mdel="${m.id}">삭제</button>${(m.files||[]).length?`<div class="thumbs">${m.files.map(f=>fileTile(f,m.title)).join("")}</div>`:""}</div>`).join(""):`<p class="hint">아직 올린 자료가 없어요. 분석표 PDF나 사진을 올리면 그 학생 앱 '자료'에 보여요.</p>`}
   </div>`;
 }
 const STUDENT_APP="https://oh8299-art.github.io/app/";
@@ -1237,7 +1251,7 @@ function testPanel(s){
       <label class="file">시험지 사진 ${assetsApi?"":"(이 계정은 사진을 올릴 수 없어요)"}<br><input id="tp-${s.id}" type="file" accept="image/*" multiple ${assetsApi?"":"disabled"}><b id="pf-tp-${s.id}" style="color:var(--s-done);grid-column:1/-1"></b></label>
       <button class="act w4" type="submit">테스트 결과 추가</button><p class="fmsg w4" id="fs-tp-${s.id}"></p>
     </form>
-    ${list.length?list.map(t=>`<div class="titem"><div>${esc(t.title)} <small>${esc(t.date.slice(5).replace("-","/"))}${t.memo?" · "+esc(t.memo):""}</small></div><b>${esc(t.score)}${t.total?"/"+esc(t.total):""}</b><button class="danger" data-tdel="${t.id}">삭제</button>${(t.photos||[]).length?`<div class="thumbs">${t.photos.map(id=>`<a href="#" data-fopen="${esc(id)}"><img data-fid="${esc(id)}" alt="${esc(t.title)} 사진"></a>`).join("")}</div>`:""}</div>`).join(""):`<p class="hint">아직 테스트 기록이 없어요.</p>`}
+    ${list.length?list.map(t=>`<div class="titem"><div>${esc(t.title)} <input type="date" class="redate" data-redate="tests" data-rid="${t.id}" value="${esc(t.date)}" aria-label="날짜 고치기"><small>${t.memo?esc(t.memo):""}</small></div><b>${esc(t.score)}${t.total?"/"+esc(t.total):""}</b><button class="danger" data-tdel="${t.id}">삭제</button>${(t.photos||[]).length?`<div class="thumbs">${t.photos.map(id=>`<a href="#" data-fopen="${esc(id)}"><img data-fid="${esc(id)}" alt="${esc(t.title)} 사진"></a>`).join("")}</div>`:""}</div>`).join(""):`<p class="hint">아직 테스트 기록이 없어요.</p>`}
   </div>`;
 }
 
@@ -1399,6 +1413,53 @@ $("pgView").addEventListener("click",async e=>{
     try{ await db.collection("s_prog").doc(g.id).update({marks,done,date:pgDate||TODAY}); }catch(err){ handleWriteErr(err); } return; }
 });
 
+
+/* ---------- 날짜 고치기 (자료·테스트·숙제 공지) ---------- */
+document.addEventListener("change",async e=>{ const i=e.target.closest("input.redate"); if(!i) return; if(!db||!canWrite) return toast("보기 전용이에요");
+  const col=i.dataset.redate, id=i.dataset.rid, nd=i.value; if(!nd) return;
+  const arr=col==="materials"?materials:col==="tests"?tests:notices, it=arr.find(x=>x.id===id); if(!it||it.date===nd) return;
+  let ids=[id];
+  if(col!=="notices"){ const sib=arr.filter(x=>x.id!==id&&x.date===it.date&&String(x.title||"")===String(it.title||""));
+    if(sib.length&&confirm(`같은 날(${md(it.date)}) 같은 이름으로 올린 다른 학생 ${sib.length}명 것도 ${md(nd)}로 함께 바꿀까요?\n\n확인 = 모두 바꾸기 / 취소 = 이 학생만`)) ids=ids.concat(sib.map(x=>x.id)); }
+  try{ for(const x of ids) await db.collection(col).doc(x).update({date:nd}); toast(`날짜를 ${md(nd)}로 고쳤어요${ids.length>1?` (${ids.length}명)`:""}`); }
+  catch(err){ handleWriteErr(err); }
+});
+/* ---------- 내 시간표 ---------- */
+let timetables=[], ttEdit=false;
+const TTD=["월","화","수","목","금","토"];
+function ttOwner(){ return isOwner&&scope!=="all"&&scope!=="none"?scope:me; }
+function renderTT(){
+  const box=$("ttBox"); if(!box||!me) return;
+  const who=ttOwner(), doc=timetables.find(t=>t.id===who)||{slots:[]}, slots=(doc.slots||[]).slice().sort((a,b)=>(a.d-b.d)||String(a.s).localeCompare(String(b.s)));
+  const nm=who==="owner"?"원장님":((teachers.find(t=>t.id===who)||{}).name||"")+" 선생님";
+  const td=new Date(Date.now()+9*3600e3).getUTCDay(), tIdx=td===0?-1:td-1, now=new Date(), hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const todays=slots.filter(x=>x.d===tIdx), nx=todays.find(x=>(x.e||x.s)>=hm);
+  let h=`<div class="tth"><h3>🗓️ ${esc(nm)} 시간표</h3><button type="button" id="ttEditBtn">${ttEdit?"닫기":"✏️ 고치기"}</button></div>`;
+  h+=`<div class="ttnow">${tIdx<0?"오늘은 일요일이에요. 푹 쉬세요 🙂":todays.length?`오늘 수업 <b>${todays.length}개</b>${nx?` · ${nx.s<=hm?"지금":"다음"} <b>${esc(nx.s)} ${esc(nx.t)}</b>`:" · 오늘 수업 끝!"}`:"오늘은 수업이 없어요."}</div>`;
+  h+=`<div class="ttg">${TTD.map((dn,i)=>`<div class="ttd ${i===tIdx?"today":""}"><b>${dn}</b>${slots.filter(x=>x.d===i).map(x=>`<div class="tts">${esc(x.t)}<small>${esc(x.s)}${x.e?"~"+esc(x.e):""}</small></div>`).join("")}</div>`).join("")}</div>`;
+  if(!slots.length&&!ttEdit) h+=`<p class="hint" style="margin:8px 0 0">아직 시간표가 없어요. ✏️ 고치기를 눌러 수업을 넣어 주세요.</p>`;
+  if(ttEdit){ const cls=myClasses();
+    h+=`<div class="ttedit"><div style="display:flex;flex-wrap:wrap;gap:6px" id="ttDays">${TTD.map((dn,i)=>`<button type="button" class="ghost" data-ttd="${i}" aria-pressed="false" style="padding:6px 12px">${dn}</button>`).join("")}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px"><input type="time" id="ttS" aria-label="시작" value="15:00"><input type="time" id="ttE" aria-label="끝" value="16:30"><input id="ttT" list="ttCls" placeholder="수업 이름 (예: 4학년 월수반)" aria-label="수업 이름"><datalist id="ttCls">${cls.map(c=>`<option value="${esc(c.name)}"></option>`).join("")}</datalist></div>
+      <button type="button" class="act" id="ttAdd">＋ 시간표에 넣기</button>
+      <div>${slots.map(x=>`<div class="ttrow"><span><b>${TTD[x.d]}</b> ${esc(x.s)}${x.e?"~"+esc(x.e):""} · ${esc(x.t)}</span><button type="button" class="danger" data-ttdel="${esc(x.k)}">빼기</button></div>`).join("")}</div></div>`; }
+  box.innerHTML=h;
+}
+async function ttSave(slots){ const who=ttOwner(); try{ await db.collection("timetables").doc(who).set({slots,updatedAt:Date.now()}); }catch(err){ handleWriteErr(err); } }
+document.addEventListener("click",async e=>{
+  if(e.target.closest("#ttEditBtn")){ ttEdit=!ttEdit; renderTT(); return; }
+  const dd=e.target.closest("[data-ttd]"); if(dd){ const on=dd.getAttribute("aria-pressed")!=="true"; dd.setAttribute("aria-pressed",on); dd.style.background=on?"var(--accent)":""; dd.style.color=on?"var(--accent-ink)":""; return; }
+  if(e.target.closest("#ttAdd")){ if(!db||!canWrite) return toast("보기 전용이에요");
+    const days=[...document.querySelectorAll("[data-ttd][aria-pressed=true]")].map(b=>+b.dataset.ttd), st=$("ttS").value, en=$("ttE").value, t=$("ttT").value.trim();
+    if(!days.length) return toast("요일을 골라 주세요"); if(!st) return toast("시작 시간을 넣어 주세요"); if(!t) return toast("수업 이름을 써 주세요");
+    const who=ttOwner(), cur=((timetables.find(x=>x.id===who)||{}).slots||[]).slice();
+    days.forEach((d,i)=>cur.push({k:"k"+Date.now().toString(36)+i,d,s:st,e:en,t}));
+    const loc=timetables.find(x=>x.id===who); if(loc) loc.slots=cur; else timetables.push({id:who,slots:cur});
+    renderTT(); await ttSave(cur); toast("시간표에 넣었어요"); return; }
+  const del=e.target.closest("[data-ttdel]"); if(del){ if(!db||!canWrite) return toast("보기 전용이에요");
+    const who=ttOwner(), cur=((timetables.find(x=>x.id===who)||{}).slots||[]).filter(x=>x.k!==del.dataset.ttdel);
+    const loc=timetables.find(x=>x.id===who); if(loc) loc.slots=cur; renderTT(); await ttSave(cur); return; }
+});
 /* ---------- 학생 메모 (학생 ↔ 선생님) ---------- */
 let msgs=[], msgOpen=null;
 const myLabel=()=>me==="owner"?"원장님":(((teachers.find(t=>t.id===me)||{}).name||"")+" 선생님").trim();
@@ -1518,7 +1579,7 @@ function renderNotices(){
   renderBooks(); renderAttBox();
   const ids=new Set(cls.map(c=>c.id).concat(["all"]));
   const list=notices.filter(n=>isOwner||ids.has(n.classId)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.createdAt||0)-(a.createdAt||0)).slice(0,40);
-  $("nlist").innerHTML = list.length ? list.map(n=>{ const d=parse(n.date); return `<div class="nitem"><div class="nh"><span class="cls">${esc(n.classId==="all"?"전체 학생":(className(n.classId)||"삭제된 반"))}</span><b>${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]})</b><span style="flex:1"></span>${pendingNoticeDel===n.id?`<button class="danger" data-ndel="yes" data-nid="${n.id}">정말 삭제</button><button class="ghost" data-ndel="no">취소</button>`:`<button class="danger" data-ndel="ask" data-nid="${n.id}">삭제</button>`}</div>${n.text?`<div class="txt">📝 ${esc(n.text)}</div>`:""}${n.lesson?`<div class="txt" style="color:var(--muted)">📘 ${esc(n.lesson)}</div>`:""}</div>`; }).join("")
+  $("nlist").innerHTML = list.length ? list.map(n=>{ const d=parse(n.date); return `<div class="nitem"><div class="nh"><span class="cls">${esc(n.classId==="all"?"전체 학생":(className(n.classId)||"삭제된 반"))}</span><input type="date" class="redate" data-redate="notices" data-rid="${n.id}" value="${esc(n.date)}" aria-label="날짜 고치기"><b class="hint" style="font-weight:600">${DOW[d.getDay()]}</b><span style="flex:1"></span>${pendingNoticeDel===n.id?`<button class="danger" data-ndel="yes" data-nid="${n.id}">정말 삭제</button><button class="ghost" data-ndel="no">취소</button>`:`<button class="danger" data-ndel="ask" data-nid="${n.id}">삭제</button>`}</div>${n.text?`<div class="txt">📝 ${esc(n.text)}</div>`:""}${n.lesson?`<div class="txt" style="color:var(--muted)">📘 ${esc(n.lesson)}</div>`:""}</div>`; }).join("")
     : `<div class="empty">${cls.length?"아직 올린 숙제 공지가 없어요.":"먼저 '반·학생' 탭에서 반을 만들고 학생을 넣어 주세요. 반이 없어도 '전체 학생'으로 공지할 수 있어요."}</div>`;
 }
 let pendingNoticeDel=null, pendingClassDel=null, pendingTDel=null;
@@ -1881,6 +1942,7 @@ async function connect(){
   db.collection("classes").onSnapshot(snap=>{ classes=snap.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.order||0)-(b.order||0)); if(!(document.activeElement&&document.activeElement.matches("input,textarea,select"))) render(); });
   db.collection("notices").where("date",">=",addDays(TODAY,-60)).onSnapshot(snap=>{ notices=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="notice") renderNotices(); if(view==="log"&&!(document.activeElement&&document.activeElement.matches("#lgForm input,#lgForm textarea"))) renderLog(); });
   db.collection("s_wrong").onSnapshot(snap=>{ wrongs=snap.docs.map(d=>Object.assign({id:d.id},d.data())); const ae=document.activeElement; if(view==="students"&&!(ae&&ae.matches("input:not([type=file]),textarea,select")&&ae.closest(".tform,.tpanel"))) renderStudents(); });
+  db.collection("timetables").onSnapshot(snap=>{ timetables=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(!(document.activeElement&&document.activeElement.closest("#ttBox"))) renderTT(); });
   db.collection("books").onSnapshot(snap=>{ books=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="log"&&lgv==="pg"&&!(document.activeElement&&document.activeElement.closest("#tocPanel"))) renderPG(); });
   db.collection("s_prog").onSnapshot(snap=>{ progs=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="log"&&lgv==="pg"&&!(document.activeElement&&document.activeElement.closest("#tocPanel"))) renderPG(); });
   db.collection("s_msg").onSnapshot(snap=>{ msgs=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(!(document.activeElement&&document.activeElement.closest("#msgList"))) renderMsgs(); });
