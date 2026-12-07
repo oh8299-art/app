@@ -10,7 +10,7 @@ var OWNER_CODE = "0000";
 
 /* ===== 수학날개 서버 핵심 로직 (구글 Apps Script / 테스트 서버 공용) ===== */
 var COLS = ["students", "records", "classes", "notices", "tests", "materials", "teachers", "s_fees", "s_wrong", "books", "s_prog", "s_msg"];
-var OWNER_ONLY = { teachers: 1 };
+var OWNER_ONLY = { teachers: 1, consults: 1 }; // consults: 학부모 상담(원장님만)
 /* 새 기능은 이름만 정하면 따로 서버를 고치지 않아도 저장돼요. 's_' 로 시작하는 곳은 학생 앱에도 보여요. */
 function validCol_(c) { return /^[a-z][a-z0-9_]{1,30}$/.test(String(c || "")); }
 function allCols_(store) { var set = {}; COLS.forEach(function (c) { set[c] = 1; }); (store.listCols ? store.listCols() : []).forEach(function (c) { if (validCol_(c)) set[c] = 1; }); return Object.keys(set); }
@@ -182,7 +182,7 @@ function handle(store, req) {
     out.materials = asList_(store.getAll("materials"));
     out.teachers = asList_(store.getAll("teachers")).map(function (t) { var o = { id: t.id, name: t.name, order: t.order }; if (who.role === "owner") o.code = t.code; return o; });
     out.data = {};
-    allCols_(store).forEach(function (c) { if (c === "qbank") return; out.data[c] = out[c] || asList_(store.getAll(c)); });
+    allCols_(store).forEach(function (c) { if (c === "qbank") return; if (c === "consults" && who.role !== "owner") return; out.data[c] = out[c] || asList_(store.getAll(c)); });
     return out;
   }
 
@@ -248,7 +248,7 @@ function handle(store, req) {
   if (op === "addMany") {
     var mcol = String(req.col || ""), items = req.items || [];
     if (!validCol_(mcol)) return { error: "bad_col", message: "알 수 없는 저장 위치예요." };
-    if (OWNER_ONLY[mcol] || mcol === "students") return { error: "forbidden", message: "여기에는 한꺼번에 저장할 수 없어요." };
+    if ((OWNER_ONLY[mcol] && who.role !== "owner") || mcol === "students" || mcol === "teachers") return { error: "forbidden", message: "여기에는 한꺼번에 저장할 수 없어요." };
     if (!items.length || items.length > 80) return { error: "bad_items", message: "한 번에 80개까지 저장할 수 있어요." };
     return store.withLock(function () {
       var ids = [], datas = [], now = Date.now();
