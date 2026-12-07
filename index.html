@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="config.js"></script><meta name="sn-ver" content="2026-12-06h">
+<script src="config.js"></script><meta name="sn-ver" content="2026-12-07a">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-06h"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-07a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>나의 수학날개</title>
@@ -332,7 +332,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
       </section>
       <div class="me" id="me" hidden></div>
       <section id="feeSec" hidden><h2>교재비</h2><div class="card" id="fees"></div></section>
-      <section><h2>숙제 안내</h2><div class="nlist" id="notices"></div></section>
+      <section hidden><h2>숙제 안내</h2><div class="nlist" id="notices"></div></section>
       <section id="wSec"><div class="shead"><h2>📒 나의 오답 노트</h2><span class="sub" id="wCnt"></span></div>
         <div class="wbox">
           <div class="wstat"><div><b id="wLeft">0</b><small>남은 오답</small></div><div><b id="wHalf">0</b><small>한 번 맞힘</small></div><div><b id="wDone">0</b><small>클리어 🏆</small></div></div>
@@ -645,13 +645,11 @@ function drawDay(p,M){
   const d=new Date(ds+"T00:00:00"), title=`${d.getMonth()+1}월 ${d.getDate()}일 ${DOWL[d.getDay()]}요일`;
   const nts=x.nt.filter(n=>n.cls!=="전체"), lessons=nts.filter(n=>n.lesson), hwN=nts.filter(n=>n.text), r=x.hw;
   let h=`<h3>${title}</h3>`, any=false;
-  if(lessons.length){ any=true; h+=`<div class="dsec"><div class="dh">📖 수업 내용</div><div class="tx">${lessons.map(n=>esc(n.lesson)).join("\n")}</div></div>`; }
+  if(nts.length){ any=true; const tdy=kDay();
+    h+=`<div class="dsec"><div class="dh">📝 숙제 · 배운 내용</div><div class="nlist">${nts.map(n=>`<div class="notice"><div class="nd">${n.date>=tdy?`<span class="today">새 숙제</span>`:""}${n.cls?esc(n.cls):""}</div>${n.text?`<div class="nt">${esc(n.text)}</div>`:""}${n.lesson?`<div class="nl"><b>📘 오늘 배운 내용</b> ${esc(n.lesson)}</div>`:""}</div>`).join("")}</div></div>`; }
+  if(r&&(r.att||r.memo)){ any=true; h+=`<div class="dsec"><div class="dh">⭐ 수업 태도${r.memo?" · 선생님 한마디":""}</div>${r.att?`<span class="att" aria-label="수업 태도 별 ${r.att}개" style="margin:0;font-size:20px">${"★".repeat(r.att)}<i>${"★".repeat(5-r.att)}</i></span>`:""}${r.memo?`<div class="tx" style="color:var(--muted)">💬 ${esc(r.memo)}</div>`:""}</div>`; }
   const dp=dayProgHtml(p,ds);
   if(dp||(r&&r.prog)){ any=true; h+=`<div class="dsec"><div class="dh">🚩 이날 진도</div>${dp}${r&&r.prog?`<div class="tx">${esc(r.prog)}</div>`:""}</div>`; }
-  if(r&&r.att&&!hwN.length&&!(r.status&&r.status!=="none")){ any=true; h+=`<div class="dsec"><div class="dh">⭐ 수업 태도</div><span class="att" aria-label="수업 태도 별 ${r.att}개" style="margin:0;font-size:20px">${"★".repeat(r.att)}<i>${"★".repeat(5-r.att)}</i></span></div>`; }
-  else if(hwN.length||(r&&(r.status&&r.status!=="none"||r.memo))){ any=true; const s=r?(ST[r.status]||ST.none):null;
-    h+=`<div class="dsec"><div class="dh">📝 숙제</div>${hwN.length?`<div class="tx">${hwN.map(n=>esc(n.text)).join("\n")}</div>`:""}
-      ${r?`<div class="row" style="flex-wrap:wrap">${r.att?`<span class="att" aria-label="수업 태도 별 ${r.att}개"><small>수업 태도</small>${"★".repeat(r.att)}<i>${"★".repeat(5-r.att)}</i></span>`:""}</div>${r.memo?`<div class="tx" style="color:var(--muted)">💬 ${esc(r.memo)}</div>`:""}`:""}</div>`; }
   if(x.ts.length){ any=true; h+=`<div class="dsec"><div class="dh">📄 테스트</div>${x.ts.map(t=>`<div class="row"><span class="tag t">시험</span><span class="n">${esc(t.title||"테스트")}${t.memo?`<br><small style="color:var(--muted)">${esc(t.memo)}</small>`:""}${t.stat&&t.stat.rank?`<br><small style="color:var(--accent);font-weight:700">📊 ${esc(t.stat.g)} ${t.stat.n}명 중 ${t.stat.rank}등 · 평균 ${t.stat.avg}점</small>`:""}</span><span class="s">${esc(t.score??"")}${t.total>0?`<small>/${esc(t.total)}</small>`:""}</span></div>`).join("")}</div>`; }
   if(x.mt.length){ any=true; h+=`<div class="dsec"><div class="dh">📎 받은 자료</div>${x.mt.map(m=>`<div class="row"><span class="tag m">자료</span><span class="n">${esc(m.title||"자료")}</span><button type="button" class="lk" data-gomat="${esc(m.title||"")}" data-gomon="${ds.slice(0,7)}">열기 ›</button></div>`).join("")}</div>`; }
   if(x.wr.length){ any=true; h+=`<div class="dsec"><div class="dh">📒 오답 노트에 들어간 문제</div>${x.wr.map(w=>`<div class="row"><span class="tag w">${w.cleared?"클리어":"오답"}</span><span class="n">${esc(w.title||"오답")}</span>${w.cleared?"":`<button type="button" class="lk" data-gowr="${esc(w.id)}">풀기 ›</button>`}</div>`).join("")}</div>`; }
