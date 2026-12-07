@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-07f">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-07g">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-07f"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-07g"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -370,7 +370,7 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 
 <div class="wrap locked">
   <header>
-    <div class="brand"><h1>수학날개</h1><div class="who-bar"><span id="whoName"></span><a class="drv" href="https://drive.google.com/drive/folders/1q5hvY5W4mmyA9LHKKjy9TOTMt317q_GI" target="_blank" rel="noopener">📚 개념수업 자료</a><button id="logoutT" hidden>나가기</button><span class="sync" id="sync">불러오는 중…</span></div></div>
+    <div class="brand"><h1>수학날개</h1><div class="who-bar"><span id="whoName"></span><a class="drv" href="https://drive.google.com/drive/folders/1q5hvY5W4mmyA9LHKKjy9TOTMt317q_GI" target="_blank" rel="noopener">📚 개념수업 자료</a><a class="drv" id="payLink" href="https://claude.ai/artifact/4HemWDvdSVgGv8tY5nnoW4" target="_blank" rel="noopener" hidden>💰 급여 관리</a><button id="logoutT" hidden>나가기</button><span class="sync" id="sync">불러오는 중…</span></div></div>
     <div class="tabs" role="tablist" style="grid-template-columns:repeat(4,1fr)">
       <button role="tab" id="tab-day" aria-selected="true">오늘</button>
       <button role="tab" id="tab-week" aria-selected="false" hidden>주간</button>
@@ -2064,7 +2064,7 @@ async function doLogin(code,silent){
   SN.API.code=code; isOwner=r.role==="owner"; me=isOwner?"owner":r.id;
   $("whoName").textContent=isOwner?"원장님":((r.name||"")+" 선생님"); $("logoutT").hidden=false;
   scope=isOwner?"owner":me; lock(false);
-  $("tab-consult").hidden=!isOwner; const tbs=document.querySelector(".tabs[role=tablist]"); if(tbs) tbs.style.gridTemplateColumns=`repeat(${isOwner?5:4},1fr)`;
+  $("tab-consult").hidden=!isOwner; $("payLink").hidden=!isOwner; const tbs=document.querySelector(".tabs[role=tablist]"); if(tbs) tbs.style.gridTemplateColumns=`repeat(${isOwner?5:4},1fr)`;
   if(!db) await connect();
   return true;
 }
