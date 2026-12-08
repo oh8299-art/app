@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-08d">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-08e">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-08d"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-08e"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -304,6 +304,8 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .feebox{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--s-fix);border-radius:0 var(--r) var(--r) 0;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .feebox h3{margin:0;font-size:15px;display:flex;align-items:center;gap:8px}
 .feebox h3 .cnt{font-size:12px;background:var(--s-fix-bg);color:var(--s-fix);border-radius:999px;padding:2px 9px}
+.feeflt{display:flex;gap:6px;flex-wrap:wrap}.feeflt button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font:600 13px var(--f-body);color:var(--ink);cursor:pointer}.feeflt button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.fk{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px;vertical-align:1px}.fk.e{background:#e0e9ff;color:#2647b8}.fk.b{background:#fff1db;color:#a35c00}
 .feerow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums;padding:6px 0;border-top:1px dashed var(--line)}
 .feerow:first-of-type{border-top:0}
 .feerow small{color:var(--muted)}
@@ -574,17 +576,20 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
         </details>
       </form>
       <div class="feebox" id="feeBox">
-        <h3>교재비 <span class="cnt" id="feeCnt"></span></h3>
+        <h3>교육비 · 교재비 <span class="cnt" id="feeCnt"></span></h3>
+        <div class="feeflt" id="feeFlt"></div>
         <div id="feeUnpaid"></div>
-        <details id="feeClassDet"><summary class="hint" style="cursor:pointer;font-size:13px">반 전체에 교재비 안내하기</summary>
+        <details id="feeClassDet"><summary class="hint" style="cursor:pointer;font-size:13px">반 전체에 교육비·교재비 안내하기</summary>
           <form class="tform" id="feeClassForm" style="margin-top:8px">
             <select class="w2 tsel" id="fcClass" aria-label="반" style="max-width:none"></select>
-            <input class="w2" id="fcTitle" placeholder="항목 (예: 11월 교재비)" aria-label="항목" required>
+            <select class="w1 tsel" id="fcKind" aria-label="항목"><option>교육비</option><option>교재비</option></select>
+            <select class="w1 tsel" id="fcMonth" aria-label="몇 월"></select>
+            <input class="w4" id="fcTitle" placeholder="내용 (선택 · 예: RAT 13,000원, 교과셈 8,550원)" aria-label="내용">
             <input class="w2" id="fcAmount" inputmode="numeric" placeholder="금액 (원)" aria-label="금액" required>
             <input class="w2" id="fcMemo" placeholder="메모 (예: 입금 계좌)" aria-label="메모">
             <button class="act w4" type="submit">반 학생 모두에게 안내</button>
           </form>
-          <p class="hint">학생마다 금액이 다르면 아래 학생 칸의 '교재비' 버튼으로 따로 안내하세요.</p>
+          <p class="hint">학생마다 금액이 다르면 아래 학생 칸의 '수납' 버튼으로 따로 안내하세요.</p>
         </details>
       </div>
       <div class="form" id="bulkBox">
@@ -1175,7 +1180,7 @@ function _renderStudents(){
         <button class="ghost" data-tests="${s.id}" aria-expanded="${openTests===s.id}">테스트 기록 ${tests.filter(t=>t.sid===s.id).length}</button>
         <button class="ghost" data-mats="${s.id}" aria-expanded="${openMats===s.id}">자료 ${materials.filter(m=>m.sid===s.id).length}</button>
         <button class="ghost" data-wrong="${s.id}" aria-expanded="${openWrong===s.id}">오답 ${wrongs.filter(w=>w.sid===s.id&&!w.cleared).length}</button>
-        ${(()=>{ const u=fees.filter(f=>f.sid===s.id&&!f.paid).length; return `<button class="ghost" data-fees="${s.id}" aria-expanded="${openFees===s.id}" ${u?'style="border-color:var(--s-fix);color:var(--s-fix)"':""}>교재비${u?" 미납 "+u:""}</button>`; })()}
+        ${(()=>{ const u=fees.filter(f=>f.sid===s.id&&!f.paid).length; return `<button class="ghost" data-fees="${s.id}" aria-expanded="${openFees===s.id}" ${u?'style="border-color:var(--s-fix);color:var(--s-fix)"':""}>수납${u?" 미납 "+u:""}</button>`; })()}
         <span style="flex:1"></span>
         <button class="ghost" data-edit="${s.id}" aria-expanded="${openEdit===s.id}">✏️ 정보 수정</button>
         ${pendingDel===s.id?`<button class="danger" data-del="yes">정말 삭제</button><button class="ghost" data-del="no">취소</button>`:`<button class="danger" data-del="ask">삭제</button>`}
@@ -1197,34 +1202,47 @@ let openWrong=null, wrongs=[], wrongTab="left";
 let pendingDel=null, openTests=null, tests=[], openMats=null, materials=[], openFees=null, fees=[];
 const won=n=>(Number(n)||0).toLocaleString("ko-KR")+"원";
 const thisMonthFee=()=>`${parse(TODAY).getMonth()+1}월 교재비`;
+let feeFlt="all";
+function feeKind(f){ return f.kind||(/교육비|수업료|원비/.test(f.title||"")?"교육비":"교재비"); }
+function feeMon(f){ if(f.month) return f.month; const m=String(f.title||"").match(/(\d{1,2})\s*월/); if(m){ const y=(f.date||TODAY).slice(0,4), mm=String(+m[1]).padStart(2,"0"); return y+"-"+mm; } return (f.date||TODAY).slice(0,7); }
+function monLabel(ym){ return +ym.slice(5)+"월"; }
+function monthOpts(sel){ const t=parse(TODAY), out=[]; for(let k=-3;k<=2;k++){ const d=new Date(t.getFullYear(),t.getMonth()+k,1); const v=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); out.push(`<option value="${v}" ${v===(sel||TODAY.slice(0,7))?"selected":""}>${d.getMonth()+1}월${d.getFullYear()!==t.getFullYear()?" ("+d.getFullYear()+")":""}</option>`); } return out.join(""); }
+function feeTitle(kind,ym,detail){ return `${monLabel(ym)} ${kind}`+(detail?` · ${detail}`:""); }
 function lastFeeMemo(){ try{ return localStorage.getItem("hc-feememo")||""; }catch(e){ return ""; } }
 function feeRow(f,showName){ const st=students.find(x=>x.id===f.sid); const d=f.date?parse(f.date):null;
   return `<div class="feerow ${f.paid?"paid":""}"><label class="paidchk"><input type="checkbox" data-fpaid="${f.id}" ${f.paid?"checked":""}>완납</label>
-    <div style="min-width:0"><span class="ft">${showName&&st?`<b style="font-weight:700">${esc(st.name)}</b> · `:""}${esc(f.title||"교재비")}</span> <small>${d?(d.getMonth()+1)+"/"+d.getDate()+" 안내":""}${f.paid&&f.paidAt?" · "+fmtTime(f.paidAt)+" 완납":""}${f.memo?" · "+esc(f.memo):""}</small></div>
+    <div style="min-width:0"><span class="ft">${showName&&st?`<b style="font-weight:700">${esc(st.name)}</b> · `:""}<span class="fk ${feeKind(f)==="교육비"?"e":"b"}">${monLabel(feeMon(f))} ${feeKind(f)}</span>${esc(String(f.title||"").replace(/^\s*\d{1,2}\s*월\s*(교육비|교재비)\s*·?\s*/,""))}</span> <small>${d?(d.getMonth()+1)+"/"+d.getDate()+" 안내":""}${f.paid&&f.paidAt?" · "+fmtTime(f.paidAt)+" 완납":""}${f.memo?" · "+esc(f.memo):""}</small></div>
     <b>${won(f.amount)}</b><button class="danger" data-fdel="${f.id}" aria-label="삭제">삭제</button></div>`; }
 function feePanel(s){
   const list=fees.filter(f=>f.sid===s.id).sort((a,b)=>(a.paid?1:0)-(b.paid?1:0)||(a.date<b.date?1:-1));
   return `<div class="tpanel">
     <form class="tform" data-fform="${s.id}" novalidate>
-      <input class="w2" id="fft-${s.id}" value="${esc(thisMonthFee())}" placeholder="항목 (예: 11월 교재비)" aria-label="항목" required>
+      <select class="w1 tsel" id="ffk-${s.id}" aria-label="항목"><option>교육비</option><option>교재비</option></select>
+      <select class="w1 tsel" id="ffmo-${s.id}" aria-label="몇 월">${monthOpts()}</select>
       <input class="w2" id="ffa-${s.id}" inputmode="numeric" placeholder="금액 (원)" aria-label="금액" required>
+      <input class="w4" id="fft-${s.id}" placeholder="내용 (선택 · 예: RAT 13,000원)" aria-label="내용">
       <input class="w4" id="ffm-${s.id}" value="${esc(lastFeeMemo())}" placeholder="메모 (예: 입금 계좌) — 학생 앱에 보여요" aria-label="메모">
-      <button class="act w4" type="submit">교재비 안내하기</button>
+      <button class="act w4" type="submit">안내하기</button>
     </form>
-    ${list.length?list.map(f=>feeRow(f,false)).join(""):`<p class="hint">아직 안내한 교재비가 없어요.</p>`}
+    ${list.length?list.map(f=>feeRow(f,false)).join(""):`<p class="hint">아직 안내한 교육비·교재비가 없어요.</p>`}
   </div>`;
 }
 function renderFees(){
   const box=$("feeBox"); if(!box) return;
   const ids=new Set(scoped().map(s=>s.id));
-  const unpaid=fees.filter(f=>!f.paid&&ids.has(f.sid)).sort((a,b)=>a.date<b.date?-1:1);
-  const total=unpaid.reduce((a,f)=>a+(Number(f.amount)||0),0);
-  $("feeCnt").textContent = unpaid.length?`미납 ${unpaid.length}명 · ${won(total)}`:"미납 없음";
-  if(!(document.activeElement&&document.activeElement.closest("#feeUnpaid"))) $("feeUnpaid").innerHTML = unpaid.length?unpaid.map(f=>feeRow(f,true)).join(""):`<p class="hint">안내한 교재비가 모두 완납됐어요. 새로 안내하려면 아래 '반 전체에 안내하기'나 학생 칸의 '교재비' 버튼을 쓰세요.</p>`;
+  const all=fees.filter(f=>!f.paid&&ids.has(f.sid));
+  const mons=[...new Set(all.map(feeMon))].sort();
+  if(feeFlt!=="all"&&!["교육비","교재비"].includes(feeFlt)&&!mons.includes(feeFlt)) feeFlt="all";
+  const unpaid=all.filter(f=>feeFlt==="all"||feeKind(f)===feeFlt||feeMon(f)===feeFlt).sort((a,b)=>feeMon(a).localeCompare(feeMon(b))||(a.date<b.date?-1:1));
+  const total=unpaid.reduce((a,f)=>a+(Number(f.amount)||0),0), nSt=new Set(unpaid.map(f=>f.sid)).size;
+  $("feeCnt").textContent = unpaid.length?`미납 ${nSt}명 · ${unpaid.length}건 · ${won(total)}`:"미납 없음";
+  const fb=(v,l,n)=>`<button type="button" data-ffl="${v}" aria-pressed="${feeFlt===v}">${l}${n!=null?" "+n:""}</button>`;
+  $("feeFlt").innerHTML=all.length?fb("all","전체",all.length)+["교육비","교재비"].filter(k=>all.some(f=>feeKind(f)===k)).map(k=>fb(k,k,all.filter(f=>feeKind(f)===k).length)).join("")+mons.map(m=>fb(m,monLabel(m)+" 미납",all.filter(f=>feeMon(f)===m).length)).join(""):"";
+  if(!(document.activeElement&&document.activeElement.closest("#feeUnpaid"))) $("feeUnpaid").innerHTML = unpaid.length?unpaid.map(f=>feeRow(f,true)).join(""):`<p class="hint">안내한 교육비·교재비가 모두 완납됐어요. 새로 안내하려면 아래 '반 전체에 안내하기'나 학생 칸의 '교재비' 버튼을 쓰세요.</p>`;
   const cls=myClasses(); const cur=$("fcClass").value;
   $("fcClass").innerHTML=cls.map(c=>`<option value="${c.id}">${esc(c.name)} (${students.filter(x=>x.active!==false&&x.classId===c.id).length}명)</option>`).join("")||`<option value="">먼저 반을 만들어 주세요</option>`;
   if(cur&&[...$("fcClass").options].some(o=>o.value===cur)) $("fcClass").value=cur;
-  if(!$("fcTitle").value) $("fcTitle").value=thisMonthFee();
+  if(!$("fcMonth").options.length) $("fcMonth").innerHTML=monthOpts();
   if(!$("fcMemo").value) $("fcMemo").value=lastFeeMemo();
 }
 function fileTile(f,label){ const pdf=f.type==="application/pdf"; return pdf?`<a class="ftile" href="#" data-fopen="${esc(f.id)}">📄 <span>${esc(f.name||label||"PDF")}</span></a>`:`<a href="#" data-fopen="${esc(f.id)}" style="display:block;width:56px;height:56px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--sunk)"><img data-fid="${esc(f.id)}" alt="${esc(f.name||label||"사진")}" style="width:100%;height:100%;object-fit:cover"></a>`; }
@@ -1841,16 +1859,17 @@ $("addForm").addEventListener("submit",async e=>{
   if(tid) data.teacherId=tid;
   try{ await db.collection("students").doc(id).set(data); $("newName").value=""; $("newGrade").value=""; toast(name+" 추가했어요 · 학생 앱에서 바로 열려요"); }catch(err){ handleWriteErr(err); }
 });
-async function addFee(sid,title,amount,memo){ const data={sid,date:TODAY,title,amount,memo,paid:false,createdAt:Date.now()}; if(me) data.by=me; await db.collection("s_fees").add(data); }
+$("feeFlt").addEventListener("click",e=>{ const b=e.target.closest("[data-ffl]"); if(!b) return; feeFlt=b.dataset.ffl; renderFees(); });
+async function addFee(sid,title,amount,memo,kind,month){ const data={sid,date:TODAY,title,amount,memo,paid:false,createdAt:Date.now()}; if(kind) data.kind=kind; if(month) data.month=month; if(me) data.by=me; await db.collection("s_fees").add(data); }
 function parseWon(v){ return Number(String(v||"").replace(/[^0-9]/g,""))||0; }
 $("feeClassForm").addEventListener("submit",async e=>{ e.preventDefault();
-  const cid=$("fcClass").value, title=$("fcTitle").value.trim(), amount=parseWon($("fcAmount").value), memo=$("fcMemo").value.trim();
+  const kind=$("fcKind").value, month=$("fcMonth").value, cid=$("fcClass").value, title=feeTitle(kind,month,$("fcTitle").value.trim()), amount=parseWon($("fcAmount").value), memo=$("fcMemo").value.trim();
   if(!cid) return toast("먼저 반을 만들어 주세요"); if(!amount) return toast("금액을 숫자로 넣어 주세요");
   const list=students.filter(x=>x.active!==false&&x.classId===cid); if(!list.length) return toast("이 반에 학생이 없어요");
   try{ localStorage.setItem("hc-feememo",memo); }catch(_){}
   const b=e.target.querySelector("button[type=submit]"); b.disabled=true;
-  try{ for(let i=0;i<list.length;i++){ b.textContent=`안내 중 ${i+1}/${list.length}…`; await addFee(list[i].id,title,amount,memo); }
-    toast(`${className(cid)} ${list.length}명에게 ${won(amount)} 안내했어요`); $("fcAmount").value=""; }
+  try{ for(let i=0;i<list.length;i++){ b.textContent=`안내 중 ${i+1}/${list.length}…`; await addFee(list[i].id,title,amount,memo,kind,month); }
+    toast(`${className(cid)} ${list.length}명에게 ${won(amount)} 안내했어요`); $("fcAmount").value=""; $("fcTitle").value=""; }
   catch(err){ handleWriteErr(err); }
   b.disabled=false; b.textContent="반 학생 모두에게 안내"; });
 function onFeeChange(e){ const c=e.target.closest("[data-fpaid]"); if(!c) return false;
@@ -1878,10 +1897,10 @@ $("slist").addEventListener("submit",async e=>{
     return; }
   const ff=e.target.closest("[data-fform]");
   if(ff){ e.preventDefault(); if(!db||!canWrite) return toast("보기 전용이에요");
-    const sid=ff.dataset.fform, title=$("fft-"+sid).value.trim(), amount=parseWon($("ffa-"+sid).value), memo=$("ffm-"+sid).value.trim();
+    const sid=ff.dataset.fform, kind=$("ffk-"+sid).value, month=$("ffmo-"+sid).value, title=feeTitle(kind,month,$("fft-"+sid).value.trim()), amount=parseWon($("ffa-"+sid).value), memo=$("ffm-"+sid).value.trim();
     if(!amount) return toast("금액을 숫자로 넣어 주세요");
     try{ localStorage.setItem("hc-feememo",memo); }catch(_){}
-    try{ await addFee(sid,title||"교재비",amount,memo); toast(`${won(amount)} 안내했어요 · 학생 앱에 바로 보여요`); $("ffa-"+sid).value=""; }catch(err){ handleWriteErr(err); }
+    try{ await addFee(sid,title,amount,memo,kind,month); toast(`${monLabel(month)} ${kind} ${won(amount)} 안내했어요 · 학생 앱에 바로 보여요`); $("ffa-"+sid).value=""; $("fft-"+sid).value=""; }catch(err){ handleWriteErr(err); }
     return; }
   const wf=e.target.closest("[data-wform]");
   if(wf){ e.preventDefault(); if(!db||!canWrite) return toast("보기 전용이에요");

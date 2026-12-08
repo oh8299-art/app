@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="config.js"></script><meta name="sn-ver" content="2026-12-08b">
+<script src="config.js"></script><meta name="sn-ver" content="2026-12-08c">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-08b"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-08c"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>나의 수학날개</title>
@@ -331,7 +331,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
         </div>
       </section>
       <div class="me" id="me" hidden></div>
-      <section id="feeSec" hidden><h2>교재비</h2><div class="card" id="fees"></div></section>
+      <section id="feeSec" hidden><h2>교육비 · 교재비</h2><div class="card" id="fees"></div></section>
       <section hidden><h2>숙제 안내</h2><div class="nlist" id="notices"></div></section>
       <section id="wSec"><div class="shead"><h2>📒 나의 오답 노트</h2><span class="sub" id="wCnt"></span></div>
         <div class="wbox">
@@ -460,7 +460,7 @@ function renderMain(p){
   $("fees").innerHTML=fz.map(f=>{ const d=f.date?fmtD(f.date):null; const pd=f.paid&&f.paidAt?new Date(f.paidAt):null;
     return `<div class="fee ${f.paid?"paid":"unpaid"}"><div class="ft">${esc(f.title||"교재비")}</div><div class="amt">${(Number(f.amount)||0).toLocaleString("ko-KR")}<small style="font-family:var(--f-body);font-size:13px">원</small></div>
       <div class="fd">${d?d.md+"("+d.dow+") 안내":""}</div>
-      <div class="st"><span class="chk" aria-hidden="true">${f.paid?"✓":""}</span>${f.paid?`교재비 완납${pd?` · ${pd.getMonth()+1}/${pd.getDate()}`:""}`:"입금 전이에요 · 부모님께 알려 주세요"}</div>
+      <div class="st"><span class="chk" aria-hidden="true">${f.paid?"✓":""}</span>${f.paid?`${esc(f.kind||(/교육비/.test(f.title||"")?"교육비":"교재비"))} 완납${pd?` · ${pd.getMonth()+1}/${pd.getDate()}`:""}`:"입금 전이에요 · 부모님께 알려 주세요"}</div>
       ${!f.paid&&f.memo?`<div class="fm">${esc(f.memo)}</div>`:""}</div>`; }).join("");
   const nts=(p.notices||[]);
   const tdy=D.updated?D.updated.slice(0,10):"";
