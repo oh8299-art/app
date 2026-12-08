@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="config.js"></script><meta name="sn-ver" content="2026-12-07a">
+<script src="config.js"></script><meta name="sn-ver" content="2026-12-08a">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-07a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-08a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>나의 수학날개</title>
@@ -586,15 +586,16 @@ const kDay=()=>{ const d=new Date(Date.now()+9*3600e3); return d.toISOString().s
 const DOWL=["일","월","화","수","목","금","토"];
 function dayMap(p){
   const H=(p.history||{}), M={};
-  const add=(d,k,v)=>{ if(!d) return; (M[d]||(M[d]={nt:[],hw:null,ts:[],mt:[],wr:[],pg:[]}))[k] = k==="hw"?v:M[d][k].concat([v]); };
+  const add=(d,k,v)=>{ if(!d) return; (M[d]||(M[d]={nt:[],hw:null,ts:[],mt:[],wr:[],pg:[],at:""}))[k] = k==="hw"?v:M[d][k].concat([v]); };
   const nts=(H.notices&&H.notices.length?H.notices:p.notices||[]); nts.forEach(n=>add(n.date,"nt",n));
   const seen=new Set(); (p.notices||[]).forEach(n=>{ const k=n.date+"|"+n.text+"|"+n.lesson; if(H.notices&&H.notices.length&&!H.notices.some(x=>x.date+"|"+x.text+"|"+x.lesson===k)) add(n.date,"nt",n); });
   const hws=(H.homework&&H.homework.length?H.homework:p.homework||[]); hws.forEach(r=>add(r.date,"hw",r));
   (p.books||[]).forEach(b=>Object.values(b.marks||{}).forEach(x=>{ if(x.s) add(x.s,"pg",1); if(x.w) add(x.w,"pg",1); }));
   (p.tests||[]).forEach(t=>add(t.date,"ts",t)); (p.materials||[]).forEach(m=>add(m.date,"mt",m)); (p.wrong||[]).forEach(w=>add(w.date,"wr",w));
+  ((p.extra&&p.extra.s_att)||[]).forEach(a=>{ if(a.date&&a.st)(M[a.date]||(M[a.date]={nt:[],hw:null,ts:[],mt:[],wr:[],pg:[],at:""})).at=a.st; });
   return M;
 }
-function isClassDay(x){ return !!(x && ((x.hw&&(x.hw.status&&x.hw.status!=="none"||x.hw.att||x.hw.memo||x.hw.prog)) || x.ts.length || x.mt.length || x.wr.length || x.pg.length || x.nt.some(n=>n.cls!=="전체"))); }
+function isClassDay(x){ if(x&&x.at) return x.at!=="x"; return !!(x && ((x.hw&&(x.hw.status&&x.hw.status!=="none"||x.hw.att||x.hw.memo||x.hw.prog)) || x.ts.length || x.mt.length || x.wr.length || x.pg.length || x.nt.some(n=>n.cls!=="전체"))); }
 function renderTop(p){
   const M=dayMap(p), today=kDay();
   const days=Object.keys(M).filter(d=>d<=today&&isClassDay(M[d])).sort();
@@ -602,7 +603,8 @@ function renderTop(p){
   if(!CAL.m) CAL.m=(last||today).slice(0,7);
   if(!CAL.sel||!M[CAL.sel]) CAL.sel=last;
   const first=p.name.length>2?p.name.slice(1):p.name;
-  const cm=today.slice(0,7), cnt=days.filter(d=>d.slice(0,7)===cm).length;
+  const cm=today.slice(0,7), atM=Object.keys(M).filter(d=>d.slice(0,7)===cm&&d<=today&&M[d].at);
+  const cnt=atM.length?atM.filter(d=>M[d].at!=="x").length:days.filter(d=>d.slice(0,7)===cm).length; // 출석 체크를 한 달은 출석·지각한 날만 세요
   const all=Object.keys(M).sort().reverse().flatMap(d=>M[d].nt.filter(n=>n.cls==="전체").map(n=>n)).filter(n=>n.date>=fmtShift(today,-21));
   const an=all[0];
   const lastD=last?new Date(last+"T00:00:00"):null;
@@ -644,7 +646,8 @@ function drawDay(p,M){
   if(!x){ $("day").innerHTML=`<h3>내 수업 기록</h3><div class="dempty">아직 수업 기록이 없어요. 수업을 하면 달력에 표시돼요.</div>`; return; }
   const d=new Date(ds+"T00:00:00"), title=`${d.getMonth()+1}월 ${d.getDate()}일 ${DOWL[d.getDay()]}요일`;
   const nts=x.nt.filter(n=>n.cls!=="전체"), lessons=nts.filter(n=>n.lesson), hwN=nts.filter(n=>n.text), r=x.hw;
-  let h=`<h3>${title}</h3>`, any=false;
+  const AT={o:["출석","#1f9d55"],l:["지각","#e8a317"],x:["결석","#d64545"]}[x.at];
+  let h=`<h3>${title}${AT?` <span style="font-size:12px;font-weight:700;color:#fff;background:${AT[1]};border-radius:999px;padding:2px 9px;vertical-align:middle">${AT[0]}</span>`:""}</h3>`, any=!!AT;
   if(nts.length){ any=true; const tdy=kDay();
     h+=`<div class="dsec"><div class="dh">📝 숙제 · 배운 내용</div><div class="nlist">${nts.map(n=>`<div class="notice"><div class="nd">${n.date>=tdy?`<span class="today">새 숙제</span>`:""}${n.cls?esc(n.cls):""}</div>${n.text?`<div class="nt">${esc(n.text)}</div>`:""}${n.lesson?`<div class="nl"><b>📘 오늘 배운 내용</b> ${esc(n.lesson)}</div>`:""}</div>`).join("")}</div></div>`; }
   if(r&&(r.att||r.memo)){ any=true; h+=`<div class="dsec"><div class="dh">⭐ 수업 태도${r.memo?" · 선생님 한마디":""}</div>${r.att?`<span class="att" aria-label="수업 태도 별 ${r.att}개" style="margin:0;font-size:20px">${"★".repeat(r.att)}<i>${"★".repeat(5-r.att)}</i></span>`:""}${r.memo?`<div class="tx" style="color:var(--muted)">💬 ${esc(r.memo)}</div>`:""}</div>`; }
