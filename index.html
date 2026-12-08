@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="config.js"></script><meta name="sn-ver" content="2026-12-08a">
+<script src="config.js"></script><meta name="sn-ver" content="2026-12-08b">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-08a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-08b"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>나의 수학날개</title>
@@ -369,7 +369,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let D={top:[],topWeek:[]};
 let CODE="";
+const PREVIEW=(()=>{ const m=location.hash.match(/view=(\d{4})/); return m?m[1]:""; })();
 async function api(body){
+  if(PREVIEW&&!["student","file","top"].includes(body.op)) return {ok:false,error:"preview",message:"선생님 미리보기라 저장되지 않아요."};
   if(!window.SN_API) return {error:"no_api",message:"앱 준비 중이에요. 잠시 후 다시 열어 주세요."};
   try{ const r=await fetch(window.SN_API,{method:"POST",body:JSON.stringify(body)}); return await r.json(); }
   catch(e){ return {error:"network",message:"인터넷 연결을 확인해 주세요."}; }
@@ -598,13 +600,13 @@ function dayMap(p){
 function isClassDay(x){ if(x&&x.at) return x.at!=="x"; return !!(x && ((x.hw&&(x.hw.status&&x.hw.status!=="none"||x.hw.att||x.hw.memo||x.hw.prog)) || x.ts.length || x.mt.length || x.wr.length || x.pg.length || x.nt.some(n=>n.cls!=="전체"))); }
 function renderTop(p){
   const M=dayMap(p), today=kDay();
-  const days=Object.keys(M).filter(d=>d<=today&&isClassDay(M[d])).sort();
+  const attMon=new Set(Object.keys(M).filter(d=>M[d].at).map(d=>d.slice(0,7))); // 출석 체크를 한 달은 출석·지각한 날만 수업한 날
+  const days=Object.keys(M).filter(d=>d<=today&&(attMon.has(d.slice(0,7))?(M[d].at&&M[d].at!=="x"):isClassDay(M[d]))).sort();
   const last=days[days.length-1]||"";
   if(!CAL.m) CAL.m=(last||today).slice(0,7);
   if(!CAL.sel||!M[CAL.sel]) CAL.sel=last;
   const first=p.name.length>2?p.name.slice(1):p.name;
-  const cm=today.slice(0,7), atM=Object.keys(M).filter(d=>d.slice(0,7)===cm&&d<=today&&M[d].at);
-  const cnt=atM.length?atM.filter(d=>M[d].at!=="x").length:days.filter(d=>d.slice(0,7)===cm).length; // 출석 체크를 한 달은 출석·지각한 날만 세요
+  const cm=today.slice(0,7), cnt=days.filter(d=>d.slice(0,7)===cm).length;
   const all=Object.keys(M).sort().reverse().flatMap(d=>M[d].nt.filter(n=>n.cls==="전체").map(n=>n)).filter(n=>n.date>=fmtShift(today,-21));
   const an=all[0];
   const lastD=last?new Date(last+"T00:00:00"):null;
@@ -632,7 +634,7 @@ function drawCal(p,M,days,today){
   let h=`<div class="calh"><button type="button" id="calP" aria-label="이전 달" ${CAL.m<=firstM?"disabled":""}>‹</button><b>${y}년 ${mo}월</b><button type="button" id="calN" aria-label="다음 달" ${CAL.m>=today.slice(0,7)?"disabled":""}>›</button></div><div class="calg">`;
   h+=DOWL.map((w,i)=>`<div class="w ${i===0?"su":i===6?"sa":""}">${w}</div>`).join("");
   for(let i=0;i<f.getDay();i++) h+=`<span></span>`;
-  for(let d=1;d<=n;d++){ const ds=`${y}-${pad2(mo)}-${pad2(d)}`, dw=new Date(y,mo-1,d).getDay(), on=M[ds]&&(isClassDay(M[ds])||ds>today&&M[ds].nt.length);
+  for(let d=1;d<=n;d++){ const ds=`${y}-${pad2(mo)}-${pad2(d)}`, dw=new Date(y,mo-1,d).getDay(), on=M[ds]&&(days.includes(ds)||ds>today&&M[ds].nt.length);
     h+=`<button type="button" class="d ${dw===0?"su":dw===6?"sa":""} ${on?"on":""} ${ds===CAL.sel?"sel":""} ${ds===today?"today":""} ${ds>today?"fut":""}" ${on?`data-cd="${ds}"`:"tabindex=\"-1\""} aria-label="${mo}월 ${d}일${on?" 수업 기록 있음":""}" ${ds===CAL.sel?'aria-current="date"':""}>${d}</button>`; }
   h+=`</div><div class="calk"><span><i></i>수업한 날 · 누르면 그날 기록이 보여요</span></div>`;
   $("cal").innerHTML=h;
@@ -860,14 +862,15 @@ async function tryCode(code,silent){
       else if(!silent) $("err").textContent=r.message||"열 수 없어요. 잠시 후 다시 해 주세요.";
       return; }
     CODE=norm(code); D=Object.assign(D,r.data); titles(); $("rank1").innerHTML=rankHtml(null);
-    try{ localStorage.setItem("sn-code",CODE); }catch(e){}
+    if(!PREVIEW) try{ localStorage.setItem("sn-code",CODE); }catch(e){}
     renderMain(r.data.me);
   }catch(e){ if(!silent) $("err").textContent="열 수 없어요. 잠시 후 다시 해 주세요."; }
   finally{ $("go").disabled=false; $("go").textContent="내 앱 열기"; }
 }
 $("loginForm").addEventListener("submit",e=>{ e.preventDefault(); tryCode($("code").value,false); });
-$("logout").onclick=()=>{ try{ localStorage.removeItem("sn-code"); }catch(e){} $("code").value=""; $("mainView").hidden=true; $("loginView").hidden=false; };
-try{ const c=localStorage.getItem("sn-code"); if(c) tryCode(c,true); }catch(e){}
+$("logout").onclick=()=>{ if(PREVIEW){ window.close(); return; } try{ localStorage.removeItem("sn-code"); }catch(e){} $("code").value=""; $("mainView").hidden=true; $("loginView").hidden=false; };
+if(PREVIEW){ const b=document.createElement("div"); b.textContent="👀 선생님 미리보기 · 학생에게 보이는 화면 그대로예요 (눌러도 저장되지 않아요)"; b.style.cssText="position:sticky;top:0;z-index:50;background:#2a55d6;color:#fff;font:700 13px/1.4 system-ui,sans-serif;text-align:center;padding:8px 10px"; document.body.prepend(b); tryCode(PREVIEW,false); }
+else try{ const c=localStorage.getItem("sn-code"); if(c) tryCode(c,true); }catch(e){}
 let lastLoad=Date.now();
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&CODE&&Date.now()-lastLoad>60000){ lastLoad=Date.now(); tryCode(CODE,true); } });
 })();

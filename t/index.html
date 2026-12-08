@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-08c">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-08d">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-08c"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-08d"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -1171,7 +1171,7 @@ function _renderStudents(){
       ${isOwner?`<select class="tsel" data-tsel aria-label="담당 선생님">${opts.map(id=>`<option value="${id}" ${tKey(s)===id?"selected":""}>${esc(tName(id))}</option>`).join("")}</select>`:`<span class="owner-tag">${esc(tName(tKey(s)))}</span>`}
       <div class="days">${daysHtml(s.days||[1,2,3,4,5],"data-sd")}</div>
       <div class="tools">
-        ${s.code?`<span class="code">${esc(s.code)}</span><button class="ghost" data-code="copy">코드 보내기 복사</button>`:`<button class="ghost" data-code="new">학생 코드 만들기</button>`}
+        ${s.code?`<span class="code">${esc(s.code)}</span><button class="ghost" data-code="copy">코드 보내기 복사</button><button class="ghost" data-code="view">📱 학생 앱 보기</button>`:`<button class="ghost" data-code="new">학생 코드 만들기</button>`}
         <button class="ghost" data-tests="${s.id}" aria-expanded="${openTests===s.id}">테스트 기록 ${tests.filter(t=>t.sid===s.id).length}</button>
         <button class="ghost" data-mats="${s.id}" aria-expanded="${openMats===s.id}">자료 ${materials.filter(m=>m.sid===s.id).length}</button>
         <button class="ghost" data-wrong="${s.id}" aria-expanded="${openWrong===s.id}">오답 ${wrongs.filter(w=>w.sid===s.id&&!w.cleared).length}</button>
@@ -1960,7 +1960,7 @@ $("slist").addEventListener("click",async e=>{
   if(dbtn){ if(!db||!canWrite) return toast("보기 전용이에요"); const n=+dbtn.dataset.sd; const cur=s.days||[1,2,3,4,5]; const nd=cur.includes(n)?cur.filter(x=>x!==n):cur.concat(n).sort();
     try{ await db.collection("students").doc(sid).update({days:nd}); }catch(err){ handleWriteErr(err); } return; }
   const cb=e.target.closest("[data-code]");
-  if(cb){ if(cb.dataset.code==="copy"){ copyText(`[수학날개] ${s.name} 학생 숙제앱 코드\n코드: ${s.code}\n앱 열기: ${STUDENT_APP}\n코드를 넣으면 내 숙제·테스트 결과와 숙제왕 순위를 볼 수 있어요.`); }
+  if(cb){ if(cb.dataset.code==="view"){ window.open(STUDENT_APP.split("#")[0]+"#view="+s.code,"_blank","noopener"); return; } if(cb.dataset.code==="copy"){ copyText(`[수학날개] ${s.name} 학생 숙제앱 코드\n코드: ${s.code}\n앱 열기: ${STUDENT_APP}\n코드를 넣으면 내 숙제·테스트 결과와 숙제왕 순위를 볼 수 있어요.`); }
     else { if(!db||!canWrite) return toast("보기 전용이에요"); try{ await db.collection("students").doc(sid).update({code:newCode()}); toast("코드를 만들었어요"); }catch(err){ handleWriteErr(err); } } return; }
   const eb=e.target.closest("[data-edit]");
   if(eb){ openEdit = openEdit===sid?null:sid; renderStudents(); if(openEdit) setTimeout(()=>{ const i=$("en-"+sid); if(i) i.focus(); },50); return; }
