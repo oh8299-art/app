@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="config.js"></script><meta name="sn-ver" content="2026-12-08c">
+<script src="config.js"></script><meta name="sn-ver" content="2026-12-09a">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-08c"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-09a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>나의 수학날개</title>
@@ -153,6 +153,13 @@ section{display:flex;flex-direction:column;gap:10px}
 .mat{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-top:1px solid var(--line)}
 .card .mat:first-child,.dgrp+.mat{border-top:0}
 .mat .tt{font-weight:700}
+.mhead{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.mhead .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mhead small{flex:none;color:var(--muted);font-size:12px}
+.mhead .ar{flex:none;color:var(--muted);font-size:12px;transition:transform .15s}
+.mat.open .mhead .ar{transform:rotate(180deg)}
+.mat .mbody{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.mat .mbody[hidden]{display:none}
 .mat .files{display:flex;flex-direction:column;gap:6px}
 .fbtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:10px;padding:10px 12px;font:600 14px var(--f-body);cursor:pointer;text-decoration:none}
 .fbtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -385,7 +392,7 @@ titles();
 document.addEventListener("click",e=>{ const b=e.target.closest(".seg [data-rp]"); if(!b) return; period=b.dataset.rp; titles(); $("rank1").innerHTML=rankHtml(null); if(ME) $("rank2").innerHTML=rankHtml(ME); });
 
 function norm(c){ return String(c||"").replace(/\D/g,""); }
-const urlCache={}; const matSt={q:"",mon:"all",n:12};
+const urlCache={}; const matSt={q:"",mon:"all",n:12,open:new Set()};
 async function photoUrl(ph){
   const id=typeof ph==="string"?ph:ph.id; if(urlCache[id]) return urlCache[id];
   const r=await api({op:"file",code:CODE,id}); if(!r.ok) throw new Error(r.message||"photo");
@@ -488,17 +495,19 @@ function renderMain(p){
     const idx=mats.map((m,i)=>i).filter(i=>{ const m=mats[i]; if(matSt.mon!=="all"&&m.date.slice(0,7)!==matSt.mon) return false;
       return !q||[m.title,m.memo,...(m.files||[]).map(f=>f.n)].join(" ").toLowerCase().includes(q); });
     const shown=idx.slice(0,matSt.n); let lastM=null;
+    if(matSt.auto){ matSt.auto=false; idx.slice(0,3).forEach(i=>matSt.open.add(i)); }
     $("mats").innerHTML = !mats.length ? `<div class="empty">아직 받은 자료가 없어요.<br>선생님이 수업 자료나 분석표를 올리면 여기에 차곡차곡 쌓여요.</div>`
       : !idx.length ? `<div class="empty">찾는 자료가 없어요.</div>`
-      : shown.map(mi=>{ const m=mats[mi]; const d=fmtD(m.date); const hdr=m.date!==lastM?`<div class="dgrp">${d.md.replace("/","월 ")}일 (${d.dow})</div>`:""; lastM=m.date;
-        return hdr+`<div class="mat"><div class="tt">${esc(m.title||"자료")}</div>${m.memo?`<div class="cm">${esc(m.memo)}</div>`:""}<div class="files">${(m.files||[]).map((f,fi)=>`<button class="fbtn" data-mi="${mi}" data-fi="${fi}">${f.t==="application/pdf"?"📄":"🖼️"}<span>${esc(f.n||(f.t==="application/pdf"?"PDF 파일":"사진"))}</span><small>열기</small></button><div class="photos" data-box="${mi}-${fi}" hidden></div>`).join("")}</div></div>`; }).join("")
+      : shown.map(mi=>{ const m=mats[mi]; const d=fmtD(m.date); const op=matSt.open.has(mi), nf=(m.files||[]).length;
+        return `<div class="mat ${op?"open":""}"><button type="button" class="mhead" data-mtog="${mi}" aria-expanded="${op}"><span class="tt">📁 ${esc(m.title||"자료")}</span><small>${d.md}(${d.dow})${nf>1?" · "+nf+"개":""}</small><span class="ar">▾</span></button><div class="mbody" ${op?"":"hidden"}>${m.memo?`<div class="cm">${esc(m.memo)}</div>`:""}<div class="files">${(m.files||[]).map((f,fi)=>`<button class="fbtn" data-mi="${mi}" data-fi="${fi}">${f.t==="application/pdf"?"📄":"🖼️"}<span>${esc(f.n||(f.t==="application/pdf"?"PDF 파일":"사진"))}</span><small>열기</small></button><div class="photos" data-box="${mi}-${fi}" hidden></div>`).join("")}</div></div></div>`; }).join("")
         + (idx.length>shown.length?`<button type="button" class="more" data-more>더 보기 (${idx.length-shown.length}개 더)</button>`:"");
   };
   drawMats();
   $("matQ").value=matSt.q;
   $("matQ").oninput=()=>{ matSt.q=$("matQ").value; matSt.n=12; drawMats(); };
   $("matMon").onclick=e=>{ const b=e.target.closest("[data-mon]"); if(!b) return; matSt.mon=b.dataset.mon; matSt.n=12; drawMats(); };
-  $("mats").onclick=async e=>{ if(e.target.closest("[data-more]")){ matSt.n+=20; drawMats(); return; } const b=e.target.closest(".fbtn[data-mi]"); if(!b||b.disabled) return; const f=mats[+b.dataset.mi].files[+b.dataset.fi]; const box=$("mats").querySelector(`[data-box="${b.dataset.mi}-${b.dataset.fi}"]`);
+  $("mats").onclick=async e=>{ if(e.target.closest("[data-more]")){ matSt.n+=20; drawMats(); return; }
+    const tg=e.target.closest("[data-mtog]"); if(tg){ const mi=+tg.dataset.mtog, el=tg.parentElement, op=!matSt.open.has(mi); if(op) matSt.open.add(mi); else matSt.open.delete(mi); el.classList.toggle("open",op); tg.setAttribute("aria-expanded",op); el.querySelector(".mbody").hidden=!op; return; } const b=e.target.closest(".fbtn[data-mi]"); if(!b||b.disabled) return; const f=mats[+b.dataset.mi].files[+b.dataset.fi]; const box=$("mats").querySelector(`[data-box="${b.dataset.mi}-${b.dataset.fi}"]`);
     if(f.t!=="application/pdf" && box.childElementCount){ box.hidden=!box.hidden; return; }
     const lab=b.querySelector("small"); lab.textContent="여는 중…"; b.disabled=true;
     try{ const u=await photoUrl(f);
@@ -662,7 +671,7 @@ function drawDay(p,M){
   $("day").innerHTML=h;
 }
 document.addEventListener("click",e=>{
-  const m=e.target.closest("[data-gomat]"); if(m){ matSt.q=m.dataset.gomat; matSt.mon=m.dataset.gomon; matSt.n=12; if(ME) renderMain(ME); setTimeout(()=>{ const t=$("mats"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); },50); return; }
+  const m=e.target.closest("[data-gomat]"); if(m){ matSt.q=m.dataset.gomat; matSt.mon=m.dataset.gomon; matSt.n=12; matSt.auto=true; if(ME) renderMain(ME); setTimeout(()=>{ const t=$("mats"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); },50); return; }
   const w=e.target.closest("[data-gowr]"); if(w){ const it=WR.find(x=>x.id===w.dataset.gowr); if(it) openQuiz([it]); }
 });
 /* ---------- 나의 오답 노트 (선생님이 넣은 주관식 오답) ---------- */
