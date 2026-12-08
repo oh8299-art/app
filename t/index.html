@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-07g">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-08a">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-07g"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-08a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -283,6 +283,7 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 #lgForm input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:9px 10px;font:15px var(--f-body);min-width:0}
 #lgForm input:focus,#lgForm textarea:focus{outline:2px solid var(--accent);outline-offset:0}
 #lgForm .act{flex:none;align-self:stretch;height:auto;padding:13px}
+#addForm .act{flex:none;align-self:flex-end;height:auto;padding:10px 22px;font-size:14px}
 .nitem{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .nitem .nh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .nitem .cls{font-size:12px;font-weight:700;background:var(--s-sub-bg);color:var(--s-sub);border-radius:999px;padding:2px 9px}
