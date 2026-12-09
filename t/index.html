@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-09b">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-09c">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-09b"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-09c"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -1574,6 +1574,7 @@ function renderTT(){
         <textarea id="ttBulk" rows="6" style="width:100%" placeholder="한 줄에 하나씩: 요일 교시 학년 시간 학생이름&#10;월 1 4학년 3:00~4:30 이성모 노윤우 이세준&#10;화 2 6학년 5:00~6:30 오채원 박준현"></textarea>
         <label class="hint"><input type="checkbox" id="ttReplace"> 지금 시간표를 지우고 새로 넣기</label>
         <button type="button" class="act sm" data-ttbulk="${who}">한 번에 넣기</button></details>`;
+      h+=`<div class="ttedit" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="ghost sm" data-ttpack="${who}">🧲 빈칸 없이 붙이기</button><span class="hint">요일마다 수업을 시간 순서대로 1교시부터 차곡차곡 올려요</span></div>`;
     }
     return `<div class="tt">${h}</div>`; }).join("");
 }
@@ -1595,6 +1596,14 @@ document.addEventListener("click",async e=>{
     days.forEach(d=>cur.push({k:"k"+Date.now().toString(36)+d,d,p:ttCell.p,g,names,s:st,e:en})); ttDays=null; await ttSave(who,cur);
     toast(`${days.map(d=>TTD[d]).join("·")}요일 ${ttCell.p}교시에 넣었어요`); return; }
   const dl=e.target.closest("[data-ttdel]"); if(dl){ if(!db||!canWrite) return toast("보기 전용이에요"); const who=ttEdit; const cur=ttSlots(timetables.find(t=>t.id===who)).filter(x=>x.k!==dl.dataset.ttdel); await ttSave(who,cur); return; }
+  const pk=e.target.closest("[data-ttpack]"); if(pk){ if(!db||!canWrite) return toast("보기 전용이에요"); const who=pk.dataset.ttpack;
+    const cur=ttSlots(timetables.find(t=>t.id===who)); let moved=0;
+    for(let d=0;d<TTD.length;d++){ const ps=[...new Set(cur.filter(x=>x.d===d).map(x=>+x.p))]
+        .map(p=>({p,s:cur.filter(x=>x.d===d&&+x.p===p).map(x=>x.s||"99:99").sort()[0]})).sort((a,b)=>a.s.localeCompare(b.s)||a.p-b.p);
+      ps.forEach((o,i)=>cur.filter(x=>x.d===d&&+x.p===o.p).forEach(x=>{ if(+x.p!==i+1){ x.np=i+1; moved++; } })); }
+    cur.forEach(x=>{ if(x.np){ x.p=x.np; delete x.np; } });
+    if(!moved) return toast("이미 빈칸 없이 붙어 있어요");
+    ttCell=null; ttEditK=null; await ttSave(who,cur); toast("요일마다 1교시부터 붙였어요"); return; }
   const bk=e.target.closest("[data-ttbulk]"); if(bk){ if(!db||!canWrite) return toast("보기 전용이에요"); const who=bk.dataset.ttbulk;
     const lines=($("ttBulk").value||"").split(/\n/).map(x=>x.trim()).filter(Boolean), add=[], bad=[];
     lines.forEach((l,i)=>{ const m=l.match(/^([월화수목금토])\S*\s+(\d+)\s*(?:교시)?\s+((?:\d학년|\d세))?\s*(\d{1,2}:\d{2})?\s*[~\-]?\s*(\d{1,2}:\d{2})?\s*(.*)$/);
