@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-11b">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-14a">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-11b"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-14a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -399,7 +399,7 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
     <div class="tabs" role="tablist" style="grid-template-columns:repeat(5,1fr)">
       <button role="tab" id="tab-day" aria-selected="true">오늘</button>
       <button role="tab" id="tab-week" aria-selected="false" hidden>주간</button>
-      <button role="tab" id="tab-log" aria-selected="false">수업일지</button>
+      <button role="tab" id="tab-log" aria-selected="false">진도표</button>
       <button role="tab" id="tab-rank" aria-selected="false" hidden>숙제왕</button>
       <button role="tab" id="tab-notice" aria-selected="false">숙제 공지</button>
       <button role="tab" id="tab-students" aria-selected="false">반·학생</button>
@@ -511,7 +511,7 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   </section>
 
   <section id="v-log" hidden>
-    <div class="seg" id="lgSeg" style="margin-bottom:10px"><button type="button" data-lgv="log" aria-pressed="true">📝 수업일지</button><button type="button" data-lgv="pg" aria-pressed="false">📚 교재 진도표</button></div>
+    <div class="seg" id="lgSeg" style="margin-bottom:10px" hidden><button type="button" data-lgv="log" aria-pressed="true">📝 수업일지</button><button type="button" data-lgv="pg" aria-pressed="false">📚 교재 진도표</button></div>
     <div id="pgView" hidden>
       <div class="pgbooks" id="pgBooks"></div>
       <div id="pgMain"></div>
@@ -1459,11 +1459,11 @@ $("nDate").addEventListener("change",renderAttBox);
 
 
 /* ---------- 교재 진도표 ---------- */
-let books=[], progs=[], pgSel=null, pgPanel="", pgDate=null, lgv="log";
+let books=[], progs=[], pgSel=null, pgPanel="", pgDate=null, lgv="pg";
 const tid=()=>"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-lgv]"); if(!b) return; lgv=b.dataset.lgv; try{ localStorage.setItem("hc-lgv",lgv); }catch(_){} applyLgv(); });
 function applyLgv(){ document.querySelectorAll("[data-lgv]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.lgv===lgv)); $("pgView").hidden=lgv!=="pg"; $("lgForm").hidden=lgv==="pg"; if(lgv==="pg") renderPG(); else renderLog(); }
-try{ lgv=localStorage.getItem("hc-lgv")||"log"; }catch(_){}
+lgv="pg"; // 수업일지는 숙제 공지와 겹쳐서 없앴어요 — 교재 진도표만 남김
 const myBooks=()=>books.slice().sort((a,b)=>(a.order||0)-(b.order||0));
 const progOf=(bid,sid)=>progs.find(g=>g.bookId===bid&&g.sid===sid);
 function renderPG(){
