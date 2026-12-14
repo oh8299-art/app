@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-14a">
+<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-14b">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-14a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-14b"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -1574,12 +1574,16 @@ function ttSlots(doc){ const sl=(doc&&doc.slots)||[]; // 예전 모양(교시 �
   return sl.map(x=>x.p?x:Object.assign({},x,{p:1+sl.filter(y=>!y.p&&y.d===x.d&&String(y.s)<String(x.s)).length,names:x.names||x.t||"",g:x.g||""})); }
 function ttOwners(){ if(!isOwner) return [me]; if(scope!=="all"&&scope!=="none") return [scope]; return ["owner"].concat(teachers.map(t=>t.id)); }
 function ttName(id){ return id==="owner"?"원장님":((teachers.find(t=>t.id===id)||{}).name||"")+" 선생님"; }
+let ttMode=(()=>{ try{ return localStorage.getItem("hc-ttmode")||"sem"; }catch(e){ return "sem"; } })();
+const ttDoc=who=>ttMode==="vac"?who+"__vac":who;
+function ttModeBar(){ return `<div class="seg ttmode" style="align-self:flex-start"><button type="button" data-ttmode="sem" aria-pressed="${ttMode==="sem"}">📚 학기 중</button><button type="button" data-ttmode="vac" aria-pressed="${ttMode==="vac"}">☀️ 방학</button></div>`; }
 function renderTT(){
   const box=$("ttBox"); if(!box||!me) return;
   const owners=ttOwners(), td=new Date(Date.now()+9*3600e3).getUTCDay(), tIdx=td===0?-1:td-1, now=new Date(), hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-  box.innerHTML=owners.map(who=>{ const slots=ttSlots(timetables.find(t=>t.id===who)), canEdit=isOwner||who===me, editing=ttEdit===who;
+  box.innerHTML=ttModeBar()+owners.map(who=>{ const slots=ttSlots(timetables.find(t=>t.id===ttDoc(who))), canEdit=isOwner||who===me, editing=ttEdit===who;
     const maxP=Math.max(4,...slots.map(x=>+x.p||1)), todays=slots.filter(x=>x.d===tIdx).sort((a,b)=>String(a.s).localeCompare(String(b.s))), nx=todays.find(x=>(x.e||x.s)>=hm);
-    let h=`<div class="tth"><h3>🗓️ ${esc(ttName(who))} 시간표</h3>${canEdit?`<button type="button" data-ttedit="${who}">${editing?"다 고쳤어요":"✏️ 고치기"}</button>`:""}</div>`;
+    let h=`<div class="tth"><h3>${ttMode==="vac"?"☀️":"🗓️"} ${esc(ttName(who))} ${ttMode==="vac"?"방학 ":""}시간표</h3>${canEdit?`<button type="button" data-ttedit="${who}">${editing?"다 고쳤어요":"✏️ 고치기"}</button>`:""}</div>`;
+    if(ttMode==="vac"&&!slots.length&&!editing) h+=`<p class="hint" style="margin:0 0 8px">아직 방학 시간표가 없어요.${canEdit?" ✏️ 고치기를 누르고 새로 넣거나, 📋 학기 중 시간표 가져오기를 누른 뒤 바뀐 칸만 고치세요.":""}</p>`;
     if(who===me||owners.length===1) h+=`<div class="ttnow">${tIdx<0?"오늘은 일요일이에요 🙂":todays.length?`오늘 수업 <b>${new Set(todays.map(x=>x.p)).size}개</b>${nx?` · ${nx.s<=hm?"지금":"다음"} <b>${esc(to12(nx.s))} ${esc(nx.g||"")} ${esc((nx.names||"").split(/\s+/).slice(0,3).join(" "))}${(nx.names||"").split(/\s+/).length>3?" 외":""}</b>`:" · 오늘 수업 끝!"}`:"오늘은 수업이 없어요."}</div>`;
     h+=`<div class="ttw"><table class="ttt"><thead><tr><th></th>${TTD.map((d,i)=>`<th class="${i===tIdx?"today":""}">${d}</th>`).join("")}</tr></thead><tbody>`;
     for(let pp=1;pp<=maxP;pp++){ h+=`<tr><th class="p">${pp}교시</th>`+TTD.map((d,di)=>{ const cell=slots.filter(x=>x.d===di&&+x.p===pp), sel=editing&&ttCell&&ttCell.who===who&&ttCell.d===di&&ttCell.p===pp;
@@ -1601,20 +1605,22 @@ function renderTT(){
         <textarea id="ttBulk" rows="6" style="width:100%" placeholder="한 줄에 하나씩: 요일 교시 학년 시간 학생이름&#10;월 1 4학년 3:00~4:30 이성모 노윤우 이세준&#10;화 2 6학년 5:00~6:30 오채원 박준현"></textarea>
         <label class="hint"><input type="checkbox" id="ttReplace"> 지금 시간표를 지우고 새로 넣기</label>
         <button type="button" class="act sm" data-ttbulk="${who}">한 번에 넣기</button></details>`;
-      h+=`<div class="ttedit" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="ghost sm" data-ttpack="${who}">🧲 빈칸 없이 붙이기</button><span class="hint">요일마다 수업을 시간 순서대로 1교시부터 차곡차곡 올려요</span></div>`;
+      h+=`<div class="ttedit" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="ghost sm" data-ttpack="${who}">🧲 빈칸 없이 붙이기</button>${ttMode==="vac"?`<button type="button" class="ghost sm" data-ttcopy="${who}">📋 학기 중 시간표 가져오기</button>`:""}<span class="hint">요일마다 수업을 시간 순서대로 1교시부터 차곡차곡 올려요</span></div>`;
     }
     return `<div class="tt">${h}</div>`; }).join("");
 }
-async function ttSave(who,slots){ const loc=timetables.find(x=>x.id===who); if(loc) loc.slots=slots; else timetables.push({id:who,slots}); renderTT();
-  try{ await db.collection("timetables").doc(who).set({slots,updatedAt:Date.now()}); }catch(err){ handleWriteErr(err); } }
+async function ttSave(who,slots){ const id=ttDoc(who), loc=timetables.find(x=>x.id===id); if(loc) loc.slots=slots; else timetables.push({id,slots}); renderTT();
+  try{ await db.collection("timetables").doc(id).set({slots,updatedAt:Date.now()}); }catch(err){ handleWriteErr(err); } }
 document.addEventListener("click",async e=>{
+  const tm=e.target.closest("[data-ttmode]"); if(tm){ ttMode=tm.dataset.ttmode; try{ localStorage.setItem("hc-ttmode",ttMode); }catch(_){} ttCell=null; ttEditK=null; renderTT(); return; }
+  const tc=e.target.closest("[data-ttcopy]"); if(tc){ if(!db||!canWrite) return toast("보기 전용이에요"); const who=tc.dataset.ttcopy, src=ttSlots(timetables.find(t=>t.id===who)); if(!src.length) return toast("학기 중 시간표가 비어 있어요"); await ttSave(who,src.map(x=>Object.assign({},x,{k:x.k+"v"}))); toast("학기 중 시간표를 방학 시간표로 가져왔어요. 바뀐 칸만 고치세요"); return; }
   const ed=e.target.closest("[data-ttedit]"); if(ed){ ttEdit=ttEdit===ed.dataset.ttedit?false:ed.dataset.ttedit; ttCell=null; ttEditK=null; renderTT(); return; }
   const dyb=e.target.closest("[data-ttday]"); if(dyb&&ttDays){ const i=+dyb.dataset.ttday; ttDays.set.has(i)?ttDays.set.delete(i):ttDays.set.add(i); dyb.setAttribute("aria-pressed",ttDays.set.has(i)); return; }
   const fxb=e.target.closest("[data-ttfix]"); if(fxb){ ttEditK=fxb.dataset.ttfix||null; renderTT(); const n=$("ttN"); if(n&&ttEditK) n.focus(); return; }
   const c=e.target.closest("[data-ttcell]"); if(c){ const [who,d,pp]=c.dataset.ttcell.split("|"); ttCell={who,d:+d,p:+pp}; ttEditK=null; renderTT(); const n=$("ttN"); if(n) n.focus(); return; }
   const ad=e.target.closest("[data-ttadd]"); if(ad){ if(!db||!canWrite) return toast("보기 전용이에요"); const who=ad.dataset.ttadd, names=$("ttN").value.trim(), g=$("ttG").value, st=to24($("ttS").value), en=toEnd(st,$("ttE").value);
     if(!names&&!g) return toast("학년이나 학생 이름을 넣어 주세요");
-    const cur=ttSlots(timetables.find(t=>t.id===who)), days=[...(ttDays?ttDays.set:[ttCell.d])].sort();
+    const cur=ttSlots(timetables.find(t=>t.id===ttDoc(who))), days=[...(ttDays?ttDays.set:[ttCell.d])].sort();
     if(!days.length) return toast("요일을 하나 이상 골라 주세요");
     if(ttEditK){ const o0=cur.find(x=>x.k===ttEditK), old=o0?{p:o0.p,g:o0.g,names:o0.names}:null; let n=0;
       days.forEach(d=>{ const m=old&&cur.find(x=>x.d===d&&+x.p===+old.p&&x.g===old.g&&(x.names||"")===(old.names||""));
@@ -1622,9 +1628,9 @@ document.addEventListener("click",async e=>{
       ttEditK=null; ttDays=null; await ttSave(who,cur); toast(`${days.map(d=>TTD[d]).join("·")}요일 ${n}칸을 고쳤어요`); return; }
     days.forEach(d=>cur.push({k:"k"+Date.now().toString(36)+d,d,p:ttCell.p,g,names,s:st,e:en})); ttDays=null; await ttSave(who,cur);
     toast(`${days.map(d=>TTD[d]).join("·")}요일 ${ttCell.p}교시에 넣었어요`); return; }
-  const dl=e.target.closest("[data-ttdel]"); if(dl){ if(!db||!canWrite) return toast("보기 전용이에요"); const who=ttEdit; const cur=ttSlots(timetables.find(t=>t.id===who)).filter(x=>x.k!==dl.dataset.ttdel); await ttSave(who,cur); return; }
+  const dl=e.target.closest("[data-ttdel]"); if(dl){ if(!db||!canWrite) return toast("보기 전용이에요"); const who=ttEdit; const cur=ttSlots(timetables.find(t=>t.id===ttDoc(who))).filter(x=>x.k!==dl.dataset.ttdel); await ttSave(who,cur); return; }
   const pk=e.target.closest("[data-ttpack]"); if(pk){ if(!db||!canWrite) return toast("보기 전용이에요"); const who=pk.dataset.ttpack;
-    const cur=ttSlots(timetables.find(t=>t.id===who)); let moved=0;
+    const cur=ttSlots(timetables.find(t=>t.id===ttDoc(who))); let moved=0;
     for(let d=0;d<TTD.length;d++){ const ps=[...new Set(cur.filter(x=>x.d===d).map(x=>+x.p))]
         .map(p=>({p,s:cur.filter(x=>x.d===d&&+x.p===p).map(x=>x.s||"99:99").sort()[0]})).sort((a,b)=>a.s.localeCompare(b.s)||a.p-b.p);
       ps.forEach((o,i)=>cur.filter(x=>x.d===d&&+x.p===o.p).forEach(x=>{ if(+x.p!==i+1){ x.np=i+1; moved++; } })); }
@@ -1636,7 +1642,7 @@ document.addEventListener("click",async e=>{
     lines.forEach((l,i)=>{ const m=l.match(/^([월화수목금토])\S*\s+(\d+)\s*(?:교시)?\s+((?:\d학년|\d세))?\s*(\d{1,2}:\d{2})?\s*[~\-]?\s*(\d{1,2}:\d{2})?\s*(.*)$/);
       if(!m) return bad.push(i+1); add.push({k:"k"+Date.now().toString(36)+i,d:TTD.indexOf(m[1]),p:+m[2],g:m[3]||"",s:to24(m[4]),e:toEnd(to24(m[4]),m[5]),names:(m[6]||"").trim()}); });
     if(!add.length) return toast("넣을 줄을 찾지 못했어요. 예시 모양대로 써 주세요");
-    const cur=$("ttReplace").checked?[]:ttSlots(timetables.find(t=>t.id===who)); await ttSave(who,cur.concat(add));
+    const cur=$("ttReplace").checked?[]:ttSlots(timetables.find(t=>t.id===ttDoc(who))); await ttSave(who,cur.concat(add));
     toast(`${add.length}줄을 넣었어요${bad.length?` · ${bad.join(",")}번째 줄은 모양이 달라 뺐어요`:""}`); return; }
 });
 
