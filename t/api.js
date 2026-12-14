@@ -29,19 +29,21 @@
     };
     const notify = col => listeners.filter(l => l.col === col).forEach(l => { try { l.cb(snapOf(col, l.filter)); } catch (e) { console.error(e); } });
     const fail = r => { const e = new Error(r.message || "저장하지 못했어요"); e.code = r.error === "forbidden" || r.error === "bad_code" ? "invalid_argument" : (r.error || "unavailable"); e.serverMessage = r.message; return e; };
-    let pending = 0, last = 0;
+    let pending = 0, last = 0, wseq = 0;
     async function refresh() {
       if (pending || SN_BUSY.n) return;
+      const s0 = wseq;
       const r = await API.call({ op: "load" });
       last = Date.now();
       if (!r.ok) { onStatus && onStatus(r); return r; }
+      if (wseq !== s0 || pending) return r; // 불러오는 사이에 저장한 게 있으면 옛 내용으로 덮지 않아요
       const all = Object.assign({}, r.data || {}); COLS.forEach(c => { if (!all[c]) all[c] = r[c] || []; });
       Object.keys(cache).forEach(c => { if (!all[c]) all[c] = []; });
       Object.keys(all).forEach(c => { cache[c] = {}; (all[c] || []).forEach(d => { const id = d.id; const o = Object.assign({}, d); delete o.id; cache[c][id] = o; }); notify(c); });
       onStatus && onStatus(r); return r;
     }
     async function write(body, col) {
-      let r; pending++;
+      let r; pending++; wseq++;
       try { r = await API.call(body); } finally { pending--; }
       if (!r.ok) { await refresh(); throw fail(r); }
       if (r.data) { ensure(col)[r.id] = r.data; notify(col); }

@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-14b">
+<script src="../config.js"></script><script src="api.js?v=2026-12-14c"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-14c">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-14b"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-14c"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -1609,7 +1609,7 @@ function renderTT(){
     }
     return `<div class="tt">${h}</div>`; }).join("");
 }
-async function ttSave(who,slots){ const id=ttDoc(who), loc=timetables.find(x=>x.id===id); if(loc) loc.slots=slots; else timetables.push({id,slots}); renderTT();
+async function ttSave(who,slots){ const seen=new Set(); slots=slots.filter(x=>{ const k=[x.d,x.p,x.g||"",x.names||"",x.s||"",x.e||""].join("|"); if(seen.has(k)) return false; seen.add(k); return true; }); const id=ttDoc(who), loc=timetables.find(x=>x.id===id); if(loc) loc.slots=slots; else timetables.push({id,slots}); renderTT();
   try{ await db.collection("timetables").doc(id).set({slots,updatedAt:Date.now()}); }catch(err){ handleWriteErr(err); } }
 document.addEventListener("click",async e=>{
   const tm=e.target.closest("[data-ttmode]"); if(tm){ ttMode=tm.dataset.ttmode; try{ localStorage.setItem("hc-ttmode",ttMode); }catch(_){} ttCell=null; ttEditK=null; renderTT(); return; }
@@ -1623,8 +1623,9 @@ document.addEventListener("click",async e=>{
     const cur=ttSlots(timetables.find(t=>t.id===ttDoc(who))), days=[...(ttDays?ttDays.set:[ttCell.d])].sort();
     if(!days.length) return toast("요일을 하나 이상 골라 주세요");
     if(ttEditK){ const o0=cur.find(x=>x.k===ttEditK), old=o0?{p:o0.p,g:o0.g,names:o0.names}:null; let n=0;
-      days.forEach(d=>{ const m=old&&cur.find(x=>x.d===d&&+x.p===+old.p&&x.g===old.g&&(x.names||"")===(old.names||""));
-        if(m){ Object.assign(m,{g,names,s:st,e:en}); n++; } else { cur.push({k:"k"+Date.now().toString(36)+d,d,p:ttCell.p,g,names,s:st,e:en}); n++; } });
+      days.forEach(d=>{ const ms=old?cur.filter(x=>x.d===d&&+x.p===+old.p&&(x.g||"")===(old.g||"")&&(x.names||"")===(old.names||"")):[];
+        if(d===ttCell.d&&o0&&!ms.includes(o0)) ms.push(o0);
+        if(ms.length){ ms.forEach(m=>Object.assign(m,{g,names,s:st,e:en})); n++; } else { cur.push({k:"k"+Date.now().toString(36)+d,d,p:ttCell.p,g,names,s:st,e:en}); n++; } });
       ttEditK=null; ttDays=null; await ttSave(who,cur); toast(`${days.map(d=>TTD[d]).join("·")}요일 ${n}칸을 고쳤어요`); return; }
     days.forEach(d=>cur.push({k:"k"+Date.now().toString(36)+d,d,p:ttCell.p,g,names,s:st,e:en})); ttDays=null; await ttSave(who,cur);
     toast(`${days.map(d=>TTD[d]).join("·")}요일 ${ttCell.p}교시에 넣었어요`); return; }
