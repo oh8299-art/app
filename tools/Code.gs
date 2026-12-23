@@ -45,11 +45,34 @@ function guard_(store, code) {
   return { who: who };
 }
 
+function applyConsult_(store, d) {
+  var t = function (v, n) { return String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n); };
+  if (t(d.hp, 50)) return { ok: true }; // 자동 등록(스팸) 막기
+  var name = t(d.name, 20), phone = t(d.phone, 20).replace(/[^0-9\-]/g, ""), grade = t(d.grade, 10);
+  if (!name || phone.replace(/\D/g, "").length < 9) return { error: "bad_input", message: "학생 이름과 보호자 연락처를 확인해 주세요." };
+  if (!d.agree) return { error: "bad_input", message: "개인정보 수집·이용에 동의해 주세요." };
+  var n = store.cacheGet("apply_n") || 0;
+  if (n >= 30) return { error: "busy", message: "신청이 많아요. 잠시 뒤 다시 보내 주세요." };
+  store.cachePut("apply_n", n + 1, 600);
+  var lines = [];
+  var add = function (label, v, max) { v = t(v, max || 300); if (v) lines.push(label + ": " + v); };
+  add("학교", d.school, 40); add("지역", d.area, 40); add("희망 과정", d.course, 120); add("지금 학습", d.now, 120);
+  add("교재·진도", d.book, 200); add("상담 희망 내용", d.wish, 600); add("알게 된 경로", d.from, 60); add("소개해 주신 분", d.ref, 40);
+  add("상담 방법", d.how, 20); add("가능 요일", d.days, 40); add("가능 시간", d.time, 60); add("지점", d.branch, 20);
+  var today = kstDay_(0);
+  return store.withLock(function () {
+    var id = newId_();
+    store.put("consults", id, { name: name, grade: grade, phone: phone, date: today, status: "wait", memo: "🌐 온라인 신청\n" + lines.join("\n"), src: "web", createdAt: Date.now(), updatedAt: Date.now() });
+    return { ok: true };
+  });
+}
+
 function asList_(obj) { var out = []; for (var k in obj) { var d = obj[k]; var o = {}; for (var x in d) o[x] = d[x]; o.id = k; out.push(o); } return out; }
 
 function handle(store, req) {
   var op = req.op;
   if (op === "top") { var pl = studentPayload_(store, "__none__"); return { ok: true, month: pl.month, week: pl.week, updated: pl.updated, top: pl.top, topWeek: pl.topWeek }; }
+  if (op === "apply") return applyConsult_(store, req.data || {}); // 학부모 온라인 상담 신청(코드 없이)
   var g = guard_(store, req.code);
   if (g.error) return g;
   var who = g.who;
