@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js?v=2026-12-14c"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-14c">
+<script src="../config.js"></script><script src="api.js?v=2026-12-26a"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-26a">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-14c"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-26a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -184,6 +184,11 @@ body.exonly #scope{display:none!important}
 .schform.tform{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.schform textarea{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px;font:14px var(--f-body)}.schform .w2{grid-column:1/-1}
 .schchips{display:flex;gap:6px;flex-wrap:wrap}.schchips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px;font:600 13px var(--f-body);cursor:pointer;color:var(--ink)}
 .schchips button[aria-pressed=true]{color:#fff;border-color:transparent}
+#csAlert{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:14px;padding:12px 14px;background:#fde8e7;color:#b42318;font:700 15px var(--f-body);cursor:pointer;text-align:left;box-shadow:0 2px 0 #f5c2bf}
+#csAlert .dot,.nbadge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#e5372b;color:#fff;font:700 12px var(--f-body)}
+#csAlert .go{margin-left:auto;font-weight:600;font-size:13px}
+.csnew{display:inline-block;background:#e5372b;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.csit.isnew{box-shadow:inset 4px 0 0 #e5372b}
 .atrow{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line)}
 .atrow .an{flex:1;font-weight:600;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atrow .an small{color:var(--muted);font-weight:400;margin-left:4px}
 .atrow button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:8px;padding:6px 10px;font:600 13px var(--f-body);cursor:pointer}
@@ -427,6 +432,7 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 
   <section id="v-day">
     <div style="display:flex;flex-direction:column;gap:14px">
+      <button type="button" id="csAlert" hidden onclick="document.getElementById('tab-consult').click()"></button>
       <div id="todaySch" class="form" hidden style="padding:10px 14px"></div>
       <div id="ttBox" style="display:flex;flex-direction:column;gap:12px"></div>
       <div class="datebar">
@@ -1721,11 +1727,17 @@ function renderTodaySch(){ const b=$("todaySch"); if(!b) return; const tm=new Da
   b.innerHTML=`<div style="display:flex;align-items:center;gap:8px"><b style="flex:none">📅 일정</b><span style="flex:1;min-width:0">${a.length?`<span class="hint">오늘</span> ${a.map(li).join("")}`:""}${n.length?`<span class="hint">내일</span> ${n.map(li).join("")}`:""}</span><button type="button" class="ghost sm" onclick="document.getElementById('tab-sched').click()">달력</button></div>`; }
 /* ---------- 상담 (원장님만) ---------- */
 let consults=[], csFilter="all", csOpen=null, csEditId=null, csDel=null;
+const csNew=c=>c.src==="web"&&!c.seen;
+function csBadge(){ if(!isOwner) return; const n=consults.filter(csNew).length, t=$("tab-consult"), a=$("csAlert");
+  if(t) t.innerHTML=`상담${n?` <span class="nbadge">${n}</span>`:""}`;
+  if(a){ a.hidden=!n; if(n){ const nm=consults.filter(csNew).sort((x,y)=>(y.createdAt||0)-(x.createdAt||0)).slice(0,3).map(c=>esc(c.name||"")+(c.grade?`(${esc(csShort(c.grade))})`:"")).join(", ");
+    a.innerHTML=`<span class="dot">${n}</span><span>🌐 새 상담 신청이 들어왔어요 · ${nm}${n>3?" 외":""}</span><span class="go">확인하기 ›</span>`; } } }
+async function csSeen(id){ const c=consults.find(x=>x.id===id); if(!c||!csNew(c)||!db||!canWrite) return; c.seen=true; csBadge(); try{ await db.collection("consults").doc(id).update({seen:true}); }catch(err){ handleWriteErr(err); } }
 const CSG=["5세","6세","7세","1학년","2학년","3학년","4학년","5학년","6학년","중1","중2","중3"];
 const csShort=g=>String(g||"").replace(/^(\d)학년$/,"초$1");
 const telFmt=t=>{ const d=String(t||"").replace(/\D/g,""); return d.length===11?d.replace(/(\d{3})(\d{4})(\d{4})/,"$1-$2-$3"):d.length===10?d.replace(/(\d{3})(\d{3})(\d{4})/,"$1-$2-$3"):String(t||""); };
 function renderCS(){
-  if(!isOwner||!$("csList")) return;
+  if(!isOwner||!$("csList")) return; csBadge();
   if(!$("csGrade").options[1]) $("csGrade").innerHTML=`<option value="">학년</option>`+CSG.map(g=>`<option>${g}</option>`).join("");
   if(!$("csDate").value) $("csDate").value=TODAY;
   const all=consults.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
@@ -1734,7 +1746,7 @@ function renderCS(){
   const q=($("csQ").value||"").trim().replace(/-/g,"");
   const list=all.filter(c=>(csFilter==="all"||(csFilter==="reg"?c.status==="reg":c.status!=="reg"))&&(!q||[c.name,c.grade,csShort(c.grade),String(c.phone||"").replace(/\D/g,""),c.memo].join(" ").replace(/-/g,"").includes(q)));
   $("csList").innerHTML=list.length?list.map(c=>{ const reg=c.status==="reg", open=csOpen===c.id;
-    return `<div class="csit ${reg?"":"wait"}"><div class="csh" data-csopen="${c.id}"><span class="nm">${esc(c.name||"이름 없음")}</span><span class="gr">${esc(csShort(c.grade))}</span><span class="ph">${esc(telFmt(c.phone))}</span>
+    return `<div class="csit ${reg?"":"wait"} ${csNew(c)?"isnew":""}"><div class="csh" data-csopen="${c.id}"><span class="nm">${esc(c.name||"이름 없음")}${csNew(c)?`<span class="csnew">NEW</span>`:""}</span><span class="gr">${esc(csShort(c.grade))}</span><span class="ph">${esc(telFmt(c.phone))}</span>
       <button type="button" class="st w ${reg?"":"on"}" data-csst="wait" data-id="${c.id}">대기</button><button type="button" class="st r ${reg?"on":""}" data-csst="reg" data-id="${c.id}">등록</button>
       ${csDel===c.id?`<button type="button" class="danger" data-csdel="yes" data-id="${c.id}">정말 삭제</button><button type="button" class="ghost" data-csdel="no">취소</button>`:`<button type="button" class="del" data-csdel="ask" data-id="${c.id}" aria-label="삭제">🗑</button>`}</div>
       ${open?`<div class="csb"><div class="d">${esc(c.date||"")}${c.phone?` · <a href="tel:${esc(String(c.phone).replace(/[^\d+]/g,""))}">${esc(telFmt(c.phone))} 📞</a>`:""}</div>${c.memo?`<div class="m">${esc(c.memo)}</div>`:""}<button type="button" class="ghost" data-csedit="${c.id}">수정</button></div>`:""}</div>`; }).join("")
@@ -1752,14 +1764,14 @@ $("csCancel").onclick=()=>{ csReset(); setFS("cs","",""); };
 $("csQ").addEventListener("input",renderCS);
 $("v-consult").addEventListener("click",async e=>{
   const f=e.target.closest("[data-csf]"); if(f){ csFilter=f.dataset.csf; return renderCS(); }
-  const st=e.target.closest("[data-csst]"); if(st){ e.stopPropagation(); const c=consults.find(x=>x.id===st.dataset.id); if(!c) return; const v=st.dataset.csst; if(c.status===v||(v==="wait"&&c.status!=="reg")) return;
+  const st=e.target.closest("[data-csst]"); if(st){ e.stopPropagation(); const c=consults.find(x=>x.id===st.dataset.id); if(!c) return; csSeen(c.id); const v=st.dataset.csst; if(c.status===v||(v==="wait"&&c.status!=="reg")) return;
     c.status=v; renderCS(); try{ await db.collection("consults").doc(c.id).update({status:v,regAt:v==="reg"?TODAY:""}); }catch(err){ handleWriteErr(err); } return; }
   const dl=e.target.closest("[data-csdel]"); if(dl){ e.stopPropagation(); const k=dl.dataset.csdel; if(k==="ask"){ csDel=dl.dataset.id; return renderCS(); } if(k==="no"){ csDel=null; return renderCS(); }
     csDel=null; try{ await db.collection("consults").doc(dl.dataset.id).delete(); toast("상담 기록을 지웠어요"); }catch(err){ handleWriteErr(err); } return; }
   const ed=e.target.closest("[data-csedit]"); if(ed){ const c=consults.find(x=>x.id===ed.dataset.csedit); if(!c) return; csEditId=c.id;
     $("csName").value=c.name||""; $("csGrade").value=CSG.includes(c.grade)?c.grade:""; $("csPhone").value=c.phone||""; $("csMemo").value=c.memo||""; $("csDate").value=c.date||TODAY;
     $("csSave").textContent="✓ 고친 내용 저장"; $("csCancel").hidden=false; $("csForm").scrollIntoView({behavior:"smooth",block:"start"}); $("csMemo").focus(); return; }
-  const op=e.target.closest("[data-csopen]"); if(op){ csOpen=csOpen===op.dataset.csopen?null:op.dataset.csopen; return renderCS(); }
+  const op=e.target.closest("[data-csopen]"); if(op){ csOpen=csOpen===op.dataset.csopen?null:op.dataset.csopen; csSeen(op.dataset.csopen); return renderCS(); }
 });
 $("csCopy").onclick=()=>{ const rows=[["날짜","이름","학년","전화","상태","상담 내용"]].concat(consults.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(c=>[c.date||"",c.name||"",csShort(c.grade),telFmt(c.phone),c.status==="reg"?"등록":"대기",String(c.memo||"").replace(/\s*\n\s*/g," ")]));
   copyText(rows.map(r=>r.join("\t")).join("\n")); };
@@ -2273,7 +2285,7 @@ async function connect(){
   db.collection("classes").onSnapshot(snap=>{ classes=snap.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.order||0)-(b.order||0)); if(!(document.activeElement&&document.activeElement.matches("input,textarea,select"))) render(); });
   db.collection("notices").where("date",">=",addDays(TODAY,-60)).onSnapshot(snap=>{ notices=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="notice") renderNotices(); if(view==="log"&&!(document.activeElement&&document.activeElement.matches("#lgForm input,#lgForm textarea"))) renderLog(); });
   db.collection("s_wrong").onSnapshot(snap=>{ wrongs=snap.docs.map(d=>Object.assign({id:d.id},d.data())); const ae=document.activeElement; if(view==="students"&&!(ae&&ae.matches("input:not([type=file]),textarea,select")&&ae.closest(".tform,.tpanel"))) renderStudents(); });
-  if(isOwner) db.collection("consults").onSnapshot(snap=>{ consults=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="consult"&&!(document.activeElement&&document.activeElement.closest("#csForm,#csImp"))) renderCS(); });
+  if(isOwner) db.collection("consults").onSnapshot(snap=>{ consults=snap.docs.map(d=>Object.assign({id:d.id},d.data())); csBadge(); if(view==="consult"&&!(document.activeElement&&document.activeElement.closest("#csForm,#csImp"))) renderCS(); });
   db.collection("schedules").onSnapshot(snap=>{ scheds=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="sched"&&!(document.activeElement&&document.activeElement.closest("#schDay"))) renderSch(); renderTodaySch(); });
   db.collection("timetables").onSnapshot(snap=>{ timetables=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(!(document.activeElement&&document.activeElement.closest("#ttBox"))) renderTT(); });
   db.collection("books").onSnapshot(snap=>{ books=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="log"&&lgv==="pg"&&!(document.activeElement&&document.activeElement.closest("#tocPanel"))) renderPG(); });
