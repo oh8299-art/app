@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js?v=2026-12-28a"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-28a">
+<script src="../config.js"></script><script src="api.js?v=2026-12-28a"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-28b">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-28a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-28b"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -1908,10 +1908,10 @@ function renderNotices(){
   renderBooks(); renderAttBox();
   const ids=new Set(cls.map(c=>c.id).concat(["all"]));
   const list=notices.filter(n=>isOwner||ids.has(n.classId)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.createdAt||0)-(a.createdAt||0)).slice(0,40);
-  $("nlist").innerHTML = list.length ? list.map(n=>{ const d=parse(n.date); return `<div class="nitem"><div class="nh"><span class="cls">${esc(n.classId==="all"?"전체 학생":(className(n.classId)||"삭제된 반"))}</span><input type="date" class="redate" data-redate="notices" data-rid="${n.id}" value="${esc(n.date)}" aria-label="날짜 고치기"><b class="hint" style="font-weight:600">${DOW[d.getDay()]}</b><span style="flex:1"></span>${pendingNoticeDel===n.id?`<button class="danger" data-ndel="yes" data-nid="${n.id}">정말 삭제</button><button class="ghost" data-ndel="no">취소</button>`:`<button class="danger" data-ndel="ask" data-nid="${n.id}">삭제</button>`}</div>${n.text?`<div class="txt">📝 ${esc(n.text)}</div>`:""}${n.lesson?`<div class="txt" style="color:var(--muted)">📘 ${esc(n.lesson)}</div>`:""}</div>`; }).join("")
+  $("nlist").innerHTML = list.length ? list.map(n=>{ const d=parse(n.date); return `<div class="nitem"><div class="nh"><span class="cls">${esc(n.classId==="all"?"전체 학생":(className(n.classId)||"삭제된 반"))}</span><input type="date" class="redate" data-redate="notices" data-rid="${n.id}" value="${esc(n.date)}" aria-label="날짜 고치기"><b class="hint" style="font-weight:600">${DOW[d.getDay()]}</b><span style="flex:1"></span>${pendingNoticeDel===n.id?`<button class="danger" data-ndel="yes" data-nid="${n.id}">정말 삭제</button><button class="ghost" data-ndel="no">취소</button>`:`${editNotice===n.id?"":`<button class="ghost" data-nedit="${n.id}">고치기</button>`}<button class="danger" data-ndel="ask" data-nid="${n.id}">삭제</button>`}</div>${editNotice===n.id?`<div class="nedit" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"><label class="hint">📝 숙제</label><textarea id="neText" style="min-height:70px">${esc(n.text||"")}</textarea><label class="hint">📘 오늘 진도</label><textarea id="neLesson" style="min-height:56px">${esc(n.lesson||"")}</textarea><div style="display:flex;gap:6px;justify-content:flex-end"><button class="ghost" data-nesave="no">취소</button><button data-nesave="yes" data-nid="${n.id}">저장</button></div></div>`:`${n.text?`<div class="txt">📝 ${esc(n.text)}</div>`:""}${n.lesson?`<div class="txt" style="color:var(--muted)">📘 ${esc(n.lesson)}</div>`:""}`}</div>`; }).join("")
     : `<div class="empty">${cls.length?"아직 올린 숙제 공지가 없어요.":"먼저 '반·학생' 탭에서 반을 만들고 학생을 넣어 주세요. 반이 없어도 '전체 학생'으로 공지할 수 있어요."}</div>`;
 }
-let pendingNoticeDel=null, pendingClassDel=null, pendingTDel=null;
+let editNotice=null; let pendingNoticeDel=null, pendingClassDel=null, pendingTDel=null;
 const TEACHER_APP="https://oh8299-art.github.io/app/t/";
 function newTCode(){ const used=new Set(teachers.map(t=>t.code).concat(students.map(s=>s.code),[isOwner?SN.API.code:""])); for(let i=0;i<500;i++){ const a=new Uint32Array(1); crypto.getRandomValues(a); const c=String(a[0]%10000).padStart(4,"0"); if(!used.has(c)&&new Set(c).size>1) return c; } return "9"+String(Date.now()%1000).padStart(3,"0"); }
 $("teacherForm").addEventListener("submit",async e=>{ e.preventDefault(); if(!isOwner||!db) return;
@@ -1930,6 +1930,13 @@ $("noticeForm").addEventListener("submit",async e=>{
   try{ await db.collection("notices").add(data); $("nText").value=""; $("nLesson").value=""; renderBooks(); toast("공지를 올렸어요 · 학생 앱에 바로 보여요"); }catch(err){ handleWriteErr(err); }
 });
 $("nlist").addEventListener("click",async e=>{
+  const ed=e.target.closest("[data-nedit]"); if(ed){ if(!canWrite) return toast("보기 전용이에요"); editNotice=ed.dataset.nedit; pendingNoticeDel=null; renderNotices(); const t=$("neText"); if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length); } return; }
+  const sv=e.target.closest("[data-nesave]"); if(sv){
+    if(sv.dataset.nesave==="no"){ editNotice=null; return renderNotices(); }
+    const text=$("neText").value.trim(), lesson=$("neLesson").value.trim(); if(!text&&!lesson) return toast("숙제나 오늘 진도를 써 주세요");
+    const id=sv.dataset.nid, n=notices.find(x=>x.id===id); sv.disabled=true;
+    try{ await db.collection("notices").doc(id).update({text,lesson}); if(n){ n.text=text; n.lesson=lesson; } editNotice=null; renderNotices(); toast("숙제 공지를 고쳤어요 · 학생 앱에도 바로 바뀌어요"); }catch(err){ sv.disabled=false; handleWriteErr(err); }
+    return; }
   const b=e.target.closest("[data-ndel]"); if(!b) return;
   if(b.dataset.ndel==="ask"){ pendingNoticeDel=b.dataset.nid; return renderNotices(); }
   if(b.dataset.ndel==="no"){ pendingNoticeDel=null; return renderNotices(); }
@@ -2284,7 +2291,7 @@ async function connect(){
   db.collection("students").onSnapshot(snap=>{ students=snap.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.order||0)-(b.order||0)); renderScope(); if(!(document.activeElement&&document.activeElement.matches("input,textarea,select"))) render(); });
   subscribeRecs();
   db.collection("classes").onSnapshot(snap=>{ classes=snap.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.order||0)-(b.order||0)); if(!(document.activeElement&&document.activeElement.matches("input,textarea,select"))) render(); });
-  db.collection("notices").where("date",">=",addDays(TODAY,-60)).onSnapshot(snap=>{ notices=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="notice") renderNotices(); if(view==="log"&&!(document.activeElement&&document.activeElement.matches("#lgForm input,#lgForm textarea"))) renderLog(); });
+  db.collection("notices").where("date",">=",addDays(TODAY,-60)).onSnapshot(snap=>{ notices=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="notice"&&!editNotice) renderNotices(); if(view==="log"&&!(document.activeElement&&document.activeElement.matches("#lgForm input,#lgForm textarea"))) renderLog(); });
   db.collection("s_wrong").onSnapshot(snap=>{ wrongs=snap.docs.map(d=>Object.assign({id:d.id},d.data())); const ae=document.activeElement; if(view==="students"&&!(ae&&ae.matches("input:not([type=file]),textarea,select")&&ae.closest(".tform,.tpanel"))) renderStudents(); });
   if(isOwner) db.collection("consults").onSnapshot(snap=>{ consults=snap.docs.map(d=>Object.assign({id:d.id},d.data())); csBadge(); if(view==="consult"&&!(document.activeElement&&document.activeElement.closest("#csForm,#csImp"))) renderCS(); });
   db.collection("schedules").onSnapshot(snap=>{ scheds=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(view==="sched"&&!(document.activeElement&&document.activeElement.closest("#schDay"))) renderSch(); renderTodaySch(); });
