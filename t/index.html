@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js?v=2026-12-26a"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-26a">
+<script src="../config.js"></script><script src="api.js?v=2026-12-28a"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-28a">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-26a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-28a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -1070,7 +1070,8 @@ function atKids(){ const v=$("atWho").value, base=scoped();
   return base.filter(s=>s.classId===v); }
 function renderAT(){
   if(!$("atWho")) return;
-  const cur=$("atWho").value||"day", base=scoped(), nDay=base.filter(s=>dueOn(s,day)).length;
+  let cur=$("atWho").value||"day"; const base=scoped(), nDay=base.filter(s=>dueOn(s,day)).length;
+  if(cur==="day"&&!nDay&&!$("atWho").dataset.touched) cur="all"; // 일요일처럼 수업 요일 학생이 없는 날은 전체 학생을 보여 줘요
   const cls=myClasses().filter(c=>base.some(x=>x.classId===c.id));
   $("atWho").innerHTML=`<option value="day">이 날 수업 요일 학생 (${nDay}명)</option>`+cls.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")+`<option value="all">내 학생 전체</option>`;
   $("atWho").value=[...$("atWho").options].some(o=>o.value===cur)?cur:"day";
@@ -1088,7 +1089,7 @@ async function setAttend(sid,st){ if(!db||!canWrite) return toast("보기 전용
     else { const d={sid,date:day,st,by:me||"",updatedAt:Date.now()}; atts=atts.filter(a=>a.id!==id).concat([Object.assign({id},d)]); renderAT(); await db.collection("s_att").doc(id).set(d); }
   }catch(e){ handleWriteErr(e); }
 }
-$("atWho").addEventListener("change",renderAT);
+$("atWho").addEventListener("change",()=>{ $("atWho").dataset.touched=1; renderAT(); });
 $("atRows").addEventListener("click",e=>{ const b=e.target.closest("[data-at]"); if(!b) return; setAttend(b.dataset.atsid,b.dataset.at); });
 $("atAll").addEventListener("click",async()=>{ if(!db||!canWrite) return toast("보기 전용이에요");
   const kids=atKids().filter(k=>!attOf(day,k.id)); if(!kids.length) return toast("모두 이미 체크했어요");
@@ -1571,7 +1572,7 @@ document.addEventListener("change",async e=>{ const i=e.target.closest("input.re
 });
 /* ---------- 시간표 (교시 × 요일, 칸마다 학년·학생·시간) ---------- */
 let timetables=[], ttEdit=false, ttCell=null, ttEditK=null, ttDays=null;
-const TTD=["월","화","수","목","금","토"], TTG=["5세","6세","7세","1학년","2학년","3학년","4학년","5학년","6학년"];
+const TTD=["월","화","수","목","금","토","일"], TTG=["5세","6세","7세","1학년","2학년","3학년","4학년","5학년","6학년"];
 const TTC={"5세":"#fde2c8","6세":"#f6e3c6","7세":"#f2e3cf","1학년":"#e4dcf5","2학년":"#f9dbe6","3학년":"#d3eedf","4학년":"#d5e8f7","5학년":"#fde1d2","6학년":"#fdf0a8"};
 function to24(t){ const m=String(t||"").match(/(\d{1,2}):(\d{2})/); if(!m) return ""; let h=+m[1]; if(h<=8) h+=12; return String(h).padStart(2,"0")+":"+m[2]; }
 function toEnd(s,e){ const x=to24(e); if(!x||!s||x>=s) return x; const h=+x.slice(0,2)+12; return h<24?String(h).padStart(2,"0")+x.slice(2):x; }
@@ -1585,7 +1586,7 @@ const ttDoc=who=>ttMode==="vac"?who+"__vac":who;
 function ttModeBar(){ return `<div class="seg ttmode" style="align-self:flex-start"><button type="button" data-ttmode="sem" aria-pressed="${ttMode==="sem"}">📚 학기 중</button><button type="button" data-ttmode="vac" aria-pressed="${ttMode==="vac"}">☀️ 방학</button></div>`; }
 function renderTT(){
   const box=$("ttBox"); if(!box||!me) return;
-  const owners=ttOwners(), td=new Date(Date.now()+9*3600e3).getUTCDay(), tIdx=td===0?-1:td-1, now=new Date(), hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const owners=ttOwners(), td=new Date(Date.now()+9*3600e3).getUTCDay(), tIdx=td===0?6:td-1, now=new Date(), hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
   box.innerHTML=ttModeBar()+owners.map(who=>{ const slots=ttSlots(timetables.find(t=>t.id===ttDoc(who))), canEdit=isOwner||who===me, editing=ttEdit===who;
     const maxP=Math.max(4,...slots.map(x=>+x.p||1)), todays=slots.filter(x=>x.d===tIdx).sort((a,b)=>String(a.s).localeCompare(String(b.s))), nx=todays.find(x=>(x.e||x.s)>=hm);
     let h=`<div class="tth"><h3>${ttMode==="vac"?"☀️":"🗓️"} ${esc(ttName(who))} ${ttMode==="vac"?"방학 ":""}시간표</h3>${canEdit?`<button type="button" data-ttedit="${who}">${editing?"다 고쳤어요":"✏️ 고치기"}</button>`:""}</div>`;
@@ -1646,7 +1647,7 @@ document.addEventListener("click",async e=>{
     ttCell=null; ttEditK=null; await ttSave(who,cur); toast("요일마다 1교시부터 붙였어요"); return; }
   const bk=e.target.closest("[data-ttbulk]"); if(bk){ if(!db||!canWrite) return toast("보기 전용이에요"); const who=bk.dataset.ttbulk;
     const lines=($("ttBulk").value||"").split(/\n/).map(x=>x.trim()).filter(Boolean), add=[], bad=[];
-    lines.forEach((l,i)=>{ const m=l.match(/^([월화수목금토])\S*\s+(\d+)\s*(?:교시)?\s+((?:\d학년|\d세))?\s*(\d{1,2}:\d{2})?\s*[~\-]?\s*(\d{1,2}:\d{2})?\s*(.*)$/);
+    lines.forEach((l,i)=>{ const m=l.match(/^([월화수목금토일])\S*\s+(\d+)\s*(?:교시)?\s+((?:\d학년|\d세))?\s*(\d{1,2}:\d{2})?\s*[~\-]?\s*(\d{1,2}:\d{2})?\s*(.*)$/);
       if(!m) return bad.push(i+1); add.push({k:"k"+Date.now().toString(36)+i,d:TTD.indexOf(m[1]),p:+m[2],g:m[3]||"",s:to24(m[4]),e:toEnd(to24(m[4]),m[5]),names:(m[6]||"").trim()}); });
     if(!add.length) return toast("넣을 줄을 찾지 못했어요. 예시 모양대로 써 주세요");
     const cur=$("ttReplace").checked?[]:ttSlots(timetables.find(t=>t.id===ttDoc(who))); await ttSave(who,cur.concat(add));
