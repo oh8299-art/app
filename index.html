@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="config.js"></script><meta name="sn-ver" content="2026-12-28c">
+<script src="config.js"></script><meta name="sn-ver" content="2026-12-28d">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-28c"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-28d"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>나의 수학날개</title>
@@ -266,6 +266,7 @@ section{display:flex;flex-direction:column;gap:10px}
 .calg .d.fut{opacity:.45}
 .calk{display:flex;gap:12px;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px}
 .calk i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mint);vertical-align:-1px;margin-right:4px}
+.day[hidden]{display:none!important}
 .day{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px 20px 8px}
 .day h3{font-family:var(--f-serif);font-size:24px;margin:0 0 4px;font-weight:700}
 .dsec{border-top:1px solid var(--line);padding:14px 0}
@@ -659,8 +660,8 @@ function renderTop(p){
         <div><small>최근 수업</small><b class="d">${lastD?`${lastD.getMonth()+1}월 ${lastD.getDate()}일 (${DOWL[lastD.getDay()]})`:"아직 없어요"}</b></div></div>
     </div>`;
   const hb=$("hnT"); if(hb) hb.onclick=()=>{ CAL.noteOpen=!CAL.noteOpen; renderTop(p); };
-  $("cal").hidden=!CAL.big; $("hero").parentElement.classList.toggle("nocal",!CAL.big);
-  $("mcal").onclick=()=>{ CAL.big=!CAL.big; renderTop(p); if(CAL.big) setTimeout(()=>$("cal").scrollIntoView({behavior:"smooth",block:"start"}),30); };
+  $("cal").hidden=!CAL.big; $("day").hidden=!(CAL.big&&CAL.picked); $("hero").parentElement.classList.toggle("nocal",!CAL.big);
+  $("mcal").onclick=()=>{ CAL.big=!CAL.big; if(!CAL.big) CAL.picked=false; renderTop(p); if(CAL.big) setTimeout(()=>$("cal").scrollIntoView({behavior:"smooth",block:"start"}),30); };
   $("hero").querySelectorAll("[data-cn]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.cn; CAL.cnOpen[i]=CAL.cnOpen[i]===false; renderTop(p); });
   drawCal(p,M,days,today); drawDay(p,M);
 }
@@ -677,8 +678,8 @@ function drawCal(p,M,days,today){
   $("cal").innerHTML=h;
   const mv=k=>{ const x=new Date(y,mo-1+k,1); CAL.m=x.getFullYear()+"-"+pad2(x.getMonth()+1); drawCal(p,M,days,today); };
   $("calP").onclick=()=>mv(-1); $("calN").onclick=()=>mv(1);
-  $("calX").onclick=()=>{ CAL.big=false; renderTop(p); window.scrollTo({top:0,behavior:"smooth"}); };
-  $("cal").querySelector(".calg").onclick=e=>{ const b=e.target.closest("[data-cd]"); if(!b) return; CAL.sel=b.dataset.cd; drawCal(p,M,days,today); drawDay(p,M);
+  $("calX").onclick=()=>{ CAL.big=false; CAL.picked=false; renderTop(p); window.scrollTo({top:0,behavior:"smooth"}); };
+  $("cal").querySelector(".calg").onclick=e=>{ const b=e.target.closest("[data-cd]"); if(!b) return; CAL.sel=b.dataset.cd; CAL.picked=true; $("day").hidden=false; drawCal(p,M,days,today); drawDay(p,M);
     const dc=$("day"); if(dc.getBoundingClientRect().top>innerHeight*0.7) dc.scrollIntoView({behavior:"smooth",block:"start"}); };
 }
 function noticeCard(n,tdy){
