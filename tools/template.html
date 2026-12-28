@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="config.js"></script><meta name="sn-ver" content="2026-12-28d">
+<script src="config.js"></script><meta name="sn-ver" content="2026-12-28e">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-28d"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-28e"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>나의 수학날개</title>
@@ -70,10 +70,15 @@ section{display:flex;flex-direction:column;gap:10px}
 .test{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .card .test:first-child{border-top:0}
 .test .tt{font-weight:700;min-width:0}
-.test.fold>*:not(.tt):not(.sc):not(.dt):not(.tg){display:none!important}
-.test.fold .sc{font-size:20px}
+.test.fold{display:block}
+.test.fold>*:not(.trow){display:none!important}
+.test:not(.fold)>.trow{display:none}
+.trow{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trow .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.trow b{flex:none;font-weight:700;font-size:14px}
+.trow small{flex:none;color:var(--muted);font-size:12px}
+.trow .ar{flex:none;color:var(--muted);font-size:12px}
 .test .tg{grid-column:1/-1;justify-self:start;border:0;background:none;color:var(--accent);font:600 13px var(--f-body);padding:2px 0;cursor:pointer}
-.test.fold .tg{display:block!important}
 .test .dt{font-size:12px;color:var(--muted)}
 .test .sc{font-family:var(--f-display);font-size:26px;line-height:1;text-align:right;grid-row:1/3;grid-column:2;align-self:center}
 .test .sc small{font-family:var(--f-body);font-size:13px;color:var(--muted)}
@@ -496,13 +501,13 @@ function renderMain(p){
   const tests=(p.tests||[]);
   let lastD=null; window.TOPEN=window.TOPEN||new Set();
   $("tests").innerHTML = tests.length ? trendSvg(tests)+tests.map((t,ti)=>{const d=fmtD(t.date); const has=t.total>0; const pc=has?Math.round(t.score/t.total*100):null; const ph=(t.photos||[]);
-      const hdr = t.date!==lastD ? `<div class="dgrp">${d.md.replace("/","월 ")}일 (${d.dow})</div>` : ""; lastD=t.date;
+      const hdr = ti===0||ti===1 ? `<div class="dgrp">${ti===0?d.md.replace("/","월 ")+"일 ("+d.dow+")":"지난 기록"}</div>` : ""; lastD=t.date;
       const fold=ti>0&&!TOPEN.has(ti);
-      return hdr+`<div class="test ${ph.length?"has-photo":""} ${fold?"fold":""}" data-ti="${ti}" ${ph.length?`role="button" tabindex="0" aria-expanded="false"`:""}><div class="tt">${esc(t.title||"테스트")}</div><div class="sc">${esc(t.score??"")}${has?`<small>/${esc(t.total)}</small>`:""}</div><div class="dt">${d.md}(${d.dow})</div>${ti>0?`<button type="button" class="tg" data-tfold="${ti}">${fold?"자세히 보기 ▾":"접기 ▴"}</button>`:""}${has?`<div class="meter"><i style="width:${pc}%"></i></div>`:""}${t.memo?`<div class="cm">${esc(t.memo)}</div>`:""}${statHtml(t,ti)}${ph.length?`<div class="ph">시험지 사진 ${ph.length}장 보기 ▾</div><div class="photos" hidden></div>`:""}</div>`}).join("")
+      return hdr+`<div class="test ${ph.length?"has-photo":""} ${fold?"fold":""}" data-ti="${ti}" ${ph.length?`role="button" tabindex="0" aria-expanded="false"`:""}><div class="tt">${esc(t.title||"테스트")}</div><div class="sc">${esc(t.score??"")}${has?`<small>/${esc(t.total)}</small>`:""}</div><div class="dt">${d.md}(${d.dow})</div>${ti>0?`<button type="button" class="trow" data-tfold="${ti}"><span class="tt">📝 ${esc(t.title||"테스트")}</span>${t.score!=null&&t.score!==""?`<b>${esc(t.score)}${has?`<small>/${esc(t.total)}</small>`:""}</b>`:""}<small>${d.md}(${d.dow})</small><span class="ar">▾</span></button><button type="button" class="tg" data-tfold="${ti}">접기 ▴</button>`:""}${has?`<div class="meter"><i style="width:${pc}%"></i></div>`:""}${t.memo?`<div class="cm">${esc(t.memo)}</div>`:""}${statHtml(t,ti)}${ph.length?`<div class="ph">시험지 사진 ${ph.length}장 보기 ▾</div><div class="photos" hidden></div>`:""}</div>`}).join("")
     : `<div class="empty">아직 테스트 기록이 없어요.<br>선생님이 결과를 올리면 여기에 쌓여요.</div>`;
   $("rank2").innerHTML=rankHtml(p);
-  $("tests").onclick=e=>{ const tf=e.target.closest("[data-tfold]"); if(tf){ e.stopPropagation(); const i=+tf.dataset.tfold, card=tf.closest(".test"), op=card.classList.toggle("fold")===false; if(op) TOPEN.add(i); else TOPEN.delete(i); tf.textContent=op?"접기 ▴":"자세히 보기 ▾"; return; }
-    if(e.target.closest(".test.fold")){ const card=e.target.closest(".test.fold"), i=+card.dataset.ti; card.classList.remove("fold"); TOPEN.add(i); const b=card.querySelector("[data-tfold]"); if(b) b.textContent="접기 ▴"; return; }
+  $("tests").onclick=e=>{ const tf=e.target.closest("[data-tfold]"); if(tf){ e.stopPropagation(); const i=+tf.dataset.tfold, card=tf.closest(".test"), op=card.classList.toggle("fold")===false; if(op) TOPEN.add(i); else TOPEN.delete(i); return; }
+    if(e.target.closest(".test.fold")){ const card=e.target.closest(".test.fold"), i=+card.dataset.ti; card.classList.remove("fold"); TOPEN.add(i); return; }
     if(e.target.closest("[data-stat]")){ e.stopPropagation(); return toggleStat(e.target.closest("[data-stat]")); } if(e.target.closest(".stbox")) return; const el=e.target.closest(".test.has-photo"); if(!el) return; const t=tests[+el.dataset.ti]; const box=el.querySelector(".photos"); const open=box.hidden;
     if(open&&!box.childElementCount){ box.innerHTML=`<p class="sub">사진 여는 중…</p>`;
       Promise.all((t.photos||[]).map(ph=>photoUrl(ph).catch(()=>null))).then(urls=>{ box.innerHTML=urls.map((u,i)=>u?`<img src="${u}" alt="${esc(t.title)} 시험지 ${i+1}">`:`<p class="sub">사진 ${i+1}을 열 수 없어요.</p>`).join(""); }); }
