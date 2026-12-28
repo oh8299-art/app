@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="config.js"></script><meta name="sn-ver" content="2026-12-09a">
+<script src="config.js"></script><meta name="sn-ver" content="2026-12-28a">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-09a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-28a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>나의 수학날개</title>
@@ -102,7 +102,12 @@ section{display:flex;flex-direction:column;gap:10px}
 .notice .nd .today{background:var(--sun);color:#3a2a00;border-radius:999px;padding:1px 8px}
 .notice .nt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
 .notice .nl{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
-.notice .nl b{color:var(--ink);font-weight:700;margin-right:4px}
+.notice .nl b{display:block;color:var(--ink);font-weight:800;margin-bottom:2px}
+.notice .nlab{font-size:14px;font-weight:800;color:var(--ink)}
+.hbox .notice{color:var(--ink)}
+.hles{display:flex;flex-direction:column;gap:8px}
+.hles .att{font-size:18px;color:#ffd24a}.hles .att i{color:rgba(255,255,255,.25);font-style:normal}
+.hles .memo{font-size:14px;color:var(--hero-ink);white-space:pre-wrap;overflow-wrap:anywhere}
 .att{color:#f5b301;font-size:15px;letter-spacing:1px;margin-left:6px;white-space:nowrap}.att i{color:#d6d9e0;font-style:normal}
 .att small{color:var(--muted);font-size:11px;letter-spacing:0;margin-right:3px}
 .nlist{display:flex;flex-direction:column;gap:8px}
@@ -471,7 +476,7 @@ function renderMain(p){
       ${!f.paid&&f.memo?`<div class="fm">${esc(f.memo)}</div>`:""}</div>`; }).join("");
   const nts=(p.notices||[]);
   const tdy=D.updated?D.updated.slice(0,10):"";
-  $("notices").innerHTML = nts.length ? nts.map((n,i)=>{const d=fmtD(n.date); return `<div class="notice ${i>0&&n.date<tdy?"old":""}"><div class="nd">${d.md}(${d.dow}) ${n.date>=tdy?`<span class="today">새 숙제</span>`:""}${n.cls?" · "+esc(n.cls):""}</div>${n.text?`<div class="nt">${esc(n.text)}</div>`:""}${n.lesson?`<div class="nl"><b>📘 오늘 배운 내용</b> ${esc(n.lesson)}</div>`:""}</div>`}).join("")
+  $("notices").innerHTML = nts.length ? nts.map((n,i)=>{const d=fmtD(n.date); return `<div class="notice ${i>0&&n.date<tdy?"old":""}"><div class="nd">${d.md}(${d.dow}) ${n.date>=tdy?`<span class="today">새 숙제</span>`:""}${n.cls?" · "+esc(n.cls):""}</div>${n.text?`<div class="nt">${esc(n.text)}</div>`:""}${n.lesson?`<div class="nl"><b>📘 오늘 진도</b> ${esc(n.lesson)}</div>`:""}</div>`}).join("")
     : `<div class="card"><div class="empty">아직 받은 숙제 안내가 없어요.</div></div>`;
   const tests=(p.tests||[]);
   let lastD=null;
@@ -626,6 +631,7 @@ function renderTop(p){
   $("hero").innerHTML=`<div><div class="hi">${esc(first)}의 수학날개</div><div class="gr">${esc(p.name)}${p.grade?" · "+esc(p.grade):""}${p.className?" · "+esc(p.className):""}</div></div>
     <div class="hbox">
       ${cnHtml}
+      ${latestLesson(M,today)}
       ${an?`<div class="hlab">학원 공지</div><div class="hnote"><div class="t"><b>${esc((an.text||an.lesson||"").split("\n")[0])}</b><button type="button" id="hnT">${CAL.noteOpen?"접기 ▴":"펼치기 ▾"}</button></div>
         <div class="m">학원 전체 · ${+an.date.slice(5,7)}월 ${+an.date.slice(8)}일 (${DOWL[new Date(an.date+"T00:00:00").getDay()]})</div>
         <div class="x" ${CAL.noteOpen?"":"hidden"}>${esc([(an.text||"").split("\n").slice(1).join("\n"),an.lesson||""].filter(Boolean).join("\n").trim()||(an.text||""))}</div></div>`:""}
@@ -652,6 +658,15 @@ function drawCal(p,M,days,today){
   $("cal").querySelector(".calg").onclick=e=>{ const b=e.target.closest("[data-cd]"); if(!b) return; CAL.sel=b.dataset.cd; drawCal(p,M,days,today); drawDay(p,M);
     const dc=$("day"); if(dc.getBoundingClientRect().top>innerHeight*0.7) dc.scrollIntoView({behavior:"smooth",block:"start"}); };
 }
+function noticeCard(n,tdy){
+  return `<div class="notice">${n.date>=tdy?`<div class="nd"><span class="today">새 숙제</span></div>`:""}${n.text?`<div class="nlab">📝 숙제</div><div class="nt">${esc(n.text)}</div>`:""}${n.lesson?`<div class="nl"><b>📘 오늘 진도</b>${esc(n.lesson)}</div>`:""}</div>`; }
+function latestLesson(M,today){ // 가장 최근 수업한 날의 숙제·진도·태도
+  const ds=Object.keys(M).filter(d=>d<=today&&(M[d].nt.some(n=>n.cls!=="전체"&&(n.text||n.lesson))||(M[d].hw&&(M[d].hw.att||M[d].hw.memo)))).sort().pop();
+  if(!ds) return "";
+  const x=M[ds], d=new Date(ds+"T00:00:00"), r=x.hw, nts=x.nt.filter(n=>n.cls!=="전체"&&(n.text||n.lesson));
+  return `<div class="hlab">📝 ${ds===today?"오늘":"최근"} 수업 · ${d.getMonth()+1}월 ${d.getDate()}일 (${DOWL[d.getDay()]})</div><div class="hles">${nts.map(n=>noticeCard(n,today)).join("")}
+    ${r&&r.att?`<div><span class="hlab" style="margin-right:6px">⭐ 수업 태도</span><span class="att" aria-label="수업 태도 별 ${r.att}개">${"★".repeat(r.att)}<i>${"★".repeat(5-r.att)}</i></span></div>`:""}
+    ${r&&r.memo?`<div class="memo">💬 선생님 한마디: ${esc(r.memo)}</div>`:""}</div>`; }
 function drawDay(p,M){
   const ds=CAL.sel, x=ds&&M[ds];
   if(!x){ $("day").innerHTML=`<h3>내 수업 기록</h3><div class="dempty">아직 수업 기록이 없어요. 수업을 하면 달력에 표시돼요.</div>`; return; }
@@ -660,7 +675,7 @@ function drawDay(p,M){
   const AT={o:["출석","#1f9d55"],l:["지각","#e8a317"],x:["결석","#d64545"]}[x.at];
   let h=`<h3>${title}${AT?` <span style="font-size:12px;font-weight:700;color:#fff;background:${AT[1]};border-radius:999px;padding:2px 9px;vertical-align:middle">${AT[0]}</span>`:""}</h3>`, any=!!AT;
   if(nts.length){ any=true; const tdy=kDay();
-    h+=`<div class="dsec"><div class="dh">📝 숙제 · 배운 내용</div><div class="nlist">${nts.map(n=>`<div class="notice"><div class="nd">${n.date>=tdy?`<span class="today">새 숙제</span>`:""}${n.cls?esc(n.cls):""}</div>${n.text?`<div class="nt">${esc(n.text)}</div>`:""}${n.lesson?`<div class="nl"><b>📘 오늘 배운 내용</b> ${esc(n.lesson)}</div>`:""}</div>`).join("")}</div></div>`; }
+    h+=`<div class="dsec"><div class="dh">📝 숙제 · 오늘 진도</div><div class="nlist">${nts.map(n=>noticeCard(n,tdy)).join("")}</div></div>`; }
   if(r&&(r.att||r.memo)){ any=true; h+=`<div class="dsec"><div class="dh">⭐ 수업 태도${r.memo?" · 선생님 한마디":""}</div>${r.att?`<span class="att" aria-label="수업 태도 별 ${r.att}개" style="margin:0;font-size:20px">${"★".repeat(r.att)}<i>${"★".repeat(5-r.att)}</i></span>`:""}${r.memo?`<div class="tx" style="color:var(--muted)">💬 ${esc(r.memo)}</div>`:""}</div>`; }
   const dp=dayProgHtml(p,ds);
   if(dp||(r&&r.prog)){ any=true; h+=`<div class="dsec"><div class="dh">🚩 이날 진도</div>${dp}${r&&r.prog?`<div class="tx">${esc(r.prog)}</div>`:""}</div>`; }
