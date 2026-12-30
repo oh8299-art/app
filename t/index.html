@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js?v=2026-12-28a"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-31a">
+<script src="../config.js"></script><script src="api.js?v=2026-12-28a"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-31b">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-31a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-31b"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -377,7 +377,11 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .login input{width:100%;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:14px;font:700 32px var(--f-body);letter-spacing:.5em;text-indent:.5em;text-align:center}
 .login input:focus{border-color:var(--accent);outline:none}
 .err{color:#d0453b;font-size:14px;margin:0;min-height:1.4em}
-.who-bar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.who-bar{display:flex;align-items:center;gap:6px 8px;font-size:13px;color:var(--muted);flex-wrap:wrap;justify-content:flex-end}
+.who-bar>*{white-space:nowrap;flex:none}
+.who-bar .sync{flex-basis:100%;text-align:right}
+.tabs button{white-space:nowrap}
+@media (max-width:520px){.brand{flex-direction:column;align-items:stretch;gap:10px}.who-bar{justify-content:flex-start}.who-bar .sync{text-align:left}}
 .who-bar .drv{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 10px;font:600 12px var(--f-body);text-decoration:none;white-space:nowrap}
 .wrap.locked .who-bar .drv{display:none}
 .who-bar button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 10px;font:600 12px var(--f-body);cursor:pointer}
@@ -776,7 +780,7 @@ function renderScope(){
   }
   if(!scopeLoaded){ scopeLoaded=true; try{ const v=localStorage.getItem("hc-scope"); if(v) scope=v; }catch(_){} }
   if(scope!=="all"&&!teacherIds().includes(scope)) scope="all";
-  el.innerHTML=[["all","전체"]].concat(teacherIds().map(id=>[id,id===me?"내 수업만":tName(id)])).map(([k,l])=>`<button data-sc="${k}" aria-pressed="${scope===k}">${esc(l)}</button>`).join("");
+  el.innerHTML=[["all","원장님"]].concat(teacherIds().map(id=>[id,id===me?"내 수업만":tName(id)])).map(([k,l])=>`<button data-sc="${k}" aria-pressed="${scope===k}">${esc(l)}</button>`).join("");
 }
 $("scope").addEventListener("click",e=>{ const b=e.target.closest("[data-sc]"); if(!b) return; scope=b.dataset.sc; filter="all"; if(isOwner) try{ localStorage.setItem("hc-scope",scope); }catch(_){} renderScope(); render(); renderTT(); if(typeof renderCM==="function") renderCM(); if(typeof renderTS==="function") renderTS(); renderAT(); });
 
@@ -1235,7 +1239,7 @@ function _renderStudents(){
   $("newDays").innerHTML=daysHtml(newDays,"data-nd");
   const act=findFilter(scoped());
   const opts=teacherIds();
-  $("teacherForm").hidden=!isOwner;
+  $("teacherForm").hidden=!isOwner||scope!=="all";
   if(isOwner) $("tlist").innerHTML = teachers.length ? teachers.map(t=>`<div class="srow" data-tid="${t.id}"><div class="who"><div class="name">${esc(t.name)} 선생님</div><div class="grade">담당 학생 ${students.filter(s=>s.active!==false&&tKey(s)===t.id).length}명</div></div><span class="code">${esc(t.code)}</span><button type="button" class="ghost" data-tcopy>코드 보내기 복사</button>${pendingTDel===t.id?`<button type="button" class="danger" data-tdelc="yes">정말 삭제</button><button type="button" class="ghost" data-tdelc="no">취소</button>`:`<button type="button" class="danger" data-tdelc="ask">삭제</button>`}</div>`).join("") : `<p class="hint">선생님을 추가하면 4자리 코드가 만들어져요. 그 코드로 선생님이 수학날개 앱에 들어와요.</p>`;
   const cls=myClasses();
   $("newClassSel").innerHTML=`<option value="">반 선택 안 함</option>`+cls.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
@@ -2313,7 +2317,7 @@ async function doLogin(code,silent){
   SN.API.code=code; isOwner=r.role==="owner"; me=isOwner?"owner":r.id;
   $("whoName").textContent=isOwner?"원장님":((r.name||"")+" 선생님"); $("logoutT").hidden=false;
   scope=isOwner?"owner":me; lock(false);
-  $("tab-consult").hidden=!isOwner; $("payLink").hidden=!isOwner; const tbs=document.querySelector(".tabs[role=tablist]"); if(tbs) tbs.style.gridTemplateColumns=`repeat(${isOwner?6:5},1fr)`;
+  $("tab-consult").hidden=!isOwner; $("payLink").hidden=!isOwner; const tbs=document.querySelector(".tabs[role=tablist]"); if(tbs) tbs.style.gridTemplateColumns=`repeat(${[...tbs.children].filter(b=>!b.hidden).length},1fr)`;
   if(!db) await connect();
   return true;
 }
