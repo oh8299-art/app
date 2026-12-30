@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js?v=2026-12-28a"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-31b">
+<script src="../config.js"></script><script src="api.js?v=2026-12-28a"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-31c">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-31b"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-31c"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -378,6 +378,12 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .login input:focus{border-color:var(--accent);outline:none}
 .err{color:#d0453b;font-size:14px;margin:0;min-height:1.4em}
 .who-bar{display:flex;align-items:center;gap:6px 8px;font-size:13px;color:var(--muted);flex-wrap:wrap;justify-content:flex-end}
+.ttmiss{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--surface)}
+.ttmiss summary{cursor:pointer;font-weight:700;font-size:14px}
+.ttm{margin-top:8px;font-size:13.5px;line-height:1.9}
+.ttm .bad{color:#c2410c;font-weight:700;margin-right:4px}.ttm .ok{color:#15803d;font-weight:600}
+.ttm .chip{display:inline-block;background:#fff4e5;border:1px solid #f5c99b;border-radius:999px;padding:0 9px;margin:0 4px 2px 0;font-size:13px}
+.ttm .chip small{color:var(--muted);margin-left:3px;font-size:11px}
 .who-bar>*{white-space:nowrap;flex:none}
 .who-bar .sync{flex-basis:100%;text-align:right}
 .tabs button{white-space:nowrap}
@@ -1637,6 +1643,7 @@ function renderTT(){
         const bg=cell.length?(TTC[cell[0].g]||"#eef1f6"):"";
         return `<td class="${di===tIdx?"today":""} ${sel?"sel":""} ${editing?"ed":""}" style="${bg?`background:${bg}`:""}" ${editing?`data-ttcell="${who}|${di}|${pp}" role="button" tabindex="0"`:""}>${cell.map(x=>`<div class="tg">${x.g?`<span class="gb">${esc(x.g)}</span>`:""}<div class="nm">${esc(x.names||"").replace(/\s+/g,"<br>")}</div>${x.s?`<small>${esc(to12(x.s))}${x.e?"~"+esc(to12(x.e)):""}</small>`:""}</div>`).join("")}${editing&&!cell.length?`<span class="plus">＋</span>`:""}</td>`; }).join("")+`</tr>`; }
     h+=`</tbody></table></div>`;
+    h+=ttMissHtml(who);
     if(editing){
       if(ttCell&&ttCell.who===who){ const cell=slots.filter(x=>x.d===ttCell.d&&+x.p===ttCell.p), fx=cell.find(x=>x.k===ttEditK);
         const same=fx?slots.filter(x=>+x.p===+fx.p&&x.g===fx.g&&(x.names||"")===(fx.names||"")).map(x=>x.d):[ttCell.d];
@@ -1655,6 +1662,18 @@ function renderTT(){
       h+=`<div class="ttedit" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="ghost sm" data-ttpack="${who}">🧲 빈칸 없이 붙이기</button>${ttMode==="vac"?`<button type="button" class="ghost sm" data-ttcopy="${who}">📋 학기 중 시간표 가져오기</button>`:""}<span class="hint">요일마다 수업을 시간 순서대로 1교시부터 차곡차곡 올려요</span></div>`;
     }
     return `<div class="tt">${h}</div>`; }).join("");
+}
+function ttNameSet(slots){ const set=new Set(); slots.forEach(x=>String(x.names||"").split(/[\s,·/]+/).forEach(n=>{ n=n.replace(/\(.*?\)/g,"").trim(); if(n) set.add(n); })); return set; }
+function ttHas(set,name){ name=String(name||"").trim(); return !!name&&(set.has(name)||(name.length>=3&&set.has(name.slice(1)))); }
+function ttMissHtml(who){
+  const kids=students.filter(st=>st.active!==false&&tKey(st)===who).sort((a,b)=>String(a.name).localeCompare(String(b.name),"ko"));
+  const modes=[["sem","📚 학기 중"],["vac","☀️ 방학"]];
+  const rows=modes.map(([m,l])=>{ const doc=timetables.find(t=>t.id===(m==="vac"?who+"__vac":who)), slots=ttSlots(doc); if(!slots.length) return `<div class="ttm"><b>${l}</b> <span class="hint">시간표가 아직 없어요</span></div>`;
+    const set=ttNameSet(slots), miss=kids.filter(st=>!ttHas(set,st.name));
+    const known=new Set(); students.filter(st=>st.active!==false).forEach(st=>{ known.add(st.name); if(String(st.name).length>=3) known.add(String(st.name).slice(1)); });
+    const extra=[...set].filter(n=>!known.has(n)&&/[가-힣]/.test(n)&&!/^(보강|특강|신규|가능|팀|반)$/.test(n));
+    return `<div class="ttm"><b>${l}</b> ${miss.length?`<span class="bad">빠진 학생 ${miss.length}명</span> ${miss.map(st=>`<span class="chip">${esc(st.name)}<small>${esc(st.grade||"")}</small></span>`).join("")}`:`<span class="ok">✓ 담당 학생 ${kids.length}명 모두 들어 있어요</span>`}${extra.length?`<div class="hint" style="margin-top:4px">학생 목록에 없는 이름: ${extra.map(esc).join(", ")}</div>`:""}</div>`; }).join("");
+  return `<details class="ttmiss"${kids.length?" open":""}><summary>🔍 시간표에서 빠진 학생 확인 <small class="hint">반·학생 탭 담당 학생 ${kids.length}명 기준</small></summary>${rows}</details>`;
 }
 async function ttSave(who,slots){ const seen=new Set(); slots=slots.filter(x=>{ const k=[x.d,x.p,x.g||"",x.names||"",x.s||"",x.e||""].join("|"); if(seen.has(k)) return false; seen.add(k); return true; }); const id=ttDoc(who), loc=timetables.find(x=>x.id===id); if(loc) loc.slots=slots; else timetables.push({id,slots}); renderTT();
   try{ await db.collection("timetables").doc(id).set({slots,updatedAt:Date.now()}); }catch(err){ handleWriteErr(err); } }
