@@ -3,9 +3,9 @@
 <meta name="apple-mobile-web-app-title" content="수학날개"><link rel="apple-touch-icon" href="../icon.png"><link rel="icon" href="../icon.png">
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script src="../config.js"></script><script src="api.js?v=2026-12-28a"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-28c">
+<script src="../config.js"></script><script src="api.js?v=2026-12-28a"></script><script src="qr.js"></script><meta name="sn-ver" content="2026-12-31a">
 <script>/* 새 버전이 올라오면 자동으로 새로고침 */
-(function(){ var V="2026-12-28c"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
+(function(){ var V="2026-12-31a"; var busy=function(){ return document.querySelector("input:focus,textarea:focus") || (window.SN&&SN.busy&&SN.busy.n) || (document.getElementById("upq")&&!document.getElementById("upq").hidden); };
 function chk(){ fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){ var m=t.match(/sn-ver" content="([^"]+)"/); if(m&&m[1]!==V&&!busy()){ try{ if(sessionStorage.getItem("sn-rl")===m[1]) return; sessionStorage.setItem("sn-rl",m[1]); }catch(e){} location.reload(); } }).catch(function(){}); }
 setTimeout(chk,1500); document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") chk(); }); })();</script></head><body>
 <title>수학날개</title>
@@ -289,6 +289,19 @@ table.ttt td.ed{cursor:pointer}table.ttt td.sel{box-shadow:inset 0 0 0 3px #e548
 .csb{padding:0 12px 12px;font-size:14px}.csb .d{color:var(--muted);font-variant-numeric:tabular-nums}.csb .m{white-space:pre-wrap;margin:6px 0 8px;line-height:1.6}
 .csb a{color:var(--accent);font-weight:700}
 .csfoot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.csfoot .hint{flex:1}
+.roster>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}
+.roster>summary::-webkit-details-marker{display:none}
+.roster>summary h3{flex:1;margin:0}
+.roster>summary::after{content:"▾";color:var(--muted);font-size:13px}
+.roster:not([open])>summary::after{content:"▸"}
+.rgrp{margin-top:12px}
+.rgh{display:flex;align-items:baseline;gap:6px;font-weight:700;font-size:15px;padding:4px 0;border-bottom:1px solid var(--line)}
+.rgh small{color:var(--muted);font-weight:500;font-size:12px}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px;margin-top:4px}
+.rname{display:flex;align-items:baseline;gap:6px;background:none;border:0;padding:6px 2px;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:6px;min-width:0}
+.rname:hover{background:var(--soft,rgba(0,0,0,.04))}
+.rname b{font-weight:600;white-space:nowrap}
+.rname small{color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .findbar{position:sticky;top:0;z-index:15;background:var(--bg);padding:8px 0;display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
 .findbar .fq{position:relative}
 .findbar input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:11px 40px 11px 14px;font:16px var(--f-body)}
@@ -599,6 +612,10 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <section id="v-exam" hidden></section>
   <section id="v-students" hidden>
     <div style="display:flex;flex-direction:column;gap:12px">
+      <details class="form roster" id="rosterBox" open>
+        <summary><h3 style="display:inline">🎓 학생 목록 <small class="hint" id="rosterCnt"></small></h3><span class="rtools"><button type="button" class="ghost" id="rosterCopy">목록 복사</button></span></summary>
+        <div id="roster"></div>
+      </details>
       <form class="form" id="teacherForm" hidden>
         <h3>선생님 관리 <small class="hint">원장님만 보여요</small></h3>
         <div class="frow"><input id="newTeacher" placeholder="선생님 이름 (예: 김경임)" autocomplete="off" required><button class="act" type="submit" style="flex:0 0 auto">코드 만들기</button></div>
@@ -1194,8 +1211,27 @@ function renderStudents(){
   Object.keys(formStatus).forEach(id=>{ const el=document.getElementById("fs-"+id); if(el){ el.textContent=formStatus[id].text; el.className="fmsg w4 "+(formStatus[id].cls||""); } const b=el&&el.previousElementSibling; if(b&&formStatus[id].cls==="run"){ b.disabled=true; b.textContent="올리는 중…"; } });
   if(focusId){ const el=document.getElementById(focusId); if(el&&el.focus) try{ el.focus(); }catch(e){} }
 }
+function rosterGroups(){
+  const list=students.filter(s=>s.active!==false&&inScope(s));
+  const gi=g=>{ const i=GRADES.indexOf(g||""); return i<0?(g?90:99):i; };
+  const by={}; list.forEach(s=>{ const k=s.grade||"학년 미정"; (by[k]=by[k]||[]).push(s); });
+  return Object.keys(by).sort((a,b)=>gi(a==="학년 미정"?"":a)-gi(b==="학년 미정"?"":b)||a.localeCompare(b,"ko"))
+    .map(g=>({g,list:by[g].sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko"))}));
+}
+function renderRoster(){
+  const gs=rosterGroups(), n=gs.reduce((a,x)=>a+x.list.length,0);
+  $("rosterCnt").textContent=n?`모두 ${n}명`:"";
+  $("roster").innerHTML=n?gs.map(x=>`<div class="rgrp"><div class="rgh">${esc(x.g)}<small>${x.list.length}명</small></div><div class="rlist">${x.list.map(s=>`<button type="button" class="rname" data-rsid="${s.id}"><b>${esc(s.name)}</b><small>${esc(className(s.classId)||"")}</small></button>`).join("")}</div></div>`).join("")
+    :`<div class="empty">아직 학생이 없어요. 아래 '학생 추가'에서 넣어 주세요.</div>`;
+}
+$("roster").addEventListener("click",e=>{ const b=e.target.closest("[data-rsid]"); if(!b) return; const st=students.find(x=>x.id===b.dataset.rsid); if(!st) return;
+  findQ=st.name; $("fq").value=st.name; findCls="all"; render();
+  setTimeout(()=>{ const r=document.querySelector(`#slist [data-sid="${st.id}"]`); if(r){ const fb=$("findbar"); window.scrollTo({top:r.getBoundingClientRect().top+scrollY-(fb?fb.offsetHeight:0)-70,behavior:"smooth"}); } },50); });
+$("rosterCopy").addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation();
+  const gs=rosterGroups(); if(!gs.length) return toast("학생이 없어요");
+  copyText("[수학날개 학생 목록]\n"+gs.map(x=>`\n■ ${x.g} (${x.list.length}명)\n`+x.list.map(s=>s.name+(className(s.classId)?` · ${className(s.classId)}`:"")).join("\n")).join("\n")); });
 function _renderStudents(){
-  renderFees();
+  renderFees(); renderRoster();
   $("newDays").innerHTML=daysHtml(newDays,"data-nd");
   const act=findFilter(scoped());
   const opts=teacherIds();
